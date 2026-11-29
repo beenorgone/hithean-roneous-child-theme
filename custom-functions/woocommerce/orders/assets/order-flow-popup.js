@@ -29,6 +29,8 @@
         note:     { title: '📝 Thêm ghi chú đơn', help: 'Ghi chú nội bộ chỉ nhân viên thấy; "Gửi khách" sẽ email cho khách.', placeholder: 'Nội dung ghi chú', required: true, select: { label: 'Loại ghi chú', value: 'private', options: [['private', '🔒 Nội bộ'], ['customer', '✉️ Gửi khách (email)']] }, buttons: [['note', 'Lưu ghi chú', 'primary']] },
         confirm:  { title: '📞 Xác nhận giao đơn đặt trước', help: 'Nhắn / gọi khách xác nhận giao đơn, rồi ghi nhận kết quả.', placeholder: 'Ghi chú thêm (không bắt buộc)', required: false, buttons: [['waiting', 'Chờ khách phản hồi', ''], ['confirmed', '✅ Khách đã xác nhận giao', 'primary']] }
     };
+    KINDS.issue.help = 'Ghi nhận sự cố vào tab Sự cố. Chọn Không giao được để tiếp tục form hoàn hàng sau khi lưu.';
+    if (cfg.issueTypes) KINDS.issue.select = { label: 'Loại sự cố', value: 'manual', options: Object.keys(cfg.issueTypes).map(function (key) { return [key, cfg.issueTypes[key]]; }) };
     Object.keys(KINDS).forEach(function (k) { KINDS[k].key = k; });
     var modal = null, form = null, current = null;
 
@@ -77,6 +79,9 @@
             if (e.target === modal || e.target.closest('.tp-close, [data-tp-cancel]')) close();
         });
         form.addEventListener('submit', function (e) { e.preventDefault(); });
+        form.addEventListener('change', function (e) {
+            if (current && current.kind === 'issue' && e.target.name === 'select' && e.target.value !== 'manual' && !form.elements.note.value.trim()) form.elements.note.value = cfg.issueTypes[e.target.value] || '';
+        });
         form.addEventListener('click', function (e) {
             var tpl = e.target.closest('[data-tp-tpl]');
             if (tpl) {
@@ -274,6 +279,10 @@
             fd.append('task', 'delivery_issue');
             fd.append('op', result);
             fd.append('note', note);
+            if (current.kind === 'issue' && picked && picked !== 'manual') {
+                fd.set('action', 'thean_order_issues'); fd.set('nonce', cfg.issuesNonce);
+                fd.append('op', 'create'); fd.append('type', picked); fd.append('mode', 'warn');
+            }
         } else if (current.kind === 'note') {
             fd.append('task', 'add_note');
             fd.append('note_type', picked || 'private');
@@ -291,17 +300,21 @@
             fd.append('note', note);
         }
         var job = current;
-        form.querySelectorAll('button').forEach(function (b) { b.disabled = true; });
+        var pendingButtons = form.querySelectorAll('button');
+        pendingButtons.forEach(function (b) { b.disabled = true; });
         noticeEl.textContent = '';
         fetch(cfg.ajaxUrl, { method: 'POST', credentials: 'same-origin', body: fd })
             .then(function (r) { return r.json(); })
             .then(function (res) {
                 if (!res || !res.success) throw new Error((res && res.data && res.data.message) || 'Không lưu được.');
-                close();
-                done(job, res.data && res.data.message);
+                var stillCurrent = current === job && !modal.hidden;
+                if (stillCurrent) close();
+                var next = res.data && res.data.next_action;
+                done(job, res.data && res.data.message, !!next);
+                if (next && stillCurrent && !openReturn(next)) toast('Đã lưu sự cố. Mở lại Sự cố để tiếp tục form hoàn hàng.');
             })
             .catch(function (err) { noticeEl.textContent = err.message || 'Lỗi kết nối.'; })
-            .then(function () { form.querySelectorAll('button').forEach(function (b) { b.disabled = false; }); });
+            .then(function () { pendingButtons.forEach(function (b) { b.disabled = false; }); });
     }
 
     function toast(text) {
@@ -311,8 +324,8 @@
         setTimeout(function () { t.remove(); }, 4000);
     }
 
-    function done(job, message) {
-        if (cfg.reload) { location.reload(); return; }
+    function done(job, message, continuing) {
+        if (cfg.reload && !continuing) { location.reload(); return; }
         var t = job.trigger;
         if (job.kind === 'note') {
             // Ghi chú thêm được nhiều lần; trang sửa đơn (reload) đã tải lại ở trên.
@@ -346,7 +359,17 @@
     }, true);
 
     // API cho ô tìm đơn / board (thao tác hàng loạt): window.theanFlow.prompt(spec, onSubmit(note, key) → Promise).
+    function openReturn(next) {
+        if (!next || ['return_form', 'return_workspace'].indexOf(next.kind) === -1 || !Number.isSafeInteger(Number(next.order_id)) || Number(next.order_id) <= 0) return false;
+        if (window.theanOrderReturns && window.theanOrderReturns.open(next)) return true;
+        try {
+            var url = new URL(next.url, location.href);
+            if (url.origin !== location.origin || url.hash !== '#step-return') return false;
+            location.assign(url.href); return true;
+        } catch (error) { return false; }
+    }
     window.theanFlow = {
+        openReturn: openReturn,
         kinds: KINDS,
         prompt: function (spec, onSubmit) { render(spec, { kind: 'custom', onSubmit: onSubmit }); }
     };

@@ -11,6 +11,7 @@ if (!defined('ABSPATH')) exit;
 const THEAN_ISSUE_PREFIX = '_thean_issue_';
 const THEAN_ISSUE_SCAN_VERSION = '2';
 const THEAN_ISSUE_CANDIDATE_LIMIT = 5000;
+const THEAN_ISSUE_UNDELIVERABLE_RETURN_STATUS = 'Chờ hoàn (Không giao được)';
 
 /** Register incident types; providers own detection, transitions and blocking policy. */
 function thean_issue_types(): array
@@ -20,8 +21,27 @@ function thean_issue_types(): array
         'order_overdue' => ['priority' => 20, 'label' => '7 ngày chưa giao xong', 'mode' => 'warn', 'detect' => 'thean_issue_detect_order_overdue', 'transitions' => ['start'], 'help' => 'Kiểm tra tiến độ, liên hệ khách / kho / đơn vị giao và cập nhật đơn. Tự kết thúc khi đơn giao xong hoặc không còn thuộc điều kiện cảnh báo.'],
         'ghtk_overdue' => ['priority' => 10, 'label' => '7 ngày GHTK chưa giao xong', 'mode' => 'warn', 'detect' => 'thean_issue_detect_ghtk_overdue', 'transitions' => ['start'], 'help' => 'Tra vận đơn GHTK và liên hệ đơn vị vận chuyển. Mốc tính là ngày bắt đầu giao, không phải ngày tạo vận đơn.'],
         'delivery' => ['priority' => 30, 'label' => 'Sự cố giao hàng', 'mode' => 'warn', 'provider' => 'thean_issue_delivery', 'transitions' => ['resolve'], 'help' => 'Liên hệ khách / đơn vị vận chuyển và ghi kết quả xử lý.'],
-        'manual' => ['priority' => 50, 'label' => 'Sự cố ghi nhận thủ công', 'mode' => 'warn', 'transitions' => ['start', 'edit', 'resolve'], 'help' => 'Kiểm tra nội dung và ghi kết quả khi xử lý xong.'],
+        'undeliverable' => ['creatable' => true, 'priority' => 25, 'label' => 'Không giao được', 'mode' => 'warn', 'transitions' => ['start', 'edit', 'resolve'], 'help' => 'Ghi nhận sự cố rồi tiếp tục form hoàn hàng. Chỉ tạo yêu cầu hoàn khi xác nhận trong form.'],
+        'manual' => ['creatable' => true, 'priority' => 50, 'label' => 'Sự cố ghi nhận thủ công', 'mode' => 'warn', 'transitions' => ['start', 'edit', 'resolve'], 'help' => 'Kiểm tra nội dung và ghi kết quả khi xử lý xong.'],
     ]);
+}
+
+/** Manual entry points share the same registered types; automatic incidents cannot be forged. */
+function thean_issue_creatable_types(): array
+{
+    $out = [];
+    foreach (thean_issue_types() as $key => $type) if (!empty($type['creatable'])) $out[$key] = $type['label'];
+    return $out;
+}
+
+/** Describe the next return UI without creating, resetting or advancing a return. */
+function thean_issue_return_action(WC_Order $order, string $note): array
+{
+    return [
+        'kind' => trim((string) $order->get_meta('return_status')) === '' ? 'return_form' : 'return_workspace',
+        'order_id' => $order->get_id(), 'status' => THEAN_ISSUE_UNDELIVERABLE_RETURN_STATUS, 'note' => $note,
+        'url' => $order->get_edit_order_url() . '#step-return',
+    ];
 }
 
 /** Read a site-owned multi-value field, with explicit precedence and no ad-hoc key guessing. */
@@ -596,7 +616,7 @@ function thean_issue_enqueue(): void
     thean_issue_scan_start();
     $path = '/custom-functions/woocommerce/orders/assets/order-issues';
     wp_enqueue_style('thean-order-issues', get_stylesheet_directory_uri() . $path . '.css', [], filemtime(get_stylesheet_directory() . $path . '.css'));
-    wp_enqueue_script('thean-order-issues', get_stylesheet_directory_uri() . $path . '.js', [], filemtime(get_stylesheet_directory() . $path . '.js'), true);
+    wp_enqueue_script('thean-order-issues', get_stylesheet_directory_uri() . $path . '.js', ['thean-order-flow-popup'], filemtime(get_stylesheet_directory() . $path . '.js'), true);
     wp_add_inline_script('thean-order-issues', 'window.theanIssueCfg=' . wp_json_encode(['url' => admin_url('admin-ajax.php'), 'nonce' => wp_create_nonce('thean_order_issues')]) . ';', 'before');
 }
 
@@ -619,13 +639,14 @@ function thean_issue_payload(WC_Order $order): array
         $record['related'] = [];
         foreach ($record['evidence'] ?? [] as $item) if (isset($related[$item['id']])) $record['related'][] = $related[$item['id']] + ['reasons' => $item['reasons']];
         $record['token'] = hash('sha256', wp_json_encode($all[$record['id']]));
+        if ($record['type'] === 'undeliverable' && $record['status'] !== 'resolved') $record['return_action'] = thean_issue_return_action($order, $record['description']);
         $records[] = $record;
     }
     $history = [];
     foreach (wc_get_order_notes(['order_id' => $order->get_id(), 'type' => 'internal', 'limit' => 50, 'orderby' => 'date_created', 'order' => 'DESC']) as $note) {
         if (preg_match('/(?:Sự cố|sự cố|kiểm tra đơn)/u', $note->content)) $history[] = ['text' => wp_strip_all_tags($note->content), 'at' => $note->date_created ? $note->date_created->date_i18n('d/m/Y H:i') : '', 'by' => $note->added_by];
     }
-    return ['id' => $order->get_id(), 'records' => $records, 'history' => $history, 'can_manage' => current_user_can('manage_woocommerce'), 'pending' => get_option('thean_incidents_scan_version') !== THEAN_ISSUE_SCAN_VERSION];
+    return ['id' => $order->get_id(), 'records' => $records, 'manual_types' => thean_issue_creatable_types(), 'history' => $history, 'can_manage' => current_user_can('manage_woocommerce'), 'pending' => get_option('thean_incidents_scan_version') !== THEAN_ISSUE_SCAN_VERSION];
 }
 
 /** Read/mutate one incident through one authenticated endpoint. Recheck evidence under the order lock. */
@@ -649,7 +670,9 @@ function thean_issue_ajax(): void
         if ($op === 'create') {
             if ($note === '') return new WP_Error('issue_note', 'Nhập nội dung sự cố.');
             if (count($records) >= 1000) return new WP_Error('issue_limit', 'Đơn đã đạt giới hạn sự cố; hãy cập nhật sự cố hiện có.');
-            $record = ['id' => wp_generate_uuid4(), 'type' => 'manual', 'description' => $note, 'status' => 'open', 'mode' => ($_POST['mode'] ?? '') === 'resolve' ? 'resolve' : 'warn', 'created_at' => time(), 'created_by' => get_current_user_id()];
+            $type = sanitize_key($_POST['type'] ?? 'manual');
+            if (!isset(thean_issue_creatable_types()[$type])) return new WP_Error('issue_type', 'Loại sự cố không cho phép ghi nhận thủ công.');
+            $record = ['id' => wp_generate_uuid4(), 'type' => $type, 'description' => $note, 'status' => 'open', 'mode' => ($_POST['mode'] ?? '') === 'resolve' ? 'resolve' : 'warn', 'created_at' => time(), 'created_by' => get_current_user_id()];
         } else {
             $instance = sanitize_key($_POST['instance'] ?? '');
             if (!isset($records[$instance])) return new WP_Error('issue_missing', 'Sự cố không còn tồn tại.');
@@ -687,7 +710,9 @@ function thean_issue_ajax(): void
         thean_ops_board_invalidate();
         $labels = ['create' => 'Ghi nhận', 'edit' => 'Cập nhật nội dung', 'start' => 'Đang xử lý', 'ack' => 'Đã kiểm tra', 'resolve' => 'Đã xử lý'];
         $order->add_order_note('Sự cố [' . $record['id'] . '] — ' . ($labels[$op] ?? $op) . ($note !== '' ? ': ' . $note : '.'), false, true);
-        return thean_issue_payload($order);
+        $payload = thean_issue_payload($order);
+        if ($op === 'create' && $record['type'] === 'undeliverable') $payload['next_action'] = thean_issue_return_action($order, $record['description']);
+        return $payload;
     });
     if (is_wp_error($result)) wp_send_json_error(['message' => $result->get_error_message()], $result->get_error_code() === 'issue_changed' ? 409 : 400);
     wp_send_json_success($result);

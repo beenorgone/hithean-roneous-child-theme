@@ -582,6 +582,8 @@ function thean_flow_popup_enqueue(bool $reload): void
         'ajaxUrl' => admin_url('admin-ajax.php'),
         'nonce'   => wp_create_nonce('thean_order_workspace'), // THEAN_OW_NONCE
         'reload'  => $reload,
+        'issueTypes' => thean_issue_creatable_types(),
+        'issuesNonce' => wp_create_nonce('thean_order_issues'),
         'templates' => thean_flow_note_templates(), // mẫu ghi chú gợi ý theo kind (Cài đặt ERP → Xử lý đơn)
     ]) . ';', 'before');
 }

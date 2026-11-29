@@ -4,7 +4,7 @@
 
 > Đơn hàng: trạng thái, số đơn, khóa đơn cũ, bước vận hành + board "Cần xử lý", bảng điều phối, tìm đơn, /quan-ly-don, HPOS, VAT, xuất kho + Lark.
 
-39 file · ~12.100 dòng · 473 hàm (66% có docblock)
+39 file · ~12.200 dòng · 475 hàm (66% có docblock)
 
 [← Mục lục bản đồ code](README.md)
 
@@ -237,6 +237,8 @@ Order incidents: per-instance order meta, delivery adapter and server-side actio
 | Hàm | Mô tả |
 |---|---|
 | `thean_issue_types()` | Register incident types; providers own detection, transitions and blocking policy. |
+| `thean_issue_creatable_types()` | Manual entry points share the same registered types; automatic incidents cannot be forged. |
+| `thean_issue_return_action(WC_Order $order, string $note)` | Describe the next return UI without creating, resetting or advancing a return. |
 | `thean_issue_field_values(WC_Order $order, string $field)` | Read a site-owned multi-value field, with explicit precedence and no ad-hoc key guessing. |
 | `thean_issue_undelivered(WC_Order $order)` | Delivery completion is distinct from a partial delivery; failed/accounting orders are out. |
 | `thean_issue_dispatch_at(WC_Order $order)` | Parse recorded dispatch dates explicitly in the site timezone; absent/invalid dates stay unknown. |

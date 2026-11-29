@@ -53,3 +53,13 @@ Cron `thean_order_issues_changed` kiểm đơn vừa lưu và các đơn liên q
 Chạy `php tests/run.php` (tự gom test PHP/CJS/Python). Bộ chuyên biệt: `php tests/order-issues.php`, `node tests/order-issues-ui.cjs`, cùng các test universal-search, workflow, portal và HPOS. Test parity giữ byte của module/CSS/JS chung. Fixture/DOM test không chứng minh kết nối WordPress, khóa MySQL hoặc plugin GHTK trên production; cần nghiệm thu đăng nhập trên cả hai site sau deploy.
 
 Thêm detector hoặc thay đổi điều kiện cần quét lại lịch sử: tăng `THEAN_ISSUE_SCAN_VERSION`; cursor sẽ tự khởi tạo lại.
+
+## Sự cố Không giao được → form hoàn hàng
+
+Chọn rõ loại **Không giao được** khi ghi nhận sự cố (popup Sự cố hoặc popup Báo sự cố giao hàng). Loại ghi nhận thủ công do registry `creatable` khai; không suy diễn từ nội dung ghi chú và không cho tạo giả các loại tự động.
+
+Sau khi lưu thành công, đóng popup sự cố rồi mở **form hoàn hàng hiện có** của site, điền đúng đơn, loại **Chờ hoàn (Không giao được)** và ghi chú vừa lưu. Mở form chưa ghi `return_status`, chưa tạo yêu cầu hoàn và chưa đổi trạng thái/tồn kho. Nhân viên bấm xác nhận trong form thì endpoint `attach_return_order` hiện có mới xử lý, giữ nonce/quyền và kiểm tra chống ghi đè của module hoàn hàng.
+
+Nếu đơn đã có trạng thái hoàn (kể cả đã hủy yêu cầu), tiếp tục ở màn xử lý hoàn hiện tại `#step-return`; không reset hoặc ghi đè trạng thái/mã hoàn. Ở trang sửa đơn, bảng điều phối đọc lại dữ liệu và mở tab/khung Hoàn hàng. Popup Sự cố có nút **Tiếp tục hoàn hàng** để mở lại sau khi hủy form. Hủy form vẫn giữ sự cố đã lưu; lưu sự cố thất bại hoặc đóng popup khi request đang chạy thì không tự mở form tiếp theo.
+
+Hợp đồng UI dùng chung: `theanFlow.openReturn(next_action)` gọi `theanOrderReturns.open(...)` của giao diện sở hữu form. Có fallback tới URL sửa đơn cùng origin và `#step-return`. Dữ liệu `next_action` chỉ là hướng dẫn UI, không phải lệnh tạo hoàn; người có quyền xử lý đơn mới có nút thao tác. Test: `node tests/order-return-handoff-ui.cjs` chạy markup PHP thật và JS production của cả hai site.

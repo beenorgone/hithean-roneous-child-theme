@@ -9,6 +9,7 @@ function wp_timezone(){return new DateTimeZone('Asia/Ho_Chi_Minh');}
 function wp_json_encode($value){return json_encode($value);}
 function wp_unslash($value){return $value;}
 function sanitize_key($value){return preg_replace('/[^a-z0-9_-]/','',strtolower($value));}
+function sanitize_text_field($value){return trim(strip_tags($value));}
 function sanitize_textarea_field($value){return trim(strip_tags($value));}
 function wc_get_order_notes($args){return [];}
 function wc_get_order_status_name($s){return $s;}
@@ -44,6 +45,7 @@ class FakeDate extends DateTimeImmutable {function date_i18n($format){return $th
 class WC_Order {
     public array $meta=[]; public array $changes=[]; public string $status='processing'; public string $email=''; public string $bp='';public string $sp='';public int $customer=0; public int $created=1700000000; public $status_transition=false;
     function __construct(public int $id){}
+    function get_edit_order_url(){return 'https://example.test/wp-admin/admin.php?page=wc-orders&action=edit&id='.$this->id;}
     function get_order_number(){return $this->id;} function get_formatted_order_total(){return '100.000 ₫';}
     function get_id(){return $this->id;} function get_type(){return 'shop_order';} function get_status(){return $this->changes['status']??$this->status;}
     function get_date_created(){return new FakeDate('@'.$this->created);}function get_customer_id(){return $this->customer;}
@@ -51,6 +53,7 @@ class WC_Order {
     function get_meta($key){return $this->meta[$key]??'';}function get_meta_data(){return array_map(fn($k,$v)=>new FakeMeta($k,$v),array_keys($this->meta),array_values($this->meta));}
     function update_meta_data($key,$value){$this->meta[$key]=$value;}function delete_meta_data($key){unset($this->meta[$key]);}
     function read_meta_data($force){$this->meta=$GLOBALS['orders'][$this->id]->meta;}
+    function save(){ $this->save_meta_data(); return $this->id; }
     function save_meta_data(){$GLOBALS['orders'][$this->id]->meta=$this->meta;}
     function add_order_note($note,...$args){$GLOBALS['notes'][]=$note;}
     function get_changes(){return $this->changes;}function get_data(){return ['status'=>$this->status,'date_paid'=>null,'date_completed'=>null];}
@@ -172,6 +175,37 @@ foreach (['cod_confirm','preorder_confirm'] as $task) {
     try { thean_ow_ajax(); throw new RuntimeException('confirmation bypassed'); }
     catch (JsonResult $response) { check(!$response->success && str_contains($response->payload['message'],'sự cố đang chặn'), 'workspace confirms only after incident review: '.$task); }
 }
+// Undeliverable is an explicit manual type; text alone must never initiate a return.
+check(isset(thean_issue_creatable_types()['undeliverable'])&&!isset(thean_issue_creatable_types()['ghtk_overdue']), 'manual category catalogue excludes automatic detectors');
+$beforeRecords=count(thean_issue_records($orders[1]));
+$r=ajax(['op'=>'create','type'=>'ghtk_overdue','note'=>'Cannot forge an automatic issue']);
+check(!$r->success&&count(thean_issue_records($orders[1]))===$beforeRecords,'server rejects forged automatic incident type');
+$orders[1]->delete_meta_data('return_status');$orders[1]->meta['return_code']='KEEP-CODE';
+$r=ajax(['op'=>'create','type'=>'undeliverable','note'=>'Khách từ chối nhận hàng']);
+check($r->success&&$r->payload['next_action']['kind']==='return_form'&&$r->payload['next_action']['order_id']===1,'successful undeliverable incident returns form continuation');
+check($r->payload['next_action']['status']===THEAN_ISSUE_UNDELIVERABLE_RETURN_STATUS&&$r->payload['next_action']['note']==='Khách từ chối nhận hàng','handoff carries canonical status and saved note');
+check($orders[1]->get_meta('return_status')===''&&$orders[1]->get_meta('return_code')==='KEEP-CODE','opening form neither creates a return nor changes its code');
+$r=ajax(['op'=>'create','type'=>'manual','note'=>'Không giao được']);
+check($r->success&&!isset($r->payload['next_action']),'generic free text does not trigger return handoff');
+$orders[1]->meta['return_status']='Đang hoàn hàng';
+$r=ajax(['op'=>'create','type'=>'undeliverable','note'=>'Không giao được']);
+check($r->success&&$r->payload['next_action']['kind']==='return_workspace','existing return continues in its workspace');
+check($orders[1]->get_meta('return_status')==='Đang hoàn hàng'&&$orders[1]->get_meta('return_code')==='KEEP-CODE','existing return status/code are preserved');
+check(str_ends_with($r->payload['next_action']['url'],'#step-return'),'return continuation targets the existing return section');
+// The existing return-request owner keeps the carried note and still rejects overwrites.
+function thean_register_order_meta_boxes($boxes){return [['fields'=>[['id'=>'return_status','options'=>[THEAN_ISSUE_UNDELIVERABLE_RETURN_STATUS=>'Không giao được']]]]];}
+function thean_woocommerce_order_meta_box($boxes){return thean_register_order_meta_boxes($boxes);}
+function hithean_return_touch_meta(...$args){} function thean_return_touch_meta(...$args){}
+function hithean_return_clear_cache(){} function thean_return_clear_cache(){}
+$orders[1]->delete_meta_data('return_status');
+$_POST=['nonce'=>'valid','action'=>'thean_order_workspace','order_id'=>1,'task'=>'return_request','status'=>THEAN_ISSUE_UNDELIVERABLE_RETURN_STATUS,'note'=>str_repeat('x',6001)];
+try {thean_ow_ajax();throw new RuntimeException('long note accepted');}catch(JsonResult $response){check(!$response->success&&$orders[1]->get_meta('return_status')==='','oversized return note rejected before return metadata changes');}
+$_POST['note']='Khách từ chối nhận hàng';
+try {thean_ow_ajax();throw new RuntimeException('no return response');}catch(JsonResult $response){check($response->success,'human-confirmed return uses the existing owner handler');}
+check($orders[1]->get_meta('return_status')===THEAN_ISSUE_UNDELIVERABLE_RETURN_STATUS&&$orders[1]->get_meta('return_code')==='KEEP-CODE','confirmed request creates only the pending return state and retains its code');
+check(str_contains(end($notes),'Khách từ chối nhận hàng'),'return audit note retains saved incident context');
+$beforeNotes=count($notes);
+try {thean_ow_ajax();throw new RuntimeException('overwrite accepted');}catch(JsonResult $response){check(!$response->success&&count($notes)===$beforeNotes,'existing return is not overwritten by a repeated confirmation');}
 // Shared source and loader evidence: no drift, no unregistered AJAX/cron dependency.
 $root=dirname(__DIR__);$sibling=dirname($root).'/'.(basename($root)==='hithean-roneous-child-theme'?'theanmarket-wr-nitro-child-theme':'hithean-roneous-child-theme');
 foreach(['order-issues.php','assets/order-issues.js','assets/order-issues.css']as$file)if(is_file($sibling.'/custom-functions/woocommerce/orders/'.$file))check(file_get_contents($root.'/custom-functions/woocommerce/orders/'.$file)===file_get_contents($sibling.'/custom-functions/woocommerce/orders/'.$file),'shared parity '.$file);

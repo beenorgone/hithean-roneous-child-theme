@@ -3,7 +3,7 @@
     'use strict';
     var cfg = window.theanIssueCfg;
     if (!cfg) return;
-    var dialog, content, status, current, opener, sequence = 0;
+    var dialog, content, status, current, opener, sequence = 0, handingOff = false;
     var labels = { open: 'Cần xử lý', working: 'Đang xử lý', resolved: 'Đã xử lý' };
     function el(tag, text, className) {
         var node = document.createElement(tag);
@@ -25,7 +25,7 @@
         head.append(title, button('Đóng', function () { dialog.close(); }));
         status = el('p'); status.setAttribute('role', 'status'); status.setAttribute('aria-live', 'polite');
         content = el('div'); dialog.append(head, status, content); document.body.append(dialog);
-        dialog.addEventListener('close', function () { sequence++; if (opener && opener.isConnected) opener.focus(); });
+        dialog.addEventListener('close', function () { sequence++; if (!handingOff && opener && opener.isConnected) opener.focus(); handingOff = false; });
         dialog.addEventListener('click', function (event) { if (event.target === dialog) { var r = dialog.getBoundingClientRect(); if (event.clientX < r.left || event.clientX > r.right || event.clientY < r.top || event.clientY > r.bottom) dialog.close(); } });
     }
     async function request(data) {
@@ -39,6 +39,12 @@
     }
     function name(userId) { return userId ? ' · Nhân viên #' + userId : ''; }
     function time(value) { return value ? new Date(value * 1000).toLocaleString('vi-VN') : ''; }
+    function continueReturn(next) {
+        if (!window.theanFlow || !window.theanFlow.openReturn) { status.textContent = 'Đã lưu sự cố. Tải lại trang để mở form hoàn hàng.'; return; }
+        handingOff = true;
+        dialog.close();
+        if (!window.theanFlow.openReturn(next)) { dialog.showModal(); status.textContent = 'Đã lưu sự cố nhưng chưa mở được form hoàn hàng. Thử mở lại từ nút Tiếp tục hoàn hàng.'; }
+    }
     function render(data) {
         current = data;
         dialog.querySelector('h2').textContent = 'Sự cố đơn #' + data.id;
@@ -70,6 +76,7 @@
                         mutate({ op: op, instance: record.id, token: record.token, note: note.value });
                     }));
                 });
+                if (record.return_action) actions.append(button('Tiếp tục hoàn hàng', function () { continueReturn(record.return_action); }));
                 card.append(actions);
             }
             content.append(card);
@@ -79,9 +86,14 @@
         var note = el('textarea'); note.required = true; note.maxLength = 2000; note.rows = 3; note.setAttribute('aria-label', 'Nội dung sự cố'); note.placeholder = 'Mô tả sự cố và việc cần làm';
         var mode = el('select'); mode.setAttribute('aria-label', 'Mức ảnh hưởng');
         [['warn', 'Chỉ cảnh báo'], ['resolve', 'Chặn thực hiện đơn đến khi xử lý xong']].forEach(function (pair) { var option = el('option', pair[1]); option.value = pair[0]; mode.append(option); });
+        var type = el('select'); type.name = 'incident_type'; type.setAttribute('aria-label', 'Loại sự cố');
+        var types = data.manual_types || { manual: 'Sự cố ghi nhận thủ công' };
+        Object.keys(types).forEach(function (key) { var option = el('option', types[key]); option.value = key; type.append(option); });
+        type.value = 'manual'; mode.name = 'mode';
+        type.addEventListener('change', function () { if (type.value !== 'manual' && !note.value.trim()) note.value = types[type.value]; });
         var submit = el('button', 'Ghi nhận sự cố'); submit.type = 'submit';
-        form.append(note, mode, submit);
-        form.addEventListener('submit', function (event) { event.preventDefault(); if (form.reportValidity()) mutate({ op: 'create', note: note.value, mode: mode.value }); });
+        form.append(type, note, mode, submit);
+        form.addEventListener('submit', function (event) { event.preventDefault(); if (form.reportValidity()) mutate({ op: 'create', type: type.value, note: note.value, mode: mode.value }); });
         if (data.can_manage !== false) content.append(form);
         else content.append(el('p', 'Liên hệ người có quyền xử lý đơn để xác nhận hoặc xử lý sự cố.'));
         if (data.history && data.history.length) {
@@ -98,7 +110,7 @@
         try {
             var result = await request(Object.assign({ order_id: id }, data));
             document.dispatchEvent(new CustomEvent('thean:order-updated', { detail: { orderId: id } }));
-            if (epoch === sequence && dialog.open) { render(result); status.textContent = 'Đã lưu.'; }
+            if (epoch === sequence && dialog.open) { render(result); status.textContent = 'Đã lưu.'; if (result.next_action) continueReturn(result.next_action); }
         } catch (error) {
             if (epoch === sequence && dialog.open) status.textContent = error.message + ' Có thể đóng và mở lại để tải dữ liệu mới.';
         } finally { disabled.forEach(function (node) { node.disabled = false; }); }

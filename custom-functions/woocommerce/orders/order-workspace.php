@@ -1652,10 +1652,12 @@ function thean_ow_ajax(): void
             if (!array_key_exists($target, thean_ow_field_options('return_status'))) wp_send_json_error(['message' => 'Trạng thái hoàn không hợp lệ.']);
             $current = trim((string) $order->get_meta('return_status'));
             if ($current !== '' && $current !== 'Hủy yêu cầu') wp_send_json_error(['message' => 'Đơn đang có yêu cầu hoàn: ' . $current]);
+            $note = sanitize_textarea_field(wp_unslash($_POST['note'] ?? ''));
+            if (strlen($note) > 6000) wp_send_json_error(['message' => 'Ghi chú hoàn hàng quá dài.'], 400);
             if (!function_exists('hithean_return_touch_meta')) require_once __DIR__ . '/../../shortcodes/shortcode-order-return-manager.php';
             $order->update_meta_data('return_status', $target);
             hithean_return_touch_meta($order, 'created');
-            $order->add_order_note('HOÀN HÀNG tạo yêu cầu: ' . $target, false, true);
+            $order->add_order_note('HOÀN HÀNG tạo yêu cầu: ' . $target . ($note !== '' ? ' — ' . $note : ''), false, true);
             $order->save();
             hithean_return_clear_cache();
             wp_send_json_success(['message' => 'Đã tạo yêu cầu: ' . $target]);

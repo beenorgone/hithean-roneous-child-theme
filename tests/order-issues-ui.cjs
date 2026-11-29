@@ -34,7 +34,7 @@ function ok(records,pending=false) { return { success:true,data:{id:11,records,p
     check(events.length===1&&events[0].orderId===11,'successful mutation patches existing row');
     check(dialog.textContent.includes('Đã kiểm tra:')&&!dialog.textContent.includes('Đang chặn thực hiện đơn'),'reviewed state rendered');
     check(requests.length===2,'review never replays fulfillment');
-    let form=dialog.querySelector('form');form.querySelector('textarea').value='Không giao trước khi gọi lại';form.querySelector('select').value='resolve';
+    let form=dialog.querySelector('form');form.querySelector('textarea').value='Không giao trước khi gọi lại';form.querySelector('[name="mode"]').value='resolve';
     answer={success:false,data:{message:'Dữ liệu đã thay đổi'}};form.dispatchEvent(new w.Event('submit',{bubbles:true,cancelable:true}));await tick();
     check(requests[2].op==='create'&&requests[2].mode==='resolve'&&requests[2].note==='Không giao trước khi gọi lại','manual report supports blocking');
     check(dialog.textContent.includes('Dữ liệu đã thay đổi')&&events.length===1,'server error visible, no false update');

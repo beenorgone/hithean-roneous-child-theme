@@ -271,9 +271,10 @@
             };
         },
         return_request: function (form, btn) {
+            var note = btn.dataset.incidentReturnNote || '';
             return {
-                confirm: 'Tạo yêu cầu hoàn hàng: ' + btn.getAttribute('data-status') + '?',
-                data: { action: 'thean_order_workspace', nonce: cfg.nonces.workspace, order_id: cfg.orderId, task: 'return_request', status: btn.getAttribute('data-status') }
+                confirm: 'Tạo yêu cầu hoàn hàng: ' + btn.getAttribute('data-status') + '?' + (note ? '\nGhi chú: ' + note : ''),
+                data: { action: 'thean_order_workspace', nonce: cfg.nonces.workspace, order_id: cfg.orderId, task: 'return_request', status: btn.getAttribute('data-status'), note: note }
             };
         },
         cod_confirm: function (form, btn) {
@@ -380,7 +381,7 @@
                         setTimeout(function () { window.location.reload(); }, 900);
                         return;
                     }
-                    return refresh(prevTab, prevDone).then(
+                    return refresh(name === 'return_request' ? 'return' : prevTab, name === 'return_request' ? false : prevDone).then(
                         function () { toast(msg); },
                         function () {
                             // Không lấy được bảng mới → tải lại trang để form sửa đơn không giữ giá trị cũ.
@@ -745,6 +746,17 @@
         if (!(preferTab && activate(preferTab))) activate(el.getAttribute('data-active'));
     }
 
+    // Return UI owns its confirmation; opening a continuation never sends a return mutation.
+    window.theanOrderReturns = { open: function (next) {
+        if (!next || ['return_form', 'return_workspace'].indexOf(next.kind) === -1 || Number(next.order_id) !== Number(cfg.orderId)) return false;
+        refresh('return').then(function () {
+            goTo('return');
+            if (next.kind !== 'return_form') return;
+            var button = Array.from(inner().querySelectorAll('[data-action="return_request"]')).find(function (node) { return node.dataset.status === next.status; });
+            if (button) { button.dataset.incidentReturnNote = next.note || ''; button.removeAttribute('data-noconfirm'); run(button); }
+        }).catch(function (error) { toast(error.message || 'Không mở được luồng hoàn hàng.', true); });
+        return true;
+    } };
     // Lần đầu: ưu tiên tab trên URL (F5 giữ tab), không có thì tab server chọn (bước cần làm).
     init((location.hash.match(/^#step-([\w-]+)$/) || [])[1] || '');
     // Khung GHTK của plugin devvn-woo-ghtk (metabox trên trang sửa đơn) — tìm theo tiêu đề, mở + cuộn tới.
