@@ -2099,11 +2099,16 @@ function order_creator_customer_has_role_fragment(WP_User $user, array $needles)
     return false;
 }
 
-function order_creator_latest_customer_payment_method(int $user_id): string
+/**
+ * Latest order doubles as existence proof; request cache is shared with payment defaults.
+ * Exception to 2.5's batch-query rule: WooCommerce exposes no grouped latest-order API.
+ * Bounded candidate lists + limit 1 avoid reading full histories or querying private WC tables.
+ */
+function order_creator_latest_customer_order(int $user_id): ?WC_Order
 {
     static $cache = [];
     if ($user_id <= 0 || !function_exists('wc_get_orders')) {
-        return '';
+        return null;
     }
     if (array_key_exists($user_id, $cache)) {
         return $cache[$user_id];
@@ -2116,8 +2121,26 @@ function order_creator_latest_customer_payment_method(int $user_id): string
         'return'      => 'objects',
     ]);
     $order = $orders[0] ?? null;
-    $cache[$user_id] = $order instanceof WC_Order ? (string) $order->get_payment_method() : '';
+    $cache[$user_id] = $order instanceof WC_Order ? $order : null;
     return $cache[$user_id];
+}
+
+function order_creator_latest_customer_payment_method(int $user_id): string
+{
+    $order = order_creator_latest_customer_order($user_id);
+    return $order ? (string) $order->get_payment_method() : '';
+}
+
+/** Keep new accounts only when none of the matching accounts has an order. */
+function order_creator_prefer_customers_with_orders(array $users): array
+{
+    if (count($users) < 2) {
+        return $users;
+    }
+    $with_orders = array_filter($users, static function (WP_User $user): bool {
+        return order_creator_latest_customer_order((int) $user->ID) !== null;
+    });
+    return $with_orders ?: $users;
 }
 
 function order_creator_default_customer_payment_method(WP_User $user): string
@@ -2212,7 +2235,7 @@ add_action('wp_ajax_order_creator_search_customers', function () {
     }
 
     $customers = [];
-    foreach ($found as $user) {
+    foreach (order_creator_prefer_customers_with_orders($found) as $user) {
         $customers[] = order_creator_format_customer($user);
     }
 
@@ -2972,12 +2995,17 @@ function order_creator_find_existing_customers(string $phone, string $email): ar
         }
     }
 
-    $matches = [];
-    foreach (array_slice(array_keys($user_ids), 0, 5) as $id) {
+    // Filter before the display cap: an account with orders may occur after the first five.
+    $users = [];
+    foreach (array_keys($user_ids) as $id) {
         $user = get_user_by('id', $id);
         if ($user) {
-            $matches[] = order_creator_format_customer($user);
+            $users[$id] = $user;
         }
+    }
+    $matches = [];
+    foreach (array_slice(order_creator_prefer_customers_with_orders($users), 0, 5) as $user) {
+        $matches[] = order_creator_format_customer($user);
     }
 
     $guest = null;

@@ -4,7 +4,7 @@
 
 > Trang Tạo đơn hộ khách /tao-don/.
 
-2 file · ~4.600 dòng · 102 hàm (59% có docblock)
+2 file · ~4.600 dòng · 104 hàm (60% có docblock)
 
 [← Mục lục bản đồ code](README.md)
 
@@ -128,7 +128,9 @@ Module khác móc vào đây để thêm hành vi — đổi tên là gãy im l�
 | `order_creator_user_phone_meta_query(string $term)` | — |
 | `order_creator_is_phone_search(string $value)` | — |
 | `order_creator_customer_has_role_fragment(WP_User $user, array $needles)` | — |
+| `order_creator_latest_customer_order(int $user_id)` | Latest order doubles as existence proof; request cache is shared with payment defaults. Exception to 2.5's batch-query rule: WooCommerce exposes no grouped latest-order API. Bou… |
 | `order_creator_latest_customer_payment_method(int $user_id)` | — |
+| `order_creator_prefer_customers_with_orders(array $users)` | Keep new accounts only when none of the matching accounts has an order. |
 | `order_creator_default_customer_payment_method(WP_User $user)` | — |
 | `order_creator_format_customer(WP_User $user)` | — |
 | `order_creator_normalize_order_search_term(string $term)` | — |

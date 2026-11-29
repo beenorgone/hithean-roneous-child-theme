@@ -396,3 +396,7 @@ CSS/JS `orders/assets/export-missing-images.*`; AJAX `thean_export_missing_image
 kiểm nonce + `manage_woocommerce` + `upload_files`. SQL giới hạn cửa sổ 90 ngày, lấy 21 ID trước phân trang;
 HPOS kiểm cả meta chính và legacy fallback để không báo thiếu ảnh cũ. Không đổi trạng thái hay xác nhận xuất kho.
 Kiểm tra: `php tests/export-missing-images.php`, `node tests/export-missing-images.cjs`.
+
+## Tìm khách khi tạo đơn
+
+`order_creator_prefer_customers_with_orders()` dùng chung cho tìm khách thủ công và AI: nhiều tài khoản khớp mà có tài khoản có đơn thì chỉ giữ tài khoản có đơn; tất cả chưa có đơn thì giữ nguyên. AI lọc trước giới hạn 5 tài khoản. Đọc lịch sử qua WooCommerce API, dùng chung cache trong request với phương thức thanh toán mặc định (kể cả kết quả không có đơn). Test: `php tests/create-order-customer-matches.php`.
