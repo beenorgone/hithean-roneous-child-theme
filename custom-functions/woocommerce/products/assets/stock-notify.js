@@ -4,16 +4,25 @@
         var dialog = document.getElementById('hithean-stock-dialog');
         var bar = document.querySelector('[data-stock-notify-bar]');
         if (!bar) return;
-        document.body.appendChild(bar);
-
+        var summary = document.querySelector('.product-single .summary');
         document.body.classList.add('hithean-purchase-has-sticky');
         function measure() {
             var height = Math.ceil(bar.getBoundingClientRect().height);
             if (height) document.body.style.setProperty('--purchase-bottom-space', (height + 8) + 'px');
         }
-        measure();
+        function placeBar() {
+            if (window.innerWidth >= 768 && summary) {
+                if (bar.parentNode !== summary) {
+                    var anchor = summary.querySelector(':scope > .stock, :scope > form.cart') || summary.querySelector(':scope > .price');
+                    if (anchor) anchor.insertAdjacentElement('afterend', bar);
+                    else summary.appendChild(bar);
+                }
+            } else if (bar.parentNode !== document.body) document.body.appendChild(bar);
+            measure();
+        }
+        placeBar();
         if ('ResizeObserver' in window) new ResizeObserver(measure).observe(bar);
-        window.addEventListener('resize', measure, { passive: true });
+        window.addEventListener('resize', placeBar, { passive: true });
         if (!dialog) return;
         document.body.appendChild(dialog);
         var form = dialog.querySelector('form');

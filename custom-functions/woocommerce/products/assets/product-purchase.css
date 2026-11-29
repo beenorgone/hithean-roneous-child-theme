@@ -278,3 +278,12 @@ body.hithean-product-purchase .product-single .summary .hithean-purchase-quote__
 .hsn-trap { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
 body.hithean-product-purchase .sticky-atc-bar .hsn-discontinued { background: #eef3fb; color: #001f3f; border: 1px solid #c9d7ef; }
 body.hithean-product-purchase .sticky-atc-bar .hsn-discontinued > span { font-size: 12px; font-weight: 500; white-space: normal; }
+
+/* Desktop restock action occupies the native purchase area; normal ATC stays mobile-only. */
+@media (min-width: 768px) {
+    body.hithean-product-purchase .sticky-atc-bar[data-stock-notify-bar] { display: flex !important; position: static; align-items: center; box-sizing: border-box; width: 100%; height: auto; margin: 12px 0 18px; padding: 0; box-shadow: none; }
+    body.hithean-product-purchase [data-stock-notify-bar] .sticky-atc-bar__btn { display: flex !important; flex: 1 1 auto; flex-direction: column; align-items: center; justify-content: center; gap: 3px; box-sizing: border-box; width: 100%; min-height: 56px; height: auto !important; margin: 0 !important; padding: 10px 16px !important; border-radius: 0; font: 600 14px/1.4 "Be Vietnam", Arial, sans-serif; text-align: center; text-transform: none; letter-spacing: 0; }
+    body.hithean-product-purchase [data-stock-notify-bar] button.sticky-atc-bar__btn { border-color: #0047ba !important; background: #0047ba !important; color: #fff !important; }
+    body.hithean-product-purchase [data-stock-notify-bar] .sticky-atc-bar__btn > small { font-size: 13px; font-weight: 400; line-height: 1.4; color: inherit; }
+    body.hithean-product-purchase [data-stock-notify-bar] button:focus-visible { outline: 2px solid #0047ba; outline-offset: 3px; }
+}

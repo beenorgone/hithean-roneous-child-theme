@@ -7,7 +7,7 @@ const script = fs.readFileSync('custom-functions/woocommerce/products/assets/sto
 const markup = state => execFileSync('php', ['tests/fixtures/stock-notify.php', 'render', state], {encoding:'utf8'});
 const tick = () => new Promise(resolve => setTimeout(resolve, 0));
 async function setup(state = '') {
-    const dom = new JSDOM('<body class="hithean-product-purchase">' + markup(state) + '</body>', {runScripts:'outside-only', url:'https://example.test/'});
+    const dom = new JSDOM('<body class="hithean-product-purchase"><div class="product-single"><div class="product"><div class="summary"><p class="price">Giá sản phẩm</p><p class="stock out-of-stock">Hết hàng</p></div></div></div>' + markup(state) + '</body>', {runScripts:'outside-only', url:'https://example.test/'});
     const w = dom.window;
     w.HTMLDialogElement.prototype.showModal = function () { this.open = true; };
     w.HTMLDialogElement.prototype.close = function () { this.open = false; this.dispatchEvent(new w.Event('close')); };
@@ -20,6 +20,17 @@ async function setup(state = '') {
     const dom = await setup(); const w = dom.window; const d = w.document;
     assert(d.body.classList.contains('hithean-purchase-has-sticky'));
     assert(!d.querySelector('.qty'), 'OOS removes quantity selector');
+    const stockBar = d.querySelector('[data-stock-notify-bar]');
+    const launcher = stockBar.querySelector('button');
+    assert.equal(stockBar.parentNode, d.querySelector('.summary'), 'Desktop action is in the native purchase area');
+    assert.equal(stockBar.previousElementSibling, d.querySelector('.stock'), 'Desktop action follows the stock notice');
+    w.innerWidth = 384; w.dispatchEvent(new w.Event('resize'));
+    assert.equal(stockBar.parentNode, d.body, 'Mobile retains the fixed bar outside layout containers');
+    w.innerWidth = 1366; w.dispatchEvent(new w.Event('resize'));
+    assert.equal(stockBar.parentNode, d.querySelector('.summary'));
+    assert.equal(stockBar.querySelector('button'), launcher, 'Resize reuses the same CTA and handlers');
+    assert.equal(d.querySelectorAll('[data-stock-notify-bar]').length, 1);
+
     let fail = false; let posts = 0;
     w.fetch = async (url, options) => {
         if (options.method === 'GET') return {json:async()=>({success:true,data:{nonce:'fresh'}})};
@@ -40,6 +51,7 @@ async function setup(state = '') {
     assert.equal(d.querySelector('.hsn-status').textContent, 'Đã đăng ký', 'Reopening preserves successful state');
     const retired = await setup('discontinued');
     assert(!retired.window.document.querySelector('dialog'));
+    assert.equal(retired.window.document.querySelector('[data-stock-notify-bar]').parentNode, retired.window.document.querySelector('.summary'), 'Discontinued state also appears in the desktop purchase area');
     assert(retired.window.document.querySelector('.hsn-discontinued').textContent.includes('Ngừng kinh doanh sản phẩm này'));
     assert(retired.window.document.body.classList.contains('hithean-purchase-has-sticky'));
     const storageHtml = execFileSync('php', ['tests/fixtures/stock-notify.php', 'render-storage', 'database'], {encoding:'utf8'});
