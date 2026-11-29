@@ -1,7 +1,7 @@
 ---
 audience: dev
 owner: người phụ trách kỹ thuật theme
-reviewed: 2026-11-18
+reviewed: 2026-11-29
 applies_to: [custom-functions/bootstrap.php, functions.php, custom-functions/core/module-loader.php, custom-functions/core/admin.php, custom-functions/core/template-router.php]
 ---
 
@@ -84,7 +84,7 @@ Viết tay, máy kiểm (`docs-sync --check`): mọi `paths` / `tpc_loader_path_
 | `shortcodes/` | 27 | ~16.800 |
 | `woocommerce/checkout/` | 7 | ~2.600 |
 | `woocommerce/orders/` | 41 | ~16.800 |
-| `woocommerce/products/` | 23 | ~10.500 |
+| `woocommerce/products/` | 26 | ~11.200 |
 <!-- /AUTO:layers -->
 
 ## 5. Module

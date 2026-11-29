@@ -450,6 +450,14 @@ function tpc_loader_modules()
          * 'cron_hooks' : load trong request WP-Cron (callback của event đã hẹn).
          */
         [
+            'id' => 'stock_notify',
+            'file' => 'custom-functions/woocommerce/products/stock-notify.php',
+            'condition' => 'tpc_cond_is_product',
+            'admin' => true,
+            'ajax_actions' => ['hithean_stock_notify'],
+            'cron_hooks' => ['hithean_stock_notify_tick', 'hithean_stock_notify_backup_tick'],
+        ],
+        [
             'id' => 'product_page',
             'file' => 'custom-functions/woocommerce/products/product-page.php',
             'condition' => 'tpc_cond_is_product',

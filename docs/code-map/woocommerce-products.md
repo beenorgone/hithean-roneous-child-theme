@@ -4,7 +4,7 @@
 
 > Sản phẩm: trang SP, mua hàng, lượt bán, tab, taxonomy, nhãn dinh dưỡng, popup giỏ hàng, nhúng hồ sơ IVAR.
 
-23 file · ~10.500 dòng · 294 hàm (44% có docblock)
+26 file · ~11.200 dòng · 322 hàm (48% có docblock)
 
 [← Mục lục bản đồ code](README.md)
 
@@ -31,11 +31,13 @@
 | AJAX | `hithean_research_upload` | research-admin.php |
 | AJAX | `hithean_sc_extract` | sales-count.php |
 | AJAX | `hithean_sc_preview_shortcode` | sales-count.php |
+| AJAX | `hithean_stock_notify` | stock-notify.php |
 | AJAX công khai | `hithean_atc_popup` | add-to-cart-popup.php |
 | AJAX công khai | `hithean_atc_popup_qty` | add-to-cart-popup.php |
 | AJAX công khai | `hithean_atc_popup_remove` | add-to-cart-popup.php |
 | AJAX công khai | `hithean_atc_popup_view` | add-to-cart-popup.php |
 | AJAX công khai | `hithean_product_purchase_quote` | product-purchase.php |
+| AJAX công khai | `hithean_stock_notify` | stock-notify.php |
 | CPT | `cong-thuc` | recipe-post-type.php |
 | CPT | `product-tab` | product-tab-post-type.php |
 | admin-post | `hithean_product_linking_cleanup_legacy_meta` | product-linking.php |
@@ -45,6 +47,8 @@
 | admin-post công khai | `hithean_sc_capture` | sales-count.php |
 | cron | `hithean_proof_cache_refresh` | proof-embed-cache.php |
 | cron | `hithean_proof_cache_sweep` | proof-embed-cache.php |
+| cron | `hithean_stock_notify_backup_tick` | stock-notify-backup.php |
+| cron | `hithean_stock_notify_tick` | stock-notify.php |
 | shortcode | `[hithean_research]` | research-public.php |
 | shortcode | `[hithean_sales_count]` | sales-count.php |
 | shortcode | `[product_nutrition_label]` | product-nutrition-label.php |
@@ -73,7 +77,7 @@ Module khác móc vào đây để thêm hành vi — đổi tên là gãy im l�
 
 ## Hook khu này lắng nghe
 
-`add_meta_boxes_product` · `add_option_hithean_oos_loop_rules` · `admin_enqueue_scripts` ×3 · `admin_footer` · `admin_head` · `admin_init` ×4 · `admin_menu` ×3 · `admin_notices` · `all_admin_notices` · `body_class` ×2 · `edit_form_after_title` · `hithean_after_product_chat_cta` · `hithean_before_product_chat_ctas` ×3 · `hithean_ecom_buy_button_inner` · `hithean_ecom_modal_after_desc` · `hithean_proof_cache_refresh` · `hithean_proof_cache_sweep` · `init` ×5 · `ivar_shortcodes_guide` · `mb_relationships_init` · `post_row_actions` · `posts_clauses` · `pre_option_woocommerce_cart_redirect_after_add` · `product_cat_edit_form_fields` · `rwmb_meta_boxes` ×4 · `save_post_product` ×2 · `shortcode_atts_products` ×2 · `template_redirect` · `theme_ai_feature_registry` · `update_option_hithean_oos_loop_mode` · `update_option_hithean_oos_loop_rules` · `woocommerce_add_to_cart` · `woocommerce_add_to_cart_fragments` · `woocommerce_add_to_cart_redirect` · `woocommerce_after_shop_loop` · `woocommerce_after_shop_loop_item` ×2 · `woocommerce_after_shop_loop_item_title` ×6 · `woocommerce_after_single_product_summary` · `woocommerce_archive_description` · `woocommerce_before_add_to_cart_button` ×2 · `woocommerce_before_shop_loop_item_title` · `woocommerce_get_price_html` ×2 · `woocommerce_loop_add_to_cart_args` · `woocommerce_loop_add_to_cart_link` · `woocommerce_post_class` · `woocommerce_product_tabs` ×3 · `woocommerce_related_products` · `woocommerce_shortcode_products_query` · `woocommerce_shortcode_products_query_results` · `woocommerce_single_product_summary` ×3 · `wp_enqueue_scripts` ×8 · `wp_footer` ×8 · `wp_get_attachment_image_attributes` · `wp_head` ×3 · `⟨"created_{$tax}"⟩` · `⟨"edited_{$tax}"⟩` · `⟨"{$tax}_add_form_fields"⟩` · `⟨"{$tax}_edit_form_fields"⟩`
+`add_meta_boxes_product` · `add_option_hithean_oos_loop_rules` · `admin_enqueue_scripts` ×3 · `admin_footer` · `admin_head` · `admin_init` ×4 · `admin_menu` ×4 · `admin_notices` · `all_admin_notices` · `body_class` ×2 · `edit_form_after_title` · `hithean_after_product_chat_cta` · `hithean_before_product_chat_ctas` ×3 · `hithean_ecom_buy_button_inner` · `hithean_ecom_modal_after_desc` · `hithean_proof_cache_refresh` · `hithean_proof_cache_sweep` · `hithean_stock_notify_backup_tick` · `hithean_stock_notify_tick` · `init` ×5 · `ivar_shortcodes_guide` · `mb_relationships_init` · `post_row_actions` · `posts_clauses` · `pre_option_woocommerce_cart_redirect_after_add` · `product_cat_edit_form_fields` · `rwmb_meta_boxes` ×4 · `save_post_product` ×2 · `shortcode_atts_products` ×2 · `template_redirect` · `theme_ai_feature_registry` · `update_option_hithean_oos_loop_mode` · `update_option_hithean_oos_loop_rules` · `woocommerce_add_to_cart` · `woocommerce_add_to_cart_fragments` · `woocommerce_add_to_cart_redirect` · `woocommerce_after_shop_loop` · `woocommerce_after_shop_loop_item` ×2 · `woocommerce_after_shop_loop_item_title` ×6 · `woocommerce_after_single_product_summary` · `woocommerce_archive_description` · `woocommerce_before_add_to_cart_button` ×2 · `woocommerce_before_shop_loop_item_title` · `woocommerce_get_price_html` ×2 · `woocommerce_loop_add_to_cart_args` · `woocommerce_loop_add_to_cart_link` · `woocommerce_post_class` · `woocommerce_product_tabs` ×3 · `woocommerce_related_products` · `woocommerce_shortcode_products_query` · `woocommerce_shortcode_products_query_results` · `woocommerce_single_product_summary` ×3 · `wp_enqueue_scripts` ×8 · `wp_footer` ×8 · `wp_get_attachment_image_attributes` · `wp_head` ×3 · `⟨"created_{$tax}"⟩` · `⟨"edited_{$tax}"⟩` · `⟨"{$tax}_add_form_fields"⟩` · `⟨"{$tax}_edit_form_fields"⟩`
 
 ## File
 
@@ -491,6 +495,55 @@ Hồ sơ khoa học — trang khách: nút "Hồ sơ khoa học liên quan" + po
 | `hithean_sc_current_product_id()` | — |
 | `hithean_sc_echo_position(string $position, int $product_id = 0)` | — |
 | `hithean_sc_require_admin()` | — |
+
+### `woocommerce/products/stock-notify-backup.php`
+
+Durable database-to-Sheets backup, reusing subscription rows with bounded jobs and revision guards.
+
+| Hàm | Mô tả |
+|---|---|
+| `hithean_stock_notify_backup_target(array $settings)` | Identify the current backup destination and explicitly requested full rebackup generation. |
+| `hithean_stock_notify_backup_schedule(int $delay = 300)` | Schedule backup separately from order-independent customer notification work. |
+| `hithean_stock_notify_backup_dirty(int $id)` | Mark a changed local state without copying its contact into another local entity. |
+| `hithean_stock_notify_backup_retry_delay(int $attempts)` | Bound retry delays while preserving unacknowledged rows until the existing retention deadline. |
+| `hithean_stock_notify_backup_tick()` | Seed at most 100 existing rows and send at most five backups, with a time budget and one worker lock. |
+
+### `woocommerce/products/stock-notify-storage.php`
+
+Subscription destination adapters; Sheets mode never persists contacts locally or falls back to SQL.
+
+| Hàm | Mô tả |
+|---|---|
+| `hithean_stock_notify_storage()` | Read the single destination configuration, with database as the existing default. |
+| `hithean_stock_notify_uses_database()` | Decide whether subscriptions and notification jobs belong to the local database. |
+| `hithean_stock_notify_sheets_ready(array $settings)` | Validate the shared Google connection independently from local signup readiness. |
+| `hithean_stock_notify_sheet_id(string $url)` | Extract a Google spreadsheet identifier without accepting other hosts or executable URLs. |
+| `hithean_stock_notify_endpoint_valid(string $url)` | Permit only deployed Google Apps Script endpoints, without credentials or query strings. |
+| `hithean_stock_notify_storage_ready(array $settings)` | Resolve readiness before accepting a form, including configurations saved for later setup. |
+| `hithean_stock_notify_help()` | Explain the actual follow-up policy without exposing integration details to customers. |
+| `hithean_stock_notify_send_to_sheets($product, array $contact, array $settings, array $snapshot = [])` | Send directly and require a matching durable acknowledgement; never log contacts, tokens or response bodies. |
+| `hithean_stock_notify_validate_storage(array $input, array $previous)` | Validate destination settings while allowing an incomplete Sheets draft for external setup later. |
+| `hithean_stock_notify_storage_settings()` | Render private destination controls; saving never contacts Google or creates a local table. |
+
+### `woocommerce/products/stock-notify.php`
+
+Back-in-stock subscriptions: UTC timestamps, unique contacts, bounded jobs, 180-day retention.
+
+| Hàm | Mô tả |
+|---|---|
+| `hithean_stock_notify_state($product)` | Resolve the single stock CTA state, with configurable product taxonomy retirement rules. |
+| `hithean_stock_notify_discontinued(WC_Product $product)` | Match a product or variation parent against the one saved set of retirement rules. |
+| `hithean_stock_notify_needed($product)` | Return whether restock subscriptions are allowed for this product. |
+| `hithean_stock_notify_taxonomies()` | List actual product taxonomies suitable for merchandising rules, excluding Woo internals. |
+| `hithean_stock_notify_install()` | Install on the first local subscription, never for Sheets or ordinary page views. |
+| `hithean_stock_notify_contact(string $value)` | Normalize a single email or Vietnamese phone; reject malformed contacts. |
+| `hithean_stock_notify_ajax()` | Issue fresh form tokens outside page cache; validate and upsert subscriptions on POST. |
+| `hithean_stock_notify_schedule()` | Poll pending subscriptions so stock updates from REST, imports and admin share one delivery path. |
+| `hithean_stock_notify_tick()` | Process at most 50 subscriptions, prevent overlapping sends, and prune in bounded batches. |
+| `hithean_stock_notify_menu()` | Add a private WooCommerce work queue; contacts never enter public APIs. |
+| `hithean_stock_notify_admin()` | Render paged states and the next staff action for phone notifications or email failures. |
+| `hithean_stock_notify_render(WC_Product $product)` | Render a cache-safe CTA and accessible dialog using the existing product popup shell. |
+| `hithean_stock_notify_settings()` | Save and render OR rules for existing product tags, categories and custom taxonomies. |
 
 ### `woocommerce/products/woocommerce-settings.php`
 

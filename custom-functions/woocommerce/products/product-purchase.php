@@ -25,6 +25,8 @@ function hithean_product_purchase_enqueue(): void
 {
     if (!function_exists('is_product') || !is_product()) return;
 
+    $stock_js = '/custom-functions/woocommerce/products/assets/stock-notify.js';
+    if (hithean_stock_notify_state(wc_get_product(get_queried_object_id())) !== '') wp_enqueue_script('hithean-stock-notify', get_stylesheet_directory_uri() . $stock_js, [], (string) filemtime(HITHEAN_THEME_DIR . $stock_js), true);
     $offers_js = '/custom-functions/marketing/assets/product-offers.js';
     wp_enqueue_script('hithean-product-offers', get_stylesheet_directory_uri() . $offers_js, ['jquery'], (string) filemtime(HITHEAN_THEME_DIR . $offers_js), true);
     $base = '/custom-functions/woocommerce/products/assets/product-purchase';

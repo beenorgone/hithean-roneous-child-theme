@@ -1,0 +1,62 @@
+/** Regression: restock dialog submits without ATC dependencies; retired products have no form. */
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const {execFileSync} = require('node:child_process');
+const {JSDOM} = require('jsdom');
+const script = fs.readFileSync('custom-functions/woocommerce/products/assets/stock-notify.js', 'utf8');
+const markup = state => execFileSync('php', ['tests/fixtures/stock-notify.php', 'render', state], {encoding:'utf8'});
+const tick = () => new Promise(resolve => setTimeout(resolve, 0));
+async function setup(state = '') {
+    const dom = new JSDOM('<body class="hithean-product-purchase">' + markup(state) + '</body>', {runScripts:'outside-only', url:'https://example.test/'});
+    const w = dom.window;
+    w.HTMLDialogElement.prototype.showModal = function () { this.open = true; };
+    w.HTMLDialogElement.prototype.close = function () { this.open = false; this.dispatchEvent(new w.Event('close')); };
+    w.eval(script);
+    w.document.dispatchEvent(new w.Event('DOMContentLoaded'));
+    await tick();
+    return dom;
+}
+(async () => {
+    const dom = await setup(); const w = dom.window; const d = w.document;
+    assert(d.body.classList.contains('hithean-purchase-has-sticky'));
+    assert(!d.querySelector('.qty'), 'OOS removes quantity selector');
+    let fail = false; let posts = 0;
+    w.fetch = async (url, options) => {
+        if (options.method === 'GET') return {json:async()=>({success:true,data:{nonce:'fresh'}})};
+        posts++; assert.equal(options.body.get('nonce'), 'fresh');
+        return {json:async()=>fail ? {success:false,data:{message:'Thử lại'}} : {success:true,data:{message:'Đã đăng ký'}}};
+    };
+    d.querySelector('[data-stock-notify-open]').click(); await tick();
+    const dialog = d.querySelector('dialog'); const form = d.querySelector('form');
+    assert(dialog.open); assert.equal(form.querySelector('button').disabled, false);
+    d.querySelector('[name="contact"]').value = 'user@example.com';
+    d.querySelector('[name="consent"]').checked = true;
+    fail = true; form.dispatchEvent(new w.Event('submit', {cancelable:true})); await tick();
+    assert.equal(d.querySelector('.hsn-status').textContent, 'Thử lại'); assert(!form.hidden);
+    fail = false; form.dispatchEvent(new w.Event('submit', {cancelable:true})); await tick();
+    assert(form.hidden); assert.equal(posts, 2);
+    d.querySelector('.hsn-close').click(); assert(!dialog.open);
+    d.querySelector('[data-stock-notify-open]').click(); await tick();
+    assert.equal(d.querySelector('.hsn-status').textContent, 'Đã đăng ký', 'Reopening preserves successful state');
+    const retired = await setup('discontinued');
+    assert(!retired.window.document.querySelector('dialog'));
+    assert(retired.window.document.querySelector('.hsn-discontinued').textContent.includes('Ngừng kinh doanh sản phẩm này'));
+    assert(retired.window.document.body.classList.contains('hithean-purchase-has-sticky'));
+    const storageHtml = execFileSync('php', ['tests/fixtures/stock-notify.php', 'render-storage', 'database'], {encoding:'utf8'});
+    const admin = new JSDOM('<body>' + storageHtml + '</body>', {runScripts:'outside-only'});
+    admin.window.document.querySelectorAll('script').forEach(node => admin.window.eval(node.textContent));
+    const mode = admin.window.document.querySelector('#hsn-mode');
+    const fields = admin.window.document.querySelector('[data-hsn-sheet-fields]');
+    const localInfo = admin.window.document.querySelector('[data-hsn-database-info]');
+    assert.equal(mode.value, 'database'); assert(fields.hidden && fields.disabled); assert(!localInfo.hidden);
+    mode.value = 'sheets'; mode.dispatchEvent(new admin.window.Event('change'));
+    assert(!fields.hidden && !fields.disabled); assert(localInfo.hidden);
+    mode.value = 'database_sheets'; mode.dispatchEvent(new admin.window.Event('change'));
+    assert(!fields.hidden && !fields.disabled); assert(!localInfo.hidden);
+    assert(!admin.window.document.querySelector('[data-hsn-backup-info]').hidden);
+    mode.value = 'database'; mode.dispatchEvent(new admin.window.Event('change'));
+    assert(fields.hidden && fields.disabled); assert(!localInfo.hidden);
+    admin.window.close();
+    console.log('PASS: stock notification UI, discontinued CTA and all three storage options');
+    dom.window.close(); retired.window.close();
+})().catch(error => { console.error(error); process.exit(1); });

@@ -156,6 +156,10 @@ Nhãn đơn vị vận chuyển: **nguồn duy nhất** `hithean_shipper_labels(
 - /uu-dai/: vừa vào hỏi nhanh (dialog `data-ho-ask`) xem theo sản phẩm hay chương trình; bỏ qua khi URL có `?xem=san-pham|chuong-trinh`
   hoặc đã chọn trong phiên (sessionStorage `ho-mode`).
 
+## Báo hàng và ngừng kinh doanh
+
+`woocommerce/products/stock-notify.php` (module `stock_notify`: trang SP / admin / AJAX / cron): sticky mobile của SP hết hàng không cho đặt trước mở form email/SĐT; email báo tự động khi `instock`, SĐT vào hàng đợi nhân sự. WooCommerce → **Đăng ký báo hàng** chọn danh mục/tag/taxonomy ngừng kinh doanh (OR, danh mục con chọn riêng); nhóm này hiện chữ nhỏ “Ngừng kinh doanh sản phẩm này”, không nhận form. Nơi nhận chọn Database (bảng UNIQUE tạo khi có đăng ký đầu tiên, cron giới hạn lô, giữ 180 ngày) hoặc Google Sheets chỉ định qua Apps Script (không lưu liên hệ local, không cron/email; xử lý ngoài sau). Có thêm **Database + backup Sheets**: ghi local trước, cron backup có retry/revision, tự đưa dữ liệu còn hạn vào hàng đợi và hiện trạng thái backup; schema v2 mở rộng cùng bảng. Mẫu receiver: `tools/stock-notify-google-sheets.gs`. Đọc [docs/stock-notifications.md](docs/stock-notifications.md) trước khi sửa; test `php tests/stock-notify.php`, `node tests/stock-notify-ui.cjs`.
+
 ## Hồ sơ khoa học (`woocommerce/products/research/`, phương án `plans/science-research-library.md`)
 
 - Nhân sự dán link (YouTube / DOI / tạp chí / báo / link Google Scholar) ở **Sản phẩm → Hồ sơ khoa học** (bảng Kanban 6 cột:

@@ -415,6 +415,10 @@ function hithean_sticky_atc_js()
     }
 
     $product = wc_get_product((int) get_queried_object_id());
+    if (hithean_stock_notify_state($product) !== '') {
+        hithean_stock_notify_render($product);
+        return;
+    }
     if (!$product instanceof WC_Product || !$product->is_type(['simple', 'variable']) || !$product->is_purchasable() || !$product->is_in_stock()) {
         return;
     }

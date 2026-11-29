@@ -260,3 +260,21 @@ body.hithean-product-purchase .product-single .summary .hithean-purchase-quote__
 body.hithean-product-purchase .product-single .summary .hithean-purchase-quote__breakdown .amount,
 body.hithean-product-purchase .product-single .summary .hithean-purchase-quote__breakdown bdi,
 body.hithean-product-purchase .product-single .summary .hithean-purchase-quote__breakdown .woocommerce-Price-currencySymbol { font: inherit !important; color: inherit !important; }
+
+/* Restock registration uses the shared product dialog and theme button geometry. */
+.hsn-dialog { position: fixed; box-sizing: border-box; width: min(460px, calc(100% - 24px)); max-height: calc(100dvh - 32px); padding: 24px; color: #001f3f; font-family: "Be Vietnam", Arial, sans-serif; text-align: left; }
+.hsn-dialog h2 { margin: 0 32px 12px 0; color: #001f3f; font-size: 22px; text-transform: none; }
+.hsn-dialog .hsn-close { position: absolute; right: 8px; top: 8px; width: 40px; height: 40px; padding: 0; border: 0; background: transparent; color: #001f3f; font-size: 26px; }
+.hsn-form { display: grid; gap: 12px; }
+.hsn-form[hidden] { display: none; }
+.hsn-form input[name="contact"] { box-sizing: border-box; width: 100%; min-height: 48px; margin: 0; padding: 10px 12px; border: 1px solid #b8c7de; border-radius: 0; font: inherit; font-size: 16px; }
+.hsn-form .hsn-consent { display: flex; align-items: flex-start; gap: 8px; font-size: 13px; line-height: 1.6; }
+.hsn-consent input { flex: 0 0 auto; margin-top: 5px; }
+.hsn-help { margin: 0; color: #5f625a; font-size: 12px; }
+.hsn-dialog .hsn-submit { min-height: 48px; margin: 0; padding: 10px 16px; border: 0; border-radius: 0; background: #0047ba; color: #fff; font: 600 14px/1.5 "Be Vietnam", Arial, sans-serif; text-transform: none; letter-spacing: 0; }
+.hsn-submit:disabled { opacity: .6; cursor: wait; }
+.hsn-dialog :focus-visible { outline: 2px solid #0047ba; outline-offset: 3px; }
+.hsn-status { margin: 12px 0 0; font-size: 14px; }
+.hsn-trap { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
+body.hithean-product-purchase .sticky-atc-bar .hsn-discontinued { background: #eef3fb; color: #001f3f; border: 1px solid #c9d7ef; }
+body.hithean-product-purchase .sticky-atc-bar .hsn-discontinued > span { font-size: 12px; font-weight: 500; white-space: normal; }

@@ -20,4 +20,4 @@ Cột *docblock* thấp = khu khó đọc với người mới và với AI: vi�
 | [`woocommerce/checkout`](woocommerce-checkout.md) | 7 | ~2.600 | 63 | 22% | Checkout: TK nhận tiền (BACS + eim), trang thanh toán, trang cảm ơn, xác nhận chuyển khoản / chờ thanh toán. |
 | [`woocommerce/orders`](woocommerce-orders.md) | 39 | ~12.200 | 475 | 66% | Đơn hàng: trạng thái, số đơn, khóa đơn cũ, bước vận hành + board "Cần xử lý", bảng điều phối, tìm đơn, /quan-ly-don, HP… |
 | [`woocommerce/orders/order-creator`](woocommerce-orders-order-creator.md) | 2 | ~4.600 | 104 | 60% | Trang Tạo đơn hộ khách /tao-don/. |
-| [`woocommerce/products`](woocommerce-products.md) | 23 | ~10.500 | 294 | 44% | Sản phẩm: trang SP, mua hàng, lượt bán, tab, taxonomy, nhãn dinh dưỡng, popup giỏ hàng, nhúng hồ sơ IVAR. |
+| [`woocommerce/products`](woocommerce-products.md) | 26 | ~11.200 | 322 | 48% | Sản phẩm: trang SP, mua hàng, lượt bán, tab, taxonomy, nhãn dinh dưỡng, popup giỏ hàng, nhúng hồ sơ IVAR. |
