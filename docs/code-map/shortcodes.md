@@ -151,7 +151,7 @@ Module khác móc vào đây để thêm hành vi — đổi tên là gãy im l�
 | `hcf_variable_tokens(array $texts)` | Variables shared by consultation preview/copy and AI. Stored scripts/bundles retain tokens, never source-site URLs. {sp:SKU:title\|link\|gia\|ton_kho}, {nhom:slug:title\|link}, {dan… |
 | `hcf_variable_parse(string $token)` | Parse a token without querying WordPress. |
 | `hcf_variable_plain(string $value)` | Convert rendered catalogue data to plain text (including WooCommerce currency entities). |
-| `hcf_variable_stock_label(string $status, bool $backorders_allowed)` | Nhãn tồn kho cho câu mẫu tư vấn (hàm thuần): còn hàng → '' (không hiện gì), đặt trước được → SẮP VỀ THÊM, còn lại → TẠM HẾT HÀNG. $status là stock_status của WooCommerce (instoc… |
+| `hcf_variable_stock_label(string $status, string $backorders)` | Nhãn tồn kho cho câu mẫu tư vấn (hàm thuần): còn hàng → '' (không hiện gì); hết hàng mà cho đặt trước không cần thông báo (backorders = yes) → '' (bán như còn hàng); cho đặt trư… |
 | `hcf_variable_entity(array $ref)` | Read one public entity, reused for all fields of that entity in this request. |
 | `hcf_variables_resolve(array $texts)` | Resolve a bounded batch; missing/invalid variables stay visible and are returned as errors to block copying. |
 | `hcf_variable_ai_flow(array $flow)` | Resolve before giving scripts to AI; unavailable fields are explicitly marked, never guessed. |

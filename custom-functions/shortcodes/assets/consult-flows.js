@@ -125,7 +125,7 @@
                 .catch(function (err) { result.textContent = err.message; }).finally(function () { preview.disabled = false; });
         });
         return el('details', { class: 'hcf-variable-tools' }, [el('summary', { text: '＋ Chèn biến sản phẩm / nhóm / danh mục' }),
-            el('p', { class: 'hpa-meta', text: 'Tên khách: {ten}. Ví dụ {sp:SKU:title}, {sp:SKU:link}, {sp:SKU:gia}, {sp:SKU:ton_kho} (còn hàng: không hiện gì; hết hàng: TẠM HẾT HÀNG; cho đặt trước: SẮP VỀ THÊM). Nhóm = product_tag; danh mục = product_cat. Nhập đúng SKU/slug trên từng site; giá và tồn kho được tra lại khi copy.' }),
+            el('p', { class: 'hpa-meta', text: 'Tên khách: {ten}. Ví dụ {sp:SKU:title}, {sp:SKU:link}, {sp:SKU:gia}, {sp:SKU:ton_kho} (còn hàng hoặc cho đặt trước không cần thông báo: không hiện gì; hết hàng không cho đặt trước: TẠM HẾT HÀNG; cho đặt trước có thông báo: SẮP VỀ THÊM). Nhóm = product_tag; danh mục = product_cat. Nhập đúng SKU/slug trên từng site; giá và tồn kho được tra lại khi copy.' }),
             el('div', { class: 'hcf-variable-picker' }, [type, ref, prop, insert, preview]), result]);
     }
 
