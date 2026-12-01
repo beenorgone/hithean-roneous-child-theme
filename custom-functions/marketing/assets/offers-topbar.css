@@ -4,7 +4,7 @@
 :root { --hpt-pad: 5px; --hpt-h: 42px; }
 @media (max-width: 767px) { :root { --hpt-pad: 10px; --hpt-h: 54px; } }
 
-.hpt { --hpt-bg: var(--default-color-dark-blue, #0047ba); --hpt-fg: #fff; position: fixed; top: 0; left: 0; right: 0; z-index: 1002; box-sizing: border-box; padding: var(--hpt-pad) 0; background: var(--hpt-bg); color: var(--hpt-fg); font-size: 14px; line-height: 1.35; }
+.hpt { --hpt-bg: var(--default-color-dark-blue, #0047ba); --hpt-fg: #fff; position: fixed; top: var(--hpt-admin-h, 0px); left: 0; right: 0; z-index: 1002; box-sizing: border-box; padding: var(--hpt-pad) 0; background: var(--hpt-bg); color: var(--hpt-fg); font-size: 14px; line-height: 1.35; }
 /* Màu nền / chữ: style inline --hpt-bg / --hpt-fg từ topbar.php (xanh thương hiệu · hồng đỏ · mã màu tự chọn). */
 .hpt *, .hpt *::before, .hpt *::after { box-sizing: border-box; }
 .hpt__inner { display: flex; align-items: center; gap: 12px; max-width: 1200px; margin: 0 auto; padding: 0 8px 0 16px; }
@@ -54,16 +54,16 @@ html[data-hpt-on] body.site-scrolled .nav-container nav.fixed,
 html[data-hpt-on] body.site-scrolled .nav-container nav.absolute,
 html[data-hpt-on] body.site-scrolled.admin-bar .nav-container nav,
 html[data-hpt-on] body.site-scrolled.admin-bar .nav-container nav.fixed,
-html[data-hpt-on] body.site-scrolled.admin-bar .nav-container nav.absolute { top: var(--hpt-h) !important; }
-/* Người quản lý: thanh admin WP cố định ở trên cùng. */
-@media (min-width: 783px) { body.admin-bar .hpt { top: 32px; } }
-@media (min-width: 601px) and (max-width: 782px) { body.admin-bar .hpt { top: 46px; } }
+html[data-hpt-on] body.site-scrolled.admin-bar .nav-container nav.absolute { top: calc(var(--hpt-h) + var(--hpt-admin-h, 0px)) !important; }
+/* Cùng một khoảng chừa admin cho thanh ưu đãi, menu và nút ngôn ngữ.
+ * ≤600px: toolbar WP cuộn theo trang, không chừa thêm cho các thanh fixed. */
+@media (min-width: 783px) { body.admin-bar { --hpt-admin-h: 32px; } }
+@media (min-width: 601px) and (max-width: 782px) { body.admin-bar { --hpt-admin-h: 46px; } }
 
 /* Nút VI / EN dạng fixed góc trên-phải (css/language-switcher.css, top 12px) → xuống dưới thanh để không che nội dung thanh. */
 html[data-hpt-on] .hithean-lang-switch.hithean-lang-switch--mobile-fixed,
 html[data-hpt-on] .hithean-lang-switch.hithean-lang-switch--force-visible,
-html[data-hpt-on] .hithean-lang-switch.hithean-lang-switch--homepage-fixed { top: calc(var(--hpt-h) + 8px) !important; }
-@media (min-width: 783px) { html[data-hpt-on] body.admin-bar .hithean-lang-switch.hithean-lang-switch--force-visible { top: calc(var(--hpt-h) + 40px) !important; } }
+html[data-hpt-on] .hithean-lang-switch.hithean-lang-switch--homepage-fixed { top: calc(var(--hpt-h) + var(--hpt-admin-h, 0px) + 8px) !important; }
 
 /* Popup "Xem chi tiết" — khung .hithean-offers-dialog + thẻ .hithean-offer-card (offer-card.css). */
 .hpt-dialog .hpt-dialog__status { padding: 24px 8px; list-style: none; text-align: center; opacity: .7; }

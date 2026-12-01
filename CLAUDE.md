@@ -151,7 +151,7 @@ Nhãn đơn vị vận chuyển: **nguồn duy nhất** `hithean_shipper_labels(
   Ẩn nút CTA theo thiết bị (`topbar_hide_button` = mobile | desktop | both, CSS `.hpt--cta-*` vì trang cache) → ở thiết bị đó thông điệp không link là nút mở popup.
   Nút VI / EN dạng fixed góc trên-phải (language-switcher.css) dời xuống `calc(--hpt-h + 8px)` khi `html[data-hpt-on]`.
   Gom chương trình dùng chung với "Ưu đãi tiêu biểu": `hithean_offers_programs()` / `hithean_offers_program_scope()` (`offers/programs.php`). Thanh
-  không đặt chiều cao, padding trên dưới `--hpt-pad` 5px máy tính / 10px mobile; `--hpt-h` do JS đo (inline ngay sau thanh + ResizeObserver) → body chừa chỗ + `nav.fixed` của Roneous đẩy xuống khi `html[data-hpt-on]`; khách bấm × → ẩn trong phiên (sessionStorage `hpt-off` = khóa nội dung).
+  không đặt chiều cao, padding trên dưới `--hpt-pad` 5px máy tính / 10px mobile; `--hpt-h` do JS đo (inline ngay sau thanh + ResizeObserver) → body chừa chỗ + `nav.fixed` của Roneous đẩy xuống khi `html[data-hpt-on]` (cộng chiều cao toolbar WordPress khi đăng nhập, dùng chung `--hpt-admin-h`); khách bấm × → ẩn trong phiên (sessionStorage `hpt-off` = khóa nội dung).
   Test: `php tests/offers-structured-test.php`, `node tests/offers-topbar-ui.cjs`.
 - /uu-dai/: vừa vào hỏi nhanh (dialog `data-ho-ask`) xem theo sản phẩm hay chương trình; bỏ qua khi URL có `?xem=san-pham|chuong-trinh`
   hoặc đã chọn trong phiên (sessionStorage `ho-mode`).
