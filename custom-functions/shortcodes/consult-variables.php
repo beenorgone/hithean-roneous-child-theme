@@ -3,8 +3,9 @@ defined('ABSPATH') || exit;
 
 /**
  * Variables shared by consultation preview/copy and AI. Stored scripts/bundles retain tokens, never source-site URLs.
- * {sp:SKU:title|link|gia}, {nhom:slug:title|link}, {danh_muc:slug:title|link}, {thuong_hieu:slug:title|link}.
+ * {sp:SKU:title|link|gia|ton_kho}, {nhom:slug:title|link}, {danh_muc:slug:title|link}, {thuong_hieu:slug:title|link}.
  * Only published products/variations and fixed public WooCommerce taxonomies are read. No arbitrary shortcode execution.
+ * {sp:SKU:ton_kho}: còn hàng → chuỗi rỗng (không hiện gì), hết hàng không đặt trước → "TẠM HẾT HÀNG", cho đặt trước → "SẮP VỀ THÊM".
  */
 function hcf_variable_tokens(array $texts): array
 {
@@ -21,8 +22,8 @@ function hcf_variable_tokens(array $texts): array
 /** Parse a token without querying WordPress. */
 function hcf_variable_parse(string $token): ?array
 {
-    if (!preg_match('/^\{(sp|nhom|danh_muc|thuong_hieu):([^{}\r\n]{1,80}):(title|link|gia)\}$/u', $token, $m)) return null;
-    if ($m[1] !== 'sp' && $m[3] === 'gia') return null;
+    if (!preg_match('/^\{(sp|nhom|danh_muc|thuong_hieu):([^{}\r\n]{1,80}):(title|link|gia|ton_kho)\}$/u', $token, $m)) return null;
+    if ($m[1] !== 'sp' && in_array($m[3], ['gia', 'ton_kho'], true)) return null;
     $ref = trim($m[2]);
     if ($ref === '') return null;
     if ($m[1] !== 'sp' && !preg_match('/^[a-z0-9%_-]+$/i', $ref)) return null;
@@ -33,6 +34,17 @@ function hcf_variable_parse(string $token): ?array
 function hcf_variable_plain(string $value): string
 {
     return trim((string) preg_replace('/\s+/u', ' ', html_entity_decode(wp_strip_all_tags($value), ENT_QUOTES, 'UTF-8')));
+}
+
+/**
+ * Nhãn tồn kho cho câu mẫu tư vấn (hàm thuần): còn hàng → '' (không hiện gì), đặt trước được → SẮP VỀ THÊM, còn lại → TẠM HẾT HÀNG.
+ * $status là stock_status của WooCommerce (instock | outofstock | onbackorder); SP biến thể cha dùng trạng thái đã đồng bộ từ con.
+ */
+function hcf_variable_stock_label(string $status, bool $backorders_allowed): string
+{
+    if ($status === 'onbackorder' || ($status === 'outofstock' && $backorders_allowed)) return 'SẮP VỀ THÊM';
+    if ($status === 'outofstock') return 'TẠM HẾT HÀNG';
+    return '';
 }
 
 /** Read one public entity, reused for all fields of that entity in this request. */
@@ -53,7 +65,7 @@ function hcf_variable_entity(array $ref): array
                 $price = wc_price(wc_get_price_to_display($product));
             }
         }
-        return ['title' => hcf_variable_plain($product->get_name()), 'link' => esc_url_raw($product->get_permalink(), ['http', 'https']), 'gia' => hcf_variable_plain($price)];
+        return ['title' => hcf_variable_plain($product->get_name()), 'link' => esc_url_raw($product->get_permalink(), ['http', 'https']), 'gia' => hcf_variable_plain($price), 'ton_kho' => hcf_variable_stock_label((string) $product->get_stock_status(), (bool) $product->backorders_allowed())];
     }
     $taxonomies = ['nhom' => 'product_tag', 'danh_muc' => 'product_cat', 'thuong_hieu' => 'thuong-hieu'];
     $taxonomy = $taxonomies[$ref['kind']] ?? '';
@@ -80,7 +92,8 @@ function hcf_variables_resolve(array $texts): array
         $key = $ref['kind'] . ':' . $ref['ref'];
         if (!array_key_exists($key, $entities)) $entities[$key] = hcf_variable_entity($ref);
         $value = $entities[$key][$ref['field']] ?? '';
-        if ($value === '') { $errors[] = 'Không tìm thấy dữ liệu cho ' . $token . ' trên site này.'; continue; }
+        // ton_kho rỗng = còn hàng (hợp lệ, không hiện gì); các trường khác rỗng = thiếu dữ liệu → chặn copy.
+        if ($value === '' && !($ref['field'] === 'ton_kho' && array_key_exists('ton_kho', $entities[$key]))) { $errors[] = 'Không tìm thấy dữ liệu cho ' . $token . ' trên site này.'; continue; }
         $values[$token] = $value;
     }
     return ['texts' => array_map(static function (string $text) use ($values): string { return strtr($text, $values); }, $texts), 'errors' => $errors];

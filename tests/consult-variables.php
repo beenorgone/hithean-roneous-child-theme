@@ -15,13 +15,15 @@ function get_taxonomy($tax) { return in_array($tax, ['product_cat', 'product_tag
 function get_term_by($field, $slug, $tax) { return $slug === 'exists' ? (object) ['name' => 'Nhóm &amp; danh mục', 'slug' => $slug, 'taxonomy' => $tax] : false; }
 function get_term_link($term) { return 'https://current.test/' . $term->taxonomy . '/' . $term->slug; }
 class FixtureProduct {
-    public $status = 'publish', $parent = 0, $price = '120000', $type = 'simple';
+    public $status = 'publish', $parent = 0, $price = '120000', $type = 'simple', $stock = 'instock', $backorders = false;
     public function get_status() { return $this->status; }
     public function get_parent_id() { return $this->parent; }
     public function get_name() { return 'Product &amp; title'; }
     public function get_permalink() { return 'https://current.test/product'; }
     public function get_price() { return $this->price; }
     public function is_type($type) { return $this->type === $type; }
+    public function get_stock_status() { return $this->stock; }
+    public function backorders_allowed() { return $this->backorders; }
     public function get_variation_price($mode, $display) { return $mode === 'min' ? '100000' : '200000'; }
 }
 require dirname(__DIR__) . '/custom-functions/shortcodes/shortcode-consult-faqs.php';
@@ -45,6 +47,13 @@ check(count(hcf_variables_resolve(['{sp:ABC-01:title}','{sp:ABC-01:link}'])['err
 $p->status = 'publish'; $p->parent = 10; $GLOBALS['statuses'][10] = 'draft';
 check(count(hcf_variables_resolve(['{sp:ABC-01:title}'])['errors']) === 1, 'variation with unpublished parent withheld');
 $p->parent = 0;
+$r = hcf_variables_resolve(['A{sp:ABC-01:ton_kho}B']);
+check(!$r['errors'] && $r['texts'][0] === 'AB', 'in-stock product shows nothing and does not block copy');
+$p->stock = 'outofstock'; check(hcf_variables_resolve(['{sp:ABC-01:ton_kho}'])['texts'][0] === 'TẠM HẾT HÀNG', 'out of stock without backorders');
+$p->backorders = true; check(hcf_variables_resolve(['{sp:ABC-01:ton_kho}'])['texts'][0] === 'SẮP VỀ THÊM', 'out of stock with backorders allowed');
+$p->stock = 'onbackorder'; $p->backorders = false; check(hcf_variables_resolve(['{sp:ABC-01:ton_kho}'])['texts'][0] === 'SẮP VỀ THÊM', 'onbackorder status means coming soon');
+$p->stock = 'instock';
+check(count(hcf_variables_resolve(['{sp:MISSING:ton_kho}'])['errors']) === 1 && count(hcf_variables_resolve(['{nhom:exists:ton_kho}'])['errors']) === 1, 'stock of missing product / term is an error, not silently empty');
 check(!hcf_variables_resolve(['{sp:SKU:COLON:title}'])['errors'], 'SKU may contain colon');
 $r = hcf_variables_resolve(['{nhom:exists:title}\n{nhom:exists:link}\n{danh_muc:exists:link}\n{thuong_hieu:exists:link}']);
 check(!$r['errors'] && strpos($r['texts'][0], '/product_tag/exists') !== false && strpos($r['texts'][0], '/product_cat/exists') !== false, 'groups and categories resolve distinct fixed taxonomies');

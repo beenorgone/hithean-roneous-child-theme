@@ -103,8 +103,11 @@
             el('option', { value: 'sp', text: 'Sản phẩm theo SKU' }), el('option', { value: 'nhom', text: 'Nhóm sản phẩm theo slug' }),
             el('option', { value: 'danh_muc', text: 'Danh mục theo slug' }), el('option', { value: 'thuong_hieu', text: 'Thương hiệu theo slug' })]);
         var ref = el('input', { class: 'hcf-in', placeholder: 'SKU hoặc slug trên site', 'aria-label': 'SKU hoặc slug' });
-        var prop = el('select', { class: 'hcf-in', 'aria-label': 'Dữ liệu cần chèn' }, [el('option', { value: 'title', text: 'Tên' }), el('option', { value: 'link', text: 'Link' }), el('option', { value: 'gia', text: 'Giá hiện tại (SP)' })]);
-        type.addEventListener('change', function () { prop.querySelector('[value=gia]').disabled = type.value !== 'sp'; if (type.value !== 'sp' && prop.value === 'gia') prop.value = 'title'; });
+        var prop = el('select', { class: 'hcf-in', 'aria-label': 'Dữ liệu cần chèn' }, [el('option', { value: 'title', text: 'Tên' }), el('option', { value: 'link', text: 'Link' }), el('option', { value: 'gia', text: 'Giá hiện tại (SP)' }), el('option', { value: 'ton_kho', text: 'Tình trạng kho (SP)' })]);
+        type.addEventListener('change', function () {
+            ['gia', 'ton_kho'].forEach(function (v) { prop.querySelector('[value=' + v + ']').disabled = type.value !== 'sp'; });
+            if (type.value !== 'sp' && (prop.value === 'gia' || prop.value === 'ton_kho')) prop.value = 'title';
+        });
         var insert = el('button', { type: 'button', class: 'hcf-btn hcf-btn--sm', text: '＋ Chèn biến' });
         insert.addEventListener('click', function () {
             var key = ref.value.trim();
@@ -122,7 +125,7 @@
                 .catch(function (err) { result.textContent = err.message; }).finally(function () { preview.disabled = false; });
         });
         return el('details', { class: 'hcf-variable-tools' }, [el('summary', { text: '＋ Chèn biến sản phẩm / nhóm / danh mục' }),
-            el('p', { class: 'hpa-meta', text: 'Tên khách: {ten}. Ví dụ {sp:SKU:title}, {sp:SKU:link}, {sp:SKU:gia}. Nhóm = product_tag; danh mục = product_cat. Nhập đúng SKU/slug trên từng site; giá được tra lại khi copy.' }),
+            el('p', { class: 'hpa-meta', text: 'Tên khách: {ten}. Ví dụ {sp:SKU:title}, {sp:SKU:link}, {sp:SKU:gia}, {sp:SKU:ton_kho} (còn hàng: không hiện gì; hết hàng: TẠM HẾT HÀNG; cho đặt trước: SẮP VỀ THÊM). Nhóm = product_tag; danh mục = product_cat. Nhập đúng SKU/slug trên từng site; giá và tồn kho được tra lại khi copy.' }),
             el('div', { class: 'hcf-variable-picker' }, [type, ref, prop, insert, preview]), result]);
     }
 

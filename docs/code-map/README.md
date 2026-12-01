@@ -16,7 +16,7 @@ Cột *docblock* thấp = khu khó đọc với người mới và với AI: vi�
 | [`marketing`](marketing.md) | 6 | ~1.600 | 105 | 20% | Marketing: popup, thanh menu đáy + "Ưu đãi của tôi", vòng quay may mắn, CRO landing agent (chạy theo lịch). |
 | [`marketing/lucky-wheel`](marketing-lucky-wheel.md) | 3 | ~2.000 | 79 | 3% | Vòng quay may mắn: cài đặt, widget, dọn mã. |
 | [`marketing/offers`](marketing-offers.md) | 15 | ~2.300 | 119 | 60% | Trang ưu đãi /uu-dai/: lưu trữ, bóc tách AI, thẻ ưu đãi, structured data, worker nền. |
-| [`shortcodes`](shortcodes.md) | 27 | ~16.800 | 294 | 33% | Shortcode: xuất kho / hoàn hàng / đơn đã giao, so sánh SP (+AI), protein calculator, landing ANC, thông tin công ty, nh… |
+| [`shortcodes`](shortcodes.md) | 27 | ~16.800 | 295 | 33% | Shortcode: xuất kho / hoàn hàng / đơn đã giao, so sánh SP (+AI), protein calculator, landing ANC, thông tin công ty, nh… |
 | [`woocommerce/checkout`](woocommerce-checkout.md) | 7 | ~2.600 | 63 | 22% | Checkout: TK nhận tiền (BACS + eim), trang thanh toán, trang cảm ơn, xác nhận chuyển khoản / chờ thanh toán. |
 | [`woocommerce/orders`](woocommerce-orders.md) | 39 | ~12.200 | 475 | 66% | Đơn hàng: trạng thái, số đơn, khóa đơn cũ, bước vận hành + board "Cần xử lý", bảng điều phối, tìm đơn, /quan-ly-don, HP… |
 | [`woocommerce/orders/order-creator`](woocommerce-orders-order-creator.md) | 2 | ~4.600 | 104 | 60% | Trang Tạo đơn hộ khách /tao-don/. |

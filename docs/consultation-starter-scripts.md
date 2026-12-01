@@ -10,6 +10,7 @@ Gói gồm **10 kịch bản nháp**. [Mở JSON để sửa](../custom-function
 | `{sp:SKU:title}` | Tên sản phẩm/biến thể theo SKU |
 | `{sp:SKU:link}` | Link sản phẩm/biến thể |
 | `{sp:SKU:gia}` | Giá hiện tại; SKU cha nhiều giá trả khoảng giá |
+| `{sp:SKU:ton_kho}` | Tình trạng kho: còn hàng → không hiện gì; hết hàng không cho đặt trước → `TẠM HẾT HÀNG`; cho đặt trước → `SẮP VỀ THÊM` |
 | `{nhom:slug:title}` / `{nhom:slug:link}` | Nhóm sản phẩm (product_tag) |
 | `{danh_muc:slug:title}` / `{danh_muc:slug:link}` | Danh mục (product_cat) |
 | `{thuong_hieu:slug:title}` / `{thuong_hieu:slug:link}` | Thương hiệu (thuong-hieu), nếu site có |

@@ -367,7 +367,7 @@ GIỐNG HỆT theanmarket (khác đường dẫn `shortcodes/` và tiền tố A
   `product_advisor_ai` ở Cài đặt ERP → AI; provider qua `core/ai-providers.php`, không tự gửi khách.
 - AJAX `hithean_library_list/save/delete/suggest/copy` khai trong module loader. Thư viện và AI thông báo cập nhật giữa
   các iframe qua sự kiện storage chỉ chứa version, không chứa nội dung khách. Có bản nháp đang sửa thì hoãn làm mới.
-- Biến câu mẫu: `{ten}`, `{sp:SKU:title|link|gia}`, `{nhom:slug:title|link}` (product_tag),
+- Biến câu mẫu: `{ten}`, `{sp:SKU:title|link|gia|ton_kho}` (ton_kho: còn hàng → rỗng, hết hàng → TẠM HẾT HÀNG, cho đặt trước → SẮP VỀ THÊM), `{nhom:slug:title|link}` (product_tag),
   `{danh_muc:slug:title|link}` (product_cat), `{thuong_hieu:slug:title|link}`.
   `consult-variables.php` tra dữ liệu công khai, tối đa 60 biến/lượt; xem trước/copy và AI dùng dữ liệu từng site.
   Copy tra lại dữ liệu, chặn khi biến sai/thiếu. Gói xuất giữ token, không đóng băng giá/link của site nguồn.

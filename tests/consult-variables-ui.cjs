@@ -41,6 +41,6 @@ w.eval(fs.readFileSync(path.join(__dirname, '../custom-functions/shortcodes/asse
  [...tools.querySelectorAll('button')].find(b => b.textContent.includes('Xem thử')).click(); await tick(); await tick();
  check(tools.querySelector('[role=status]').textContent === 'Hello 150.000 ₫', 'editor can preview unsaved token text');
  const type = tools.querySelector('[aria-label="Loại biến"]'); type.value = 'nhom'; type.dispatchEvent(new w.Event('change'));
- check(tools.querySelector('[value=gia]').disabled && tools.querySelector('[aria-label="Dữ liệu cần chèn"]').value === 'title', 'term variables cannot select product price');
+ check(tools.querySelector('[value=gia]').disabled && tools.querySelector('[value=ton_kho]').disabled && tools.querySelector('[aria-label="Dữ liệu cần chèn"]').value === 'title', 'term variables cannot select product price');
  console.log(`OK (${checks} consultation variable UI checks)`);
 })().catch(e => { console.error(e); process.exit(1); });
