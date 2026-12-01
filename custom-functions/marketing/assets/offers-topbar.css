@@ -46,24 +46,24 @@
 @media (prefers-reduced-motion: reduce) { .hpt__msg { transition: none; transform: none; } }
 
 /* Chừa chỗ cho thanh; menu Roneous khi cuộn (nav.fixed, top:0 !important ở custom.css) đẩy xuống dưới thanh. */
-html.hpt-on body { padding-top: var(--hpt-h); }
-html.hpt-on body .nav-container nav.fixed,
-html.hpt-on body .nav-container nav.absolute,
-html.hpt-on body.site-scrolled .nav-container nav,
-html.hpt-on body.site-scrolled .nav-container nav.fixed,
-html.hpt-on body.site-scrolled .nav-container nav.absolute,
-html.hpt-on body.site-scrolled.admin-bar .nav-container nav,
-html.hpt-on body.site-scrolled.admin-bar .nav-container nav.fixed,
-html.hpt-on body.site-scrolled.admin-bar .nav-container nav.absolute { top: var(--hpt-h) !important; }
+html[data-hpt-on] body { padding-top: var(--hpt-h); }
+html[data-hpt-on] body .nav-container nav.fixed,
+html[data-hpt-on] body .nav-container nav.absolute,
+html[data-hpt-on] body.site-scrolled .nav-container nav,
+html[data-hpt-on] body.site-scrolled .nav-container nav.fixed,
+html[data-hpt-on] body.site-scrolled .nav-container nav.absolute,
+html[data-hpt-on] body.site-scrolled.admin-bar .nav-container nav,
+html[data-hpt-on] body.site-scrolled.admin-bar .nav-container nav.fixed,
+html[data-hpt-on] body.site-scrolled.admin-bar .nav-container nav.absolute { top: var(--hpt-h) !important; }
 /* Người quản lý: thanh admin WP cố định ở trên cùng. */
 @media (min-width: 783px) { body.admin-bar .hpt { top: 32px; } }
 @media (min-width: 601px) and (max-width: 782px) { body.admin-bar .hpt { top: 46px; } }
 
 /* Nút VI / EN dạng fixed góc trên-phải (css/language-switcher.css, top 12px) → xuống dưới thanh để không che nội dung thanh. */
-html.hpt-on .hithean-lang-switch.hithean-lang-switch--mobile-fixed,
-html.hpt-on .hithean-lang-switch.hithean-lang-switch--force-visible,
-html.hpt-on .hithean-lang-switch.hithean-lang-switch--homepage-fixed { top: calc(var(--hpt-h) + 8px) !important; }
-@media (min-width: 783px) { html.hpt-on body.admin-bar .hithean-lang-switch.hithean-lang-switch--force-visible { top: calc(var(--hpt-h) + 40px) !important; } }
+html[data-hpt-on] .hithean-lang-switch.hithean-lang-switch--mobile-fixed,
+html[data-hpt-on] .hithean-lang-switch.hithean-lang-switch--force-visible,
+html[data-hpt-on] .hithean-lang-switch.hithean-lang-switch--homepage-fixed { top: calc(var(--hpt-h) + 8px) !important; }
+@media (min-width: 783px) { html[data-hpt-on] body.admin-bar .hithean-lang-switch.hithean-lang-switch--force-visible { top: calc(var(--hpt-h) + 40px) !important; } }
 
 /* Popup "Xem chi tiết" — khung .hithean-offers-dialog + thẻ .hithean-offer-card (offer-card.css). */
 .hpt-dialog .hpt-dialog__status { padding: 24px 8px; list-style: none; text-align: center; opacity: .7; }

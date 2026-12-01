@@ -128,7 +128,7 @@ function hithean_offers_topbar_render(): void {
         . ($config['hide_button'] === 'both' ? '' : '<button type="button" class="hpt__more" data-hpt-open aria-haspopup="dialog" aria-controls="hpt-dialog">' . esc_html($config['button']) . '<span aria-hidden="true"> ›</span></button>')
         . '<button type="button" class="hpt__close" data-hpt-close aria-label="Ẩn thanh ưu đãi">×</button></div></div>';
     // Chạy ngay (trước khi vẽ phần còn lại): khách đã đóng trong phiên → bỏ thanh; ngược lại bật chừa chỗ cho thanh.
-    echo '<script>(function(){var b=document.getElementById("hithean-topbar");try{if(sessionStorage.getItem("hpt-off")===b.getAttribute("data-hpt-key")){b.parentNode.removeChild(b);return;}}catch(e){}var r=document.documentElement;r.style.setProperty("--hpt-h",b.offsetHeight+"px");r.classList.add("hpt-on");})();</script>';
+    echo '<script>(function(){var b=document.getElementById("hithean-topbar");try{if(sessionStorage.getItem("hpt-off")===b.getAttribute("data-hpt-key")){b.parentNode.removeChild(b);return;}}catch(e){}var r=document.documentElement;r.style.setProperty("--hpt-h",b.offsetHeight+"px");r.setAttribute("data-hpt-on", "");})();</script>';
 }
 add_action('hithean_site_topbar', 'hithean_offers_topbar_render');
 

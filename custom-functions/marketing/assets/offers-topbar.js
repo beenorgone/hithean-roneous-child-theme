@@ -6,6 +6,9 @@
     var cfg = window.hitheanTopbar || {};
     var root = document.documentElement;
 
+    /* Thuộc tính riêng giữ trạng thái khi script theme/plugin ghi lại html.className. */
+    root.setAttribute('data-hpt-on', '');
+
     /* Thanh cao theo nội dung → đo lại --hpt-h khi đổi cỡ màn hình / font tải xong (body + menu Roneous chừa đúng chỗ). */
     function measure() { if (bar.isConnected) root.style.setProperty('--hpt-h', bar.offsetHeight + 'px'); }
     if (typeof ResizeObserver === 'function') new ResizeObserver(measure).observe(bar);
@@ -31,7 +34,8 @@
     /* Đóng: ẩn trong phiên theo khóa nội dung (đổi nội dung → hiện lại). */
     bar.querySelector('[data-hpt-close]').addEventListener('click', function () {
         try { sessionStorage.setItem('hpt-off', bar.getAttribute('data-hpt-key') || '1'); } catch (e) { /* bỏ qua */ }
-        root.classList.remove('hpt-on');
+        root.removeAttribute('data-hpt-on');
+        root.classList.remove('hpt-on'); // Dọn dấu cũ nếu HTML còn trong page cache.
         root.style.removeProperty('--hpt-h');
         bar.parentNode.removeChild(bar);
     });

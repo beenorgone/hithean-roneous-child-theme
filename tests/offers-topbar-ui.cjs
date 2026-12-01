@@ -1,11 +1,12 @@
-/* UI thanh ưu đãi đầu trang (marketing/assets/offers-topbar.js). Chạy: node tests/offers-topbar-ui.cjs (cần jsdom). */
+/* Lỗi giữ chặt: script khác ghi lại html.className làm mất khoảng chừa cho menu sticky.
+ * UI thanh ưu đãi đầu trang (marketing/assets/offers-topbar.js). Chạy: node tests/offers-topbar-ui.cjs (cần jsdom). */
 const fs = require('fs');
 const path = require('path');
 const { JSDOM } = require('jsdom');
 const js = fs.readFileSync(path.join(__dirname, '../custom-functions/marketing/assets/offers-topbar.js'), 'utf8');
 let count = 0;
 function ok(cond, msg) { count++; if (!cond) { console.error('FAIL: ' + msg); process.exit(1); } }
-const html = `<!doctype html><html class="hpt-on"><body>
+const html = `<!doctype html><html data-hpt-on><body>
 <div class="hpt" id="hithean-topbar" data-hpt data-hpt-key="abc"><div class="hpt__inner">
 <div class="hpt__msgs"><p class="hpt__msg is-active" data-hpt-msg>A</p><p class="hpt__msg" data-hpt-msg aria-hidden="true">B</p></div>
 <button data-hpt-open>Xem chi tiết</button><button data-hpt-close>×</button></div></div>
@@ -23,6 +24,8 @@ const html = `<!doctype html><html class="hpt-on"><body>
     w.setInterval = (fn) => { tick = fn; return 1; };
     w.eval(js);
     const d = w.document;
+    d.documentElement.className = 'js vc_desktop';
+    ok(d.documentElement.hasAttribute('data-hpt-on'), 'Ghi lại lớp html không làm mất trạng thái chừa chỗ cho menu');
     ok(typeof tick === 'function', 'Nhiều dòng → bật xoay vòng');
     tick();
     const msgs = d.querySelectorAll('[data-hpt-msg]');
@@ -37,7 +40,7 @@ const html = `<!doctype html><html class="hpt-on"><body>
     d.querySelector('[data-hpt-open]').click();
     ok(fetched === 1, 'Mở lại không tải lại');
     d.querySelector('[data-hpt-close]').click();
-    ok(!d.getElementById('hithean-topbar') && !d.documentElement.classList.contains('hpt-on') && w.sessionStorage.getItem('hpt-off') === 'abc', 'Đóng thanh: gỡ thanh, bỏ chừa chỗ, nhớ khóa nội dung trong phiên');
+    ok(!d.getElementById('hithean-topbar') && !d.documentElement.hasAttribute('data-hpt-on') && w.sessionStorage.getItem('hpt-off') === 'abc', 'Đóng thanh: gỡ thanh, bỏ chừa chỗ, nhớ khóa nội dung trong phiên');
     // Ẩn nút CTA: bấm thông điệp mở popup.
     const dom2 = new JSDOM(`<!doctype html><html><body><div id="hithean-topbar" data-hpt-key="k"><div class="hpt__msgs"><p data-hpt-msg class="is-active"><button class="hpt__text hpt__text--open" data-hpt-open>Mua 2 tặng 1</button></p></div><button data-hpt-close>×</button></div>
 <dialog id="hpt-dialog"><p data-hpt-meta></p><button data-hpt-dialog-close>×</button><ul data-hpt-list></ul></dialog></body></html>`, { runScripts: 'outside-only', pretendToBeVisual: true, url: 'https://hithean.test/' });
@@ -46,6 +49,7 @@ const html = `<!doctype html><html class="hpt-on"><body>
     w2.fetch = () => Promise.resolve({ json: () => Promise.resolve({ success: true, data: { meta: '1 chương trình', html: '<li>x</li>' } }) });
     w2.HTMLDialogElement.prototype.showModal = function () { this.setAttribute('open', ''); };
     w2.eval(js);
+    ok(w2.document.documentElement.hasAttribute('data-hpt-on'), 'JS khôi phục trạng thái với HTML cache cũ chưa có thuộc tính');
     w2.document.querySelector('.hpt__text--open').click();
     ok(w2.document.getElementById('hpt-dialog').hasAttribute('open'), 'Ẩn nút CTA: bấm thông điệp mở popup chương trình');
     console.log(`PASS: ${count} offers-topbar UI assertions`);
