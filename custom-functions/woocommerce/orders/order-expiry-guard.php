@@ -2,8 +2,8 @@
 /**
  * Hàng cận date / thiếu HSD trong đơn — GIỐNG HỆT theanmarket ↔ hithean (sửa cả 2, test tests/order-expiry-guard.php giữ byte).
  *
- * - Nguồn HSD duy nhất: meta sản phẩm `product_expiry_date` / biến thể `product_expiry_date_variation` (biến thể trống → HSD
- *   sản phẩm cha). Mức: còn < đỏ (mặc định 90) ngày = đỏ (gồm đã hết hạn), < vàng (120) = vàng, trống / không đọc được =
+ * - Nguồn HSD duy nhất: meta sản phẩm `product_expiry_date` / biến thể `product_expiry_date_variation` (biến thể chỉ dùng
+ *   HSD của chính nó, như SP đơn — trống = chưa có HSD). Mức: còn < đỏ (mặc định 90) ngày = đỏ (gồm đã hết hạn), < vàng (120) = vàng, trống / không đọc được =
  *   "chưa có HSD" → kiểm HSD thực tế trên bao bì.
  * - Bảng điều phối đơn (order-workspace.php gọi thean_expiry_workspace_box()): khung cảnh báo + ô tích từng SP — thiếu HSD
  *   "Đã kiểm HSD trên bao bì", cận date "Đã xác nhận với khách". Chưa tích đủ → khóa mờ nút in phiếu GHTK / Nhanh, PXK,
@@ -126,7 +126,7 @@ function thean_expiry_describe(array $item): string
         return 'Chưa có HSD trên bản ghi' . ($item['exp'] !== '' ? ' (ghi "' . $item['exp'] . '" không đọc được)' : '') . ' — kiểm HSD thực tế trên bao bì';
     }
     $days = (int) $item['days'];
-    return 'HSD ' . $item['date'] . ($item['inherited'] ? ' (HSD sản phẩm cha)' : '') . ' — ' . ($days < 0 ? 'ĐÃ HẾT HẠN ' . abs($days) . ' ngày' : 'còn ' . $days . ' ngày');
+    return 'HSD ' . $item['date'] . ' — ' . ($days < 0 ? 'ĐÃ HẾT HẠN ' . abs($days) . ' ngày' : 'còn ' . $days . ' ngày');
 }
 
 /* ------------------------------------------------------------------ */
@@ -138,16 +138,11 @@ function thean_expiry_today(): string
     return (new DateTimeImmutable('now', wp_timezone()))->format('Y-m-d');
 }
 
-/** HSD trên bản ghi của SP / biến thể: [raw, inherited] — biến thể trống thì đọc HSD sản phẩm cha. */
-function thean_expiry_target_raw(int $target): array
+/** HSD trên bản ghi của SP / biến thể. Biến thể chỉ dùng HSD của chính nó (trống = chưa có HSD), không lấy HSD SP cha. */
+function thean_expiry_target_raw(int $target): string
 {
-    $parent = (int) wp_get_post_parent_id($target);
-    if ($parent && get_post_type($target) === 'product_variation') {
-        $raw = trim((string) get_post_meta($target, 'product_expiry_date_variation', true));
-        if ($raw !== '') return [$raw, false];
-        return [trim((string) get_post_meta($parent, 'product_expiry_date', true)), true];
-    }
-    return [trim((string) get_post_meta($target, 'product_expiry_date', true)), false];
+    $key = get_post_type($target) === 'product_variation' ? 'product_expiry_date_variation' : 'product_expiry_date';
+    return trim((string) get_post_meta($target, $key, true));
 }
 
 /** SP của đơn cần chú ý HSD (đỏ / vàng / thiếu), gộp dòng trùng SP. Key = 'p' . ID SP/biến thể. */
@@ -164,12 +159,12 @@ function thean_expiry_order_items(WC_Order $order): array
         if (!$target) continue;
         $key = 'p' . $target;
         if (isset($out[$key])) { $out[$key]['qty'] += (float) $item->get_quantity(); continue; }
-        [$raw, $inherited] = thean_expiry_target_raw($target);
+        $raw = thean_expiry_target_raw($target);
         $level = thean_expiry_level($raw, $today, $cfg['red'], $cfg['yellow']);
         if ($level['level'] === 'ok') continue;
         $out[$key] = [
             'key' => $key, 'target' => $target, 'name' => $item->get_name(), 'sku' => (string) $product->get_sku(),
-            'qty' => (float) $item->get_quantity(), 'exp' => $raw, 'inherited' => $inherited && $raw !== '',
+            'qty' => (float) $item->get_quantity(), 'exp' => $raw,
             'need' => thean_expiry_need($level['level']),
         ] + $level;
     }
@@ -447,7 +442,7 @@ function thean_expiry_digest(): void
     $lines = [];
     foreach ($ids as $target) {
         $state = (array) get_post_meta($target, THEAN_EXPIRY_ALERT_META, true);
-        [$raw, $inherited] = thean_expiry_target_raw((int) $target);
+        $raw = thean_expiry_target_raw((int) $target);
         $level = thean_expiry_level($raw, $today, $cfg['red'], $cfg['yellow']);
         if (!thean_expiry_alert_valid($state, $raw) || !empty($state['handled_at']) || $level['level'] === 'ok') {
             delete_post_meta($target, THEAN_EXPIRY_ALERT_OPEN); // HSD đã cập nhật (lô mới) / đã xử lý → thôi nhắc
@@ -457,7 +452,7 @@ function thean_expiry_digest(): void
         $order = !empty($state['last_order']) ? wc_get_order((int) $state['last_order']) : null;
         $link = $order ? ' · [đơn #' . $order->get_order_number() . '](' . $order->get_edit_order_url() . '#thean-expiry-guard)' : '';
         $lines[] = thean_expiry_lark_line(['name' => $product ? $product->get_name() : '#' . $target, 'sku' => $product ? (string) $product->get_sku() : '',
-            'exp' => $raw, 'inherited' => $inherited && $raw !== ''] + $level, ' · ' . (int) ($state['orders'] ?? 0) . ' đơn' . $link);
+            'exp' => $raw] + $level, ' · ' . (int) ($state['orders'] ?? 0) . ' đơn' . $link);
     }
     if (!$lines) return;
     child_theme_lark_load();

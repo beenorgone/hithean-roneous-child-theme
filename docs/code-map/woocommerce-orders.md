@@ -171,7 +171,7 @@ Hàng cận date / thiếu HSD trong đơn — GIỐNG HỆT theanmarket ↔ hit
 | `thean_expiry_alert_should_notify(array $state, string $exp)` | Có cần báo / nhắc nữa không: chưa được quản lý đánh dấu đã xử lý cho đúng HSD này. |
 | `thean_expiry_describe(array $item)` | Dòng mô tả 1 SP (dùng cả UI lẫn Lark). |
 | `thean_expiry_today()` | — |
-| `thean_expiry_target_raw(int $target)` | HSD trên bản ghi của SP / biến thể: [raw, inherited] — biến thể trống thì đọc HSD sản phẩm cha. |
+| `thean_expiry_target_raw(int $target)` | HSD trên bản ghi của SP / biến thể. Biến thể chỉ dùng HSD của chính nó (trống = chưa có HSD), không lấy HSD SP cha. |
 | `thean_expiry_order_items(WC_Order $order)` | SP của đơn cần chú ý HSD (đỏ / vàng / thiếu), gộp dòng trùng SP. Key = 'p' . ID SP/biến thể. |
 | `thean_expiry_acks(WC_Order $order)` | — |
 | `thean_expiry_guard_applies(WC_Order $order)` | Khóa chỉ áp cho đơn chưa giao đi / chưa đóng (đơn gộp Shopee không áp). |

@@ -70,7 +70,7 @@ ok(!thean_expiry_alert_should_notify(['exp' => '2027-01-01', 'handled_at' => 5],
 ok(thean_expiry_alert_should_notify(['exp' => '2027-01-01', 'handled_at' => 5], '2027-02-01'), 'HSD đổi → nhắc lại');
 ok(thean_expiry_alert_should_notify(['exp' => '2027-01-01', 'handled_at' => 0], '2027-01-01'), 'chưa xử lý → vẫn nhắc');
 
-// Đọc HSD đơn: biến thể trống → HSD cha; gộp dòng trùng; bỏ SP còn hạn dài; xếp đỏ → thiếu → vàng.
+// Đọc HSD đơn: biến thể chỉ dùng HSD của nó (trống = thiếu HSD dù SP cha có); gộp dòng trùng; bỏ SP còn hạn dài; xếp đỏ → thiếu → vàng.
 $soon = (new DateTimeImmutable('now', wp_timezone()))->modify('+30 days')->format('Y-m-d');
 $mid = (new DateTimeImmutable('now', wp_timezone()))->modify('+100 days')->format('Y-m-d');
 $far = (new DateTimeImmutable('now', wp_timezone()))->modify('+400 days')->format('Y-m-d');
@@ -79,15 +79,15 @@ $GLOBALS['parent'] = [21 => 20];
 $GLOBALS['ptype'] = [21 => 'product_variation'];
 $order = new WC_Order([new WC_Order_Item_Product(10, 0, 'A'), new WC_Order_Item_Product(20, 21, 'B - 1kg', 2), new WC_Order_Item_Product(20, 21, 'B - 1kg', 1), new WC_Order_Item_Product(30, 0, 'C'), new WC_Order_Item_Product(40, 0, 'D')]);
 $got = thean_expiry_order_items($order);
-ok(array_keys($got) === ['p21', 'p40', 'p10'], 'đỏ → thiếu HSD → vàng, bỏ SP còn hạn dài');
-ok($got['p21']['inherited'] && $got['p21']['qty'] == 3 && $got['p21']['level'] === 'red', 'biến thể trống đọc HSD cha + gộp số lượng');
+ok(array_keys($got) === ['p21', 'p40', 'p10'], 'thiếu HSD → vàng, bỏ SP còn hạn dài');
+ok($got['p21']['qty'] == 3 && $got['p21']['level'] === 'missing' && $got['p21']['need'] === 'checked', 'biến thể trống KHÔNG lấy HSD cha (SP cha còn 30 ngày) → thiếu HSD + gộp số lượng');
 ok($got['p40']['need'] === 'checked' && $got['p10']['level'] === 'yellow', 'thiếu HSD cần kiểm bao bì; 100 ngày vàng');
 ok(count(thean_expiry_blockers($order)) === 3, 'chưa tích → chặn');
 $order->meta[THEAN_EXPIRY_ACK_META] = [];
 foreach ($got as $k => $i) $order->meta[THEAN_EXPIRY_ACK_META][$k] = ['exp' => $i['exp'], 'need' => $i['need']];
 ok(thean_expiry_blockers($order) === [], 'tích đủ → mở khóa');
 $GLOBALS['pm'][21]['product_expiry_date_variation'] = (new DateTimeImmutable('now', wp_timezone()))->modify('+20 days')->format('Y-m-d');
-ok(array_keys(thean_expiry_blockers($order)) === ['p21'], 'nhập HSD riêng cho biến thể → xác nhận cũ (HSD cha) hết hiệu lực');
+ok(array_keys(thean_expiry_blockers($order)) === ['p21'] && thean_expiry_order_items($order)['p21']['level'] === 'red', 'nhập HSD cho biến thể → thành cận date, xác nhận kiểm bao bì cũ hết hiệu lực');
 $shipped = new WC_Order($order->items, 'shipping');
 ok(thean_expiry_blockers($shipped) === [], 'đơn đã giao đi → không khóa');
 $spx = new WC_Order($order->items); $spx->meta['_spx_date'] = '2026-12-01';

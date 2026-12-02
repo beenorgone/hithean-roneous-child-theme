@@ -217,7 +217,7 @@ Xử lý đơn → "Khóa đơn cũ" (option `thean_order_age_lock_relax`). Boar
 
 `woocommerce/orders/order-expiry-guard.php` + `assets/order-expiry-guard.{js,css}` **GIỐNG HỆT Theanmarket ↔ Hithean** (test parity
 `tests/order-expiry-guard.php`); nạp mọi request qua general loader (AJAX `thean_expiry_guard`, cron, guard GHTK / in phiếu).
-HSD đọc từ meta `product_expiry_date` / `product_expiry_date_variation` (biến thể trống → HSD cha): còn < 90 ngày đỏ (gồm đã hết hạn),
+HSD đọc từ meta `product_expiry_date` / `product_expiry_date_variation` (biến thể dùng HSD của chính nó như SP đơn, trống = chưa có HSD): còn < 90 ngày đỏ (gồm đã hết hạn),
 < 120 vàng, trống / không đọc được = "chưa có HSD — kiểm bao bì". Bảng điều phối đơn (`thean_expiry_workspace_box()` dưới "Việc tiếp theo")
 hiện khung + ô tích từng SP (thiếu HSD: "Đã kiểm HSD thực tế trên bao bì"; cận date: "Đã xác nhận với khách"), lưu meta đơn `_thean_expiry_ack`
 (HSD trên bản ghi đổi → phải tích lại). Chưa tích đủ → khóa mờ nút in phiếu GHTK / Nhanh, PXK, Đăng GHTK, khung GHTK của plugin; máy chủ
