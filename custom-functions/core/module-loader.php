@@ -44,6 +44,11 @@ if (child_theme_lark_should_preload()) {
     child_theme_lark_load();
 }
 
+// Cảnh báo HSD trong đơn (order-expiry-guard.php): mặc định khi chưa lưu Cài đặt ERP → Xử lý đơn. hithean TẠM TẮT.
+if (!defined('THEAN_EXPIRY_GUARD_DEFAULT')) {
+    define('THEAN_EXPIRY_GUARD_DEFAULT', false);
+}
+
 $general_includes = [
     'custom-functions/core/admin-chrome/admin-chrome.php', // compact backend navigation toggle; no frontend assets
     'custom-functions/core/backend-optimize.php',
@@ -122,6 +127,7 @@ $general_includes = [
     'custom-functions/woocommerce/orders/order-legacy-meta-sync.php', // HPOS: post meta do code cũ ghi → HPOS + khôi phục chứng từ XK bị mất
     'custom-functions/woocommerce/orders/order-ops-step.php', // bước vận hành lưu sẵn (meta) cho board "Cần xử lý"
     'custom-functions/woocommerce/orders/order-issues.php', // shared incidents: AJAX + cron + save policy, always loaded
+    'custom-functions/woocommerce/orders/order-expiry-guard.php', // hàng cận date / thiếu HSD: khung + khóa GHTK/in vận đơn ở bảng điều phối, báo Lark kênh han_dung
     'custom-functions/woocommerce/orders/order-vat-request.php', // nhập thông tin xuất VAT (ảnh tin nhắn khách + AI) → eim / VAT chờ khớp
     'custom-functions/woocommerce/checkout/thank-you-page.php', // order admin page, thank you page, and emails can use this
     'custom-functions/auth/firebase-sms-login.php',

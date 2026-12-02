@@ -4,7 +4,7 @@
 
 > Đơn hàng: trạng thái, số đơn, khóa đơn cũ, bước vận hành + board "Cần xử lý", bảng điều phối, tìm đơn, /quan-ly-don, HPOS, VAT, xuất kho + Lark.
 
-39 file · ~12.200 dòng · 475 hàm (66% có docblock)
+40 file · ~12.700 dòng · 503 hàm (67% có docblock)
 
 [← Mục lục bản đồ code](README.md)
 
@@ -15,7 +15,9 @@
 | AJAX | `child_theme_hub_pay_url` | payment-hub-link.php |
 | AJAX | `child_theme_hub_sepay_url` | payment-hub-link.php |
 | AJAX | `child_theme_hub_ship_url` | payment-hub-link.php |
+| AJAX | `inhoadon_ghtk` | order-expiry-guard.php |
 | AJAX | `thean_customer_note_templates` | customer-note-templates.php |
+| AJAX | `thean_expiry_guard` | order-expiry-guard.php |
 | AJAX | `thean_export_missing_images` | order-export-missing-images.php |
 | AJAX | `thean_order_export_review` | order-export-review.php |
 | AJAX | `thean_order_issues` | order-issues.php |
@@ -38,6 +40,8 @@
 | cron | `hithean_export_lark_batch_async` | warehouse-export-lark.php |
 | cron | `hithean_export_lark_notify_async` | warehouse-export-lark.php |
 | cron | `hithean_export_lark_remind_async` | warehouse-export-lark-follow-up.php |
+| cron | `thean_expiry_digest` | order-expiry-guard.php |
+| cron | `thean_expiry_order_check` | order-expiry-guard.php |
 | cron | `thean_ops_step_backfill` | order-ops-step.php |
 | cron | `thean_ops_step_sweep` | order-ops-step.php |
 | cron | `thean_order_issues_changed` | order-issues.php |
@@ -64,7 +68,7 @@ Module khác móc vào đây để thêm hành vi — đổi tên là gãy im l�
 
 ## Hook khu này lắng nghe
 
-`acp/column/value` · `acp/storage_model/meta` · `add_meta_boxes` · `added_post_meta` · `admin_body_class` ×2 · `admin_enqueue_scripts` ×4 · `admin_footer` ×10 · `admin_head` ×2 · `admin_init` ×3 · `admin_menu` · `admin_notices` · `admin_print_footer_scripts` · `child_theme_lark_settings_fields` · `child_theme_lark_settings_save` · `cron_schedules` · `current_screen` · `deleted_post_meta` ×2 · `devvn_ghtk_create_order_products` · `disable_months_dropdown` · `edit_form_top` · `eim_is_internal_order` · `get_post_metadata` · `hithean_export_ai_check_async` · `hithean_export_ai_check_completed` · `hithean_export_lark_alert_async` · `hithean_export_lark_batch_async` · `hithean_export_lark_notify_async` · `hithean_export_lark_remind_async` · `hithean_warehouse_export_confirmed` · `init` ×3 · `manage_posts_extra_tablenav` · `order_edit_form_top` · `post_class` · `posts_pre_query` · `redirect_post_location` · `request` · `rwmb_field_meta` · `rwmb_meta_boxes` · `rwmb_warehouse_export_images_value` · `save_post_shop_order` · `shutdown` ×3 · `template_redirect` ×2 · `thean_ops_step_backfill` · `thean_ops_step_sweep` · `thean_order_issues_changed` · `thean_order_issues_scan` · `theme_ai_feature_registry` · `updated_post_meta` · `wc_order_statuses` · `woocommerce_admin_order_actions` ×4 · `woocommerce_admin_order_actions_end` · `woocommerce_admin_order_actions_start` · `woocommerce_after_order_object_save` ×3 · `woocommerce_before_order_itemmeta` · `woocommerce_before_order_object_save` ×4 · `woocommerce_hpos_pre_query` · `woocommerce_order_list_table_extra_tablenav` · `woocommerce_order_list_table_prepare_items_query_args` · `woocommerce_order_number` · `woocommerce_order_status_changed` ×2 · `woocommerce_order_status_failed` · `woocommerce_order_status_on-hold` · `woocommerce_order_status_packaging` · `woocommerce_order_status_processing` · `woocommerce_order_status_received-payment` · `woocommerce_order_status_shipping` · `woocommerce_order_statuses_that_restore_stock` · `woocommerce_process_shop_order_meta` · `woocommerce_thankyou` · `woocommerce_update_order` · `wp_enqueue_scripts` · `wp_footer` ×3 · `⟨$hook⟩` · `⟨$thean_hpc_hook⟩` · `⟨$thean_lms_hook⟩` · `⟨$thean_ops_hook⟩` ×2
+`acp/column/value` · `acp/storage_model/meta` · `add_meta_boxes` · `added_post_meta` · `admin_body_class` ×2 · `admin_enqueue_scripts` ×4 · `admin_footer` ×10 · `admin_head` ×2 · `admin_init` ×4 · `admin_menu` · `admin_notices` · `admin_print_footer_scripts` · `child_theme_lark_settings_fields` · `child_theme_lark_settings_save` · `cron_schedules` · `current_screen` · `deleted_post_meta` ×2 · `devvn_ghtk_create_order_products` ×2 · `disable_months_dropdown` · `edit_form_top` · `eim_is_internal_order` · `get_post_metadata` · `hithean_export_ai_check_async` · `hithean_export_ai_check_completed` · `hithean_export_lark_alert_async` · `hithean_export_lark_batch_async` · `hithean_export_lark_notify_async` · `hithean_export_lark_remind_async` · `hithean_warehouse_export_confirmed` · `init` ×3 · `manage_posts_extra_tablenav` · `order_edit_form_top` · `post_class` · `posts_pre_query` · `redirect_post_location` · `request` · `rwmb_field_meta` · `rwmb_meta_boxes` · `rwmb_warehouse_export_images_value` · `save_post_shop_order` · `shutdown` ×3 · `template_redirect` ×2 · `thean_expiry_digest` · `thean_expiry_order_check` · `thean_ops_step_backfill` · `thean_ops_step_sweep` · `thean_order_issues_changed` · `thean_order_issues_scan` · `theme_ai_feature_registry` · `updated_post_meta` · `wc_order_statuses` · `woocommerce_admin_order_actions` ×4 · `woocommerce_admin_order_actions_end` · `woocommerce_admin_order_actions_start` · `woocommerce_after_order_object_save` ×3 · `woocommerce_before_order_itemmeta` · `woocommerce_before_order_object_save` ×4 · `woocommerce_hpos_pre_query` · `woocommerce_new_order` · `woocommerce_order_list_table_extra_tablenav` · `woocommerce_order_list_table_prepare_items_query_args` · `woocommerce_order_number` · `woocommerce_order_status_changed` ×3 · `woocommerce_order_status_failed` · `woocommerce_order_status_on-hold` · `woocommerce_order_status_packaging` · `woocommerce_order_status_processing` · `woocommerce_order_status_received-payment` · `woocommerce_order_status_shipping` · `woocommerce_order_statuses_that_restore_stock` · `woocommerce_process_shop_order_meta` · `woocommerce_thankyou` · `woocommerce_update_order` · `wp_enqueue_scripts` · `wp_footer` ×3 · `⟨$hook⟩` · `⟨$thean_hpc_hook⟩` · `⟨$thean_lms_hook⟩` · `⟨$thean_ops_hook⟩` ×2
 
 ## File
 
@@ -149,6 +153,41 @@ Cột "Thao tác" ở danh sách đơn admin: [nút bước tiếp theo] [✏ S�
 | `status_change_handle_packaging_status($order_id, $order = null, $status_transition = null)` | — |
 | `status_change_handle_shipping_status($order_id, $order = null, $status_transition = null)` | — |
 | `status_change_handle_received_payment_status($order_id, $order = null, $status_transition = null)` | — |
+
+### `woocommerce/orders/order-expiry-guard.php`
+
+Hàng cận date / thiếu HSD trong đơn — GIỐNG HỆT theanmarket ↔ hithean (sửa cả 2, test tests/order-expiry-guard.php giữ byte).
+
+| Hàm | Mô tả |
+|---|---|
+| `thean_expiry_settings()` | Cấu hình: enabled, red (ngày), yellow (ngày). Chưa lưu → mặc định của site (THEAN_EXPIRY_GUARD_DEFAULT). |
+| `thean_expiry_enabled()` | — |
+| `thean_expiry_can_handle()` | Chỉ shop manager / admin được tắt nhắc (bấm Đã kiểm kê & dán nhãn). |
+| `thean_expiry_parse(string $raw)` | Đọc HSD dạng Y-m-d / d/m/Y / d-m-Y / Y/m/d → 'Y-m-d', không đọc được → ''. |
+| `thean_expiry_level(string $raw, string $today, int $red, int $yellow)` | Mức cảnh báo của 1 HSD so với hôm nay ('Y-m-d' theo giờ website). |
+| `thean_expiry_need(string $level)` | Loại xác nhận cần cho 1 mức: thiếu HSD → kiểm bao bì, cận date → xác nhận với khách. |
+| `thean_expiry_pending(array $items, array $acks)` | SP còn chưa được xác nhận (chưa tích, hoặc tích khi HSD / loại xác nhận khác hiện tại). |
+| `thean_expiry_alert_valid(array $state, string $exp)` | Trạng thái nhắc của SP còn hiệu lực với HSD hiện tại (HSD đổi = lô mới → trạng thái cũ bỏ). |
+| `thean_expiry_alert_should_notify(array $state, string $exp)` | Có cần báo / nhắc nữa không: chưa được quản lý đánh dấu đã xử lý cho đúng HSD này. |
+| `thean_expiry_describe(array $item)` | Dòng mô tả 1 SP (dùng cả UI lẫn Lark). |
+| `thean_expiry_today()` | — |
+| `thean_expiry_target_raw(int $target)` | HSD trên bản ghi của SP / biến thể: [raw, inherited] — biến thể trống thì đọc HSD sản phẩm cha. |
+| `thean_expiry_order_items(WC_Order $order)` | SP của đơn cần chú ý HSD (đỏ / vàng / thiếu), gộp dòng trùng SP. Key = 'p' . ID SP/biến thể. |
+| `thean_expiry_acks(WC_Order $order)` | — |
+| `thean_expiry_guard_applies(WC_Order $order)` | Khóa chỉ áp cho đơn chưa giao đi / chưa đóng (đơn gộp Shopee không áp). |
+| `thean_expiry_blockers(WC_Order $order)` | SP còn chặn đăng GHTK / in vận đơn của đơn. Rỗng = cho phép. Mọi đường chặn (UI + máy chủ) đi qua đây. |
+| `thean_expiry_block_message(WC_Order $order, array $pending)` | — |
+| `thean_expiry_print_guard()` | In phiếu GHTK / Nhanh (admin-ajax inhoadon_ghtk — mọi nút in: bảng điều phối, danh sách đơn, board, xem nhanh). |
+| `thean_expiry_user_name(int $id)` | — |
+| `thean_expiry_box_html(WC_Order $order)` | HTML khung cảnh báo HSD (cũng trả qua AJAX để thay tại chỗ). '' khi tắt / đơn không có SP cần chú ý. |
+| `thean_expiry_workspace_box(WC_Order $order)` | Gọi trong thean_ow_render_inner (bảng điều phối) — in khung + nạp CSS/JS khóa nút. |
+| `thean_expiry_locked(string $name, callable $callback)` | Ghi dưới khóa MySQL theo đơn / SP — không khóa bằng option. |
+| `thean_expiry_ajax()` | AJAX: ack / unack (người xử lý đơn), handled (shop manager / admin). Trả HTML khung mới. |
+| `thean_expiry_schedule_check($order_id)` | — |
+| `thean_expiry_lark_line(array $item, string $order_link = '')` | — |
+| `thean_expiry_order_check($order_id)` | Cron 60s sau khi tạo đơn: ghi trạng thái nhắc theo SP + báo Lark 1 lần / đơn (chỉ SP chưa được tắt nhắc). |
+| `thean_expiry_digest()` | Nhắc mỗi sáng: SP còn mở (chưa tắt nhắc, HSD trên bản ghi chưa đổi). HSD đã đổi → bỏ trạng thái cũ. |
+| `thean_expiry_settings_section()` | Mục "Cảnh báo HSD trong đơn" (gọi từ thean_order_ops_settings_section ở order-ops-step.php). |
 
 ### `woocommerce/orders/order-export-missing-images.php`
 

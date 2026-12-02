@@ -717,13 +717,16 @@ add_action(THEAN_OPS_CRON, function () {
 
 /**
  * Các mục của luồng vận hành trong Cài đặt ERP → tab Xử lý đơn (gọi từ core/ai-settings.php của mỗi theme):
- * "Đơn nội bộ" + "Quyền đổi trạng thái tùy ý" + "Mẫu ghi chú thao tác" + "Khóa đơn cũ" (tạm nới).
+ * "Đơn nội bộ" + "Quyền đổi trạng thái tùy ý" + "Mẫu ghi chú thao tác" + "Cảnh báo HSD trong đơn" + "Khóa đơn cũ" (tạm nới).
  */
 function thean_order_ops_settings_section(): void
 {
     thean_internal_domains_settings_section();
     thean_status_change_settings_section();
     thean_flow_note_templates_settings_section(); // order-flow-notes.php
+    if (function_exists('thean_expiry_settings_section')) {
+        thean_expiry_settings_section(); // order-expiry-guard.php
+    }
     if (function_exists('thean_order_age_lock_settings_section')) {
         thean_order_age_lock_settings_section(); // order-age-lock.php
     }

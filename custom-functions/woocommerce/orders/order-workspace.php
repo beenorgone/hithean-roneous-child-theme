@@ -772,6 +772,10 @@ function thean_ow_render_inner(WC_Order $order): void
         <?php if ($next_hint) : ?>
             <button type="button" class="tow-next" data-goto="<?php echo esc_attr($next_goto); ?>">👉 <strong>Việc tiếp theo:</strong> <?php echo esc_html($next_hint); ?></button>
         <?php endif; ?>
+        <?php
+        // Hàng cận date / thiếu HSD: khung xác nhận + khóa đăng GHTK / in vận đơn (order-expiry-guard.php, general loader; test CLI không nạp).
+        if (function_exists('thean_expiry_workspace_box')) thean_expiry_workspace_box($order);
+        ?>
 
         <div class="tow-layout">
             <div class="tow-main">

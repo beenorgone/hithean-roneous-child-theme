@@ -211,6 +211,22 @@ Xử lý đơn → "Khóa đơn cũ" (option `thean_order_age_lock_relax`). Boar
 
 `woocommerce/orders/order-issues.php` + `assets/order-issues.{js,css}` **GIỐNG HỆT Hithean ↔ Theanmarket**; nạp mọi request qua general loader (AJAX `thean_order_issues`, cron, guard). Một sự cố mới/một meta `_thean_issue_{id}`, không thêm bảng; sự cố giao hàng dùng adapter nguồn cũ. Registry trong code mở rộng loại phát hiện/cảnh báo/chặn; bộ lọc Sự cố dùng chỉ mục meta có thể dựng lại. Đơn gần nhau ≤24h cùng tài khoản/SĐT/email cần kiểm tra từng đơn trước thao tác thực hiện đơn; chứng từ kế toán, hủy/thất bại/hoàn tiền và đơn gộp Shopee bị loại. Hai cảnh báo "7 ngày chưa giao xong" và "7 ngày GHTK chưa giao xong" chỉ cảnh báo; GHTK tính từ ngày bắt đầu Đang giao đã lưu, không đoán từ ngày tạo vận đơn. Tab Sự cố chia nhóm theo sự cố chính, ưu tiên đang chặn; mỗi đơn hiện một lần. Đọc [docs/order-incidents.md](docs/order-incidents.md) trước khi đổi quy tắc. Test: `php tests/order-issues.php`, `node tests/order-issues-ui.cjs`, `php tests/run.php`.
 
+## Hàng cận date / thiếu HSD trong đơn
+
+`woocommerce/orders/order-expiry-guard.php` + `assets/order-expiry-guard.{js,css}` **GIỐNG HỆT Theanmarket ↔ Hithean** (test parity
+`tests/order-expiry-guard.php`); nạp mọi request qua general loader (AJAX `thean_expiry_guard`, cron, guard GHTK / in phiếu).
+HSD đọc từ meta `product_expiry_date` / `product_expiry_date_variation` (biến thể trống → HSD cha): còn < 90 ngày đỏ (gồm đã hết hạn),
+< 120 vàng, trống / không đọc được = "chưa có HSD — kiểm bao bì". Bảng điều phối đơn (`thean_expiry_workspace_box()` dưới "Việc tiếp theo")
+hiện khung + ô tích từng SP (thiếu HSD: "Đã kiểm HSD thực tế trên bao bì"; cận date: "Đã xác nhận với khách"), lưu meta đơn `_thean_expiry_ack`
+(HSD trên bản ghi đổi → phải tích lại). Chưa tích đủ → khóa mờ nút in phiếu GHTK / Nhanh, PXK, Đăng GHTK, khung GHTK của plugin; máy chủ
+chặn tạo vận đơn (`devvn_ghtk_create_order_products`) và in phiếu (`wp_ajax_inhoadon_ghtk` priority 0, mọi nút in) — cùng hàm
+`thean_expiry_blockers()`. Chỉ áp cho đơn chưa giao đi / chưa đóng, không áp đơn gộp Shopee.
+Báo Lark kênh `han_dung` (trống webhook = nhóm kho; theme không có Telegram): cron `thean_expiry_order_check` 60s sau khi tạo đơn, 1 lần / đơn;
+nhắc 9:00 mỗi ngày (`thean_expiry_digest`) theo SP + HSD (meta SP `_thean_expiry_alert` + cờ `_thean_expiry_alert_open`) tới khi
+shop manager / admin bấm "Đã kiểm kê & dán nhãn" trong khung — HSD đổi (lô mới) thì nhắc lại từ đầu.
+Bật/tắt + ngưỡng: Cài đặt ERP → Xử lý đơn (option `thean_expiry_guard`); chưa lưu = `THEAN_EXPIRY_GUARD_DEFAULT` ở `core/module-loader.php`
+(**Theanmarket bật, Hithean tạm tắt**). Test: `php tests/order-expiry-guard.php`.
+
 ## Chặn hoàn thành / đã giao khi chưa xác nhận thanh toán
 
 `woocommerce/orders/order-payment-status-guard.php` (nạp mọi request) chặn **thao tác thủ công** sang `completed` / `delivered`
