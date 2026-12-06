@@ -260,13 +260,13 @@
 
 .thean-lw-result-list__title {
     margin: 0 0 8px;
-    font-family: var(--lw-heading-font);
+    font-family: var(--lw-body-font);
     font-weight: 500;
     color: var(--lw-navy);
     line-height: 1.3;
     font-size: 15px;
-    letter-spacing: .5px;
-    text-transform: uppercase;
+    letter-spacing: normal;
+    text-transform: none;
 }
 
 .thean-lw-prize-choice {
