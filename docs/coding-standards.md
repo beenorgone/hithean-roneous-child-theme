@@ -6,8 +6,8 @@
 Dành cho người **và** AI (Claude, Codex…). Áp cho mọi repo trong nhóm site IVAR / Theanmarket / Hithean: theme,
 plugin WordPress và app ngoài (Python…). Mỗi luật đến từ một lỗi có thật; ví dụ ghi kèm là ví dụ thật.
 
-**Đọc nhanh:** sửa dữ liệu / bảng → mục 1 + 2 (có checklist 2.9); thêm module / AJAX → mục 3; viết test → mục 4;
-chuỗi, số, ngày → mục 5; giao diện → mục 6; commit → mục 7.
+**Đọc nhanh:** sửa dữ liệu / bảng → mục 1 + 2 (có checklist 2.9), thêm module / AJAX → mục 3, viết test → mục 4,
+chuỗi / số / ngày → mục 5, giao diện / bảo mật → mục 6, Git → mục 7, tài liệu → mục 8, phương án của agent → mục 9.
 
 **Áp dụng theo tầng:** file này là luật chung. Luật riêng của từng repo (tên hàm, route, công cụ) nằm ở `CLAUDE.md` /
 `docs/coding-practices.md` của repo đó và **chỉ được bổ sung**, không được nói ngược file này. Thấy hai nơi nói khác
@@ -200,7 +200,7 @@ file eim, nhật ký guard).
 
 ## 9. Khi làm việc dưới danh nghĩa AI
 
-- Đọc file này **trước** khi viết code hoặc thiết kế phương án (khối BẮT BUỘC trong `CLAUDE.md` của mọi repo nạp sẵn nó).
+- Trước khi viết code hoặc thiết kế phương án, đọc phần “Đọc nhanh”, hai nguyên tắc bao trùm và mục áp dụng cho việc đang làm.
 - Phương án / plan có mục **Đối chiếu chuẩn**: luật nào áp vào, chỗ nào đi ngược và vì sao; tính năng có dữ liệu trả lời
   checklist 2.9.
 - Báo cáo trung thực: test đỏ thì nói đỏ kèm output; bước nào bỏ qua thì nói; chỉ mới lint thì không nói "đã chạy".

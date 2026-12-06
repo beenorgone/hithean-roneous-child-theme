@@ -6,11 +6,15 @@ Mỗi tài liệu viết cho **một** loại người đọc. Tìm theo việc 
 
 | Tài liệu | Dùng khi |
 |---|---|
-| [`../CLAUDE.md`](../CLAUDE.md) | Chỉ mục + luật từng module — agent nạp tự động. `AGENTS.md` là bản chép (sinh tự động) |
+| [`../CLAUDE.md`](../CLAUDE.md) | Chỉ mục và quy tắc toàn repo. `AGENTS.md` là bản chép sinh tự động |
 | [`architecture.md`](architecture.md) | Request đi đâu, tpc_loader, **bảng route**, tầng, module, thêm tính năng ở đâu |
+| [`theme-modules.md`](theme-modules.md) | Cấu trúc module, khác biệt với The An Market, màu và kiểm thử |
 | [`code-map/`](code-map/README.md) | Tìm hàm, AJAX, admin-post, REST, shortcode, cron, hook của từng khu — **sinh tự động** |
 | [`erp-mesh.md`](erp-mesh.md) | Kho dùng chung với Theanmarket, MCP liên site |
 | [`order-portal.md`](order-portal.md), [`order-board-performance.md`](order-board-performance.md) | `/quan-ly-don/`, hiệu năng board "Cần xử lý" |
+| [`order-workflow.md`](order-workflow.md) | Tìm đơn, board, COD, HSD, Sepay, chứng từ xuất kho, hoàn hàng và AI tạo đơn |
+| [`storefront-tools.md`](storefront-tools.md) | Thanh menu đáy, ưu đãi, trạng thái hàng, hồ sơ khoa học và Lark |
+| [`product-consultation.md`](product-consultation.md) | Tab sản phẩm, thư viện và AI tư vấn |
 
 ---
 
