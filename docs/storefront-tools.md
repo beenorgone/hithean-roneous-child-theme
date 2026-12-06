@@ -2,6 +2,14 @@
 
 ## Thanh menu đáy toàn site & ưu đãi
 
+- **Lucky Wheel** (`marketing/lucky-wheel/ui.php`, `lucky-wheel.{css,js}`): kim SVG cố định ở trên; nền bánh xe chia đúng số ưu đãi
+  đang bật, nhãn chọn màu tương phản theo ô. Khách bấm **“Bấm vào một ưu đãi bạn muốn nhận”** → mở hướng dẫn tạo mã,
+  nhập Email hoặc số điện thoại → **Nhận mã ưu đãi**. Hết 3 lượt vẫn cần bấm chọn ưu đãi mới mở form.
+  Đã quay nhưng chưa có mã: nút ×, nền ngoài, Escape và “Tắt vòng quay” cùng hiện cảnh báo; khách tiếp tục nhận mã
+  hoặc chọn “Đóng, nhận mã sau” (giữ kết quả hiện có). Chưa quay / đã có mã thì đóng trực tiếp.
+  Sau khi sửa asset chạy `node custom-functions/marketing/lucky-wheel/build-assets.js`. Test: `node tests/lucky-wheel-ui.cjs`
+  (HTML PHP thật, phản hồi AJAX giả lập, kiểm cả JS nguồn và bản minify; không tạo coupon thật).
+
 - `marketing/site-footer-menu.php` (module `site_footer_menu`, điều kiện `tpc_cond_site_footer_menu()`): Trang chủ · Sản phẩm ·
   **Giỏ hàng (giữa, mở popup giỏ add-to-cart-popup)** · Nhận ưu đãi · Ưu đãi của tôi. "Nhận ưu đãi" mở popup "Ưu đãi tiêu biểu"
   (khung `.hithean-offers-dialog` dùng chung với popup trang SP, AJAX `hithean_sfm_featured` → `hithean_sfm_featured_cards()`:

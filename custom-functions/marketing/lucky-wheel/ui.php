@@ -106,6 +106,16 @@ function thean_lw_render_widget(): void
 
     $trigger = thean_lw_trigger_config();
     $segments = thean_lw_active_rewards();
+    if (!$segments) {
+        return;
+    }
+    $wheel_colors = ['var(--lw-primary)', 'var(--lw-gold)', 'var(--lw-green)', 'var(--lw-light-blue)', 'var(--lw-navy)'];
+    $wheel_stops = [];
+    foreach ($segments as $index => $segment) {
+        $start = 360 * $index / count($segments);
+        $end = 360 * ($index + 1) / count($segments);
+        $wheel_stops[] = $wheel_colors[$index % count($wheel_colors)] . ' ' . $start . 'deg ' . $end . 'deg';
+    }
 
     $css_vars = [];
     foreach (['top' => '--lw-t-top', 'bottom' => '--lw-t-bottom', 'left' => '--lw-t-left', 'right' => '--lw-t-right'] as $key => $var) {
@@ -154,10 +164,10 @@ function thean_lw_render_widget(): void
                 <button class="thean-lw-close" type="button" data-thean-lw-close aria-label="Đóng">×</button>
                 <div class="thean-lw-grid">
                     <div class="thean-lw-wheel-wrap">
-                        <div class="thean-lw-pointer" aria-hidden="true"></div>
-                        <div class="thean-lw-wheel" aria-hidden="true" style="--segments: <?php echo esc_attr((string) count($segments)); ?>;">
+                        <svg class="thean-lw-pointer" viewBox="0 0 28 22" aria-hidden="true" focusable="false"><path d="M0 0h28L14 22z" fill="currentColor"/></svg>
+                        <div class="thean-lw-wheel" aria-hidden="true" style="--segments: <?php echo esc_attr((string) count($segments)); ?>; --lw-wheel-background: conic-gradient(<?php echo esc_attr(implode(', ', $wheel_stops)); ?>);">
                             <?php foreach ($segments as $index => $segment) : ?>
-                                <span class="thean-lw-wheel__label" style="--segment-index: <?php echo esc_attr((string) $index); ?>;"><?php echo esc_html(thean_lw_reward_wheel_label($segment)); ?></span>
+                                <span class="thean-lw-wheel__label" style="--segment-index: <?php echo esc_attr((string) $index); ?>; --lw-label-color: <?php echo in_array($index % count($wheel_colors), [1, 3], true) ? 'var(--lw-navy)' : '#fff'; ?>;"><?php echo esc_html(thean_lw_reward_wheel_label($segment)); ?></span>
                             <?php endforeach; ?>
                         </div>
                         <div class="thean-lw-actions thean-lw-actions--wheel">
@@ -170,14 +180,22 @@ function thean_lw_render_widget(): void
                         <p class="thean-lw-spins" data-thean-lw-spins>Đang tải...</p>
                         <div class="thean-lw-result-list" data-thean-lw-result-list hidden></div>
                         <form class="thean-lw-form" data-thean-lw-form hidden>
+                            <p id="thean-lw-contact-help" class="thean-lw-form-note">Ưu đãi bạn chọn cần tạo mã để sử dụng. Hãy nhập Email hoặc số điện thoại rồi bấm Nhận mã ưu đãi.</p>
                             <label for="thean-lw-contact">Email hoặc số điện thoại</label>
-                            <input id="thean-lw-contact" name="contact" type="text" inputmode="email" autocomplete="email tel" placeholder="email@example.com hoặc 09..." required>
+                            <input id="thean-lw-contact" name="contact" type="text" inputmode="email" autocomplete="email tel" placeholder="email@example.com hoặc 09..." aria-describedby="thean-lw-contact-help" required>
                             <input class="thean-lw-hp" name="website" type="text" tabindex="-1" autocomplete="off">
                             <button class="thean-lw-btn thean-lw-btn--primary" type="submit">Nhận mã ưu đãi</button>
                             <p class="thean-lw-form-note">Mã chỉ được tạo sau bước này, có hiệu lực trong <?php echo esc_html((string) thean_lw_coupon_hold_hours()); ?> giờ và mỗi email/tài khoản/số điện thoại chỉ nhận mã mới sau 48 giờ.</p>
                         </form>
                         <div class="thean-lw-coupon" data-thean-lw-coupon hidden></div>
                         <p class="thean-lw-message" data-thean-lw-message role="status"></p>
+                        <div class="thean-lw-close-warning" data-thean-lw-close-warning role="alert" hidden>
+                            <p>Bạn chưa tạo mã ưu đãi. Hãy chọn một ưu đãi, nhập Email hoặc số điện thoại rồi bấm Nhận mã ưu đãi để sử dụng.</p>
+                            <div class="thean-lw-actions">
+                                <button class="thean-lw-btn thean-lw-btn--primary" type="button" data-thean-lw-continue>Chọn ưu đãi, nhận mã</button>
+                                <button class="thean-lw-btn thean-lw-btn--secondary" type="button" data-thean-lw-confirm-close>Đóng, nhận mã sau</button>
+                            </div>
+                        </div>
                         <div class="thean-lw-footer-actions">
                             <button class="thean-lw-btn thean-lw-btn--secondary thean-lw-btn--dismiss" type="button" data-thean-lw-dismiss>Tắt vòng quay</button>
                         </div>

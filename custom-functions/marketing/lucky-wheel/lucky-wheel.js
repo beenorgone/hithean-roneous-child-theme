@@ -20,6 +20,9 @@
     const honeypotInput = form ? form.querySelector('[name="website"]') : null;
     const closeNodes = root.querySelectorAll('[data-thean-lw-close]');
     const dismissBtn = root.querySelector('[data-thean-lw-dismiss]');
+    const closeWarning = root.querySelector('[data-thean-lw-close-warning]');
+    const continueBtn = root.querySelector('[data-thean-lw-continue]');
+    const confirmCloseBtn = root.querySelector('[data-thean-lw-confirm-close]');
     const html = document.documentElement;
 
     if (!modal || !trigger || !spinBtn || !form || !list || !coupon || !spins || !message || !submitBtn || !contactInput || !honeypotInput) {
@@ -33,6 +36,8 @@
     let openedAutomatically = window.sessionStorage.getItem('thean_lw_auto_opened') === '1';
     let dismissed = window.sessionStorage.getItem('thean_lw_dismissed') === '1';
     let formUnlocked = false;
+    let spinPending = false;
+    let warningOpener = null;
     const segmentCount = Math.max(1, Number(root.getAttribute('data-segments') || 1));
 
     function setInteractiveReady(isReady) {
@@ -71,11 +76,23 @@
     }
 
     function closeModal() {
+        if (closeWarning) closeWarning.hidden = true;
         modal.hidden = true;
         html.classList.remove('thean-lw-open');
     }
 
     function dismissModalForSession() {
+        if (closeWarning && !(lastState && lastState.coupon_code) &&
+            (spinPending || (lastState && lastState.prizes && lastState.prizes.length))) {
+            warningOpener = document.activeElement;
+            closeWarning.hidden = false;
+            continueBtn.focus();
+            return;
+        }
+        confirmDismissModal();
+    }
+
+    function confirmDismissModal() {
         window.sessionStorage.setItem('thean_lw_dismissed', '1');
         dismissed = true;
         closeModal();
@@ -182,7 +199,7 @@
 
         list.hidden = false;
         list.innerHTML = [
-            '<p class="thean-lw-result-list__title">Các ưu đãi bạn đã quay được</p>',
+            '<p class="thean-lw-result-list__title">Bấm vào một ưu đãi bạn muốn nhận</p>',
             prizes.map(function (prize, index) {
                 const selected = prize.claim_token === currentToken || (!currentToken && prize.selected);
                 const locked = lastState && lastState.coupon_code;
@@ -238,6 +255,7 @@
         renderCoupon(state);
 
         if (state.coupon_code) {
+            if (closeWarning) closeWarning.hidden = true;
             spinBtn.hidden = true;
             form.hidden = true;
         } else {
@@ -247,6 +265,7 @@
     }
 
     function spin() {
+        if (spinPending) return;
         if (lastState && Number(lastState.spins_left || 0) <= 0) {
             updateSpinButton(lastState);
             setMessage('Bạn đã quay đủ 3 lần cho hôm nay.');
@@ -254,6 +273,7 @@
         }
 
         spinBtn.disabled = true;
+        spinPending = true;
         setMessage('');
 
         post('thean_lw_spin').then(function (data) {
@@ -264,6 +284,7 @@
 
             window.setTimeout(function () {
                 stopSpin();
+                spinPending = false;
                 if (lastState && Array.isArray(lastState.prizes)) {
                     lastState.prizes = lastState.prizes.concat([{
                         label: data.prize.label,
@@ -278,14 +299,11 @@
                     renderState(lastState);
                 }
 
-                spinBtn.disabled = false;
-                if (data.spins_left <= 0) {
-                    form.hidden = false;
-                }
                 setMessage('Đã thêm một kết quả mới. Bạn có thể quay tiếp hoặc chọn 1 ưu đãi để lưu.');
             }, 2600);
         }).catch(function (error) {
             stopSpin();
+            spinPending = false;
             if (error.message && error.message.indexOf('dùng hết lượt quay') !== -1) {
                 if (!lastState) {
                     lastState = { spins_left: 0, max_spins: TheanLuckyWheel.maxSpins || 3, prizes: [] };
@@ -336,7 +354,7 @@
 
     list.addEventListener('click', function (event) {
         const node = event.target.closest('[data-token]');
-        if (!node) {
+        if (!node || spinPending || (lastState && lastState.coupon_code)) {
             return;
         }
 
@@ -384,8 +402,23 @@
         dismissBtn.addEventListener('click', dismissModalForSession);
     }
 
+    if (closeWarning && continueBtn && confirmCloseBtn) {
+        continueBtn.addEventListener('click', function () {
+            closeWarning.hidden = true;
+            const target = form.hidden ? list.querySelector('[data-token]:not(:disabled)') : contactInput;
+            (target || spinBtn).focus();
+        });
+        confirmCloseBtn.addEventListener('click', confirmDismissModal);
+    }
+
     document.addEventListener('keydown', function (event) {
         if (event.key === 'Escape' && !modal.hidden) {
+            event.preventDefault();
+            if (closeWarning && !closeWarning.hidden) {
+                closeWarning.hidden = true;
+                if (warningOpener) warningOpener.focus();
+                return;
+            }
             dismissModalForSession();
         }
     });

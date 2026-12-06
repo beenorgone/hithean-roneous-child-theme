@@ -133,6 +133,7 @@
 }
 
 .thean-lw-pointer {
+    display: block;
     position: absolute;
     top: 8px;
     left: 50%;
@@ -140,8 +141,8 @@
     width: 28px;
     height: 22px;
     transform: translateX(-50%);
-    background: var(--lw-red);
-    clip-path: polygon(0 0, 100% 0, 50% 100%);
+    color: var(--lw-red);
+    overflow: visible;
     filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.16));
 }
 
@@ -151,7 +152,7 @@
     aspect-ratio: 1;
     border: 10px solid #fff;
     border-radius: 50%;
-    background: conic-gradient(var(--lw-primary) 0 72deg, var(--lw-gold) 72deg 144deg, var(--lw-green) 144deg 216deg, var(--lw-light-blue) 216deg 288deg, var(--lw-navy) 288deg 360deg);
+    background: var(--lw-wheel-background, var(--lw-primary));
     box-shadow: 0 0 0 3px var(--lw-gold), 0 16px 40px rgba(0, 31, 63, 0.25);
     position: relative;
     transition: transform 2.6s cubic-bezier(.16, .86, .26, 1);
@@ -165,7 +166,7 @@
     border-radius: 50%;
     background:
         radial-gradient(circle at center, rgba(255,255,255,0.14) 0 36%, transparent 37%),
-        conic-gradient(var(--lw-primary) 0 72deg, var(--lw-gold) 72deg 144deg, var(--lw-green) 144deg 216deg, var(--lw-light-blue) 216deg 288deg, var(--lw-navy) 288deg 360deg);
+        var(--lw-wheel-background, var(--lw-primary));
 }
 
 .thean-lw-wheel::after {
@@ -185,7 +186,7 @@
     left: 50%;
     top: 50%;
     width: 56px;
-    color: #fff;
+    color: var(--lw-label-color, #fff);
     font-family: var(--lw-heading-font);
     font-size: 11px;
     font-weight: 600;
@@ -200,11 +201,6 @@
     white-space: nowrap;
     letter-spacing: 0;
     text-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
-}
-
-.thean-lw-wheel__label:nth-child(2n) {
-    color: var(--lw-navy);
-    text-shadow: none;
 }
 
 .thean-lw.is-spinning .thean-lw-wheel {
@@ -475,6 +471,23 @@
 
 .thean-lw-form {
     margin-top: 10px;
+}
+
+.thean-lw-close-warning[hidden] {
+    display: none;
+}
+
+.thean-lw-close-warning {
+    margin: 12px 0;
+    padding: 12px;
+    border: 1px solid var(--lw-gold);
+    border-radius: 6px;
+    background: var(--lw-cream);
+    color: var(--lw-navy);
+}
+
+.thean-lw-close-warning p {
+    margin: 0 0 10px;
 }
 
 .thean-lw-form label {
