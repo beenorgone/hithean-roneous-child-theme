@@ -172,6 +172,10 @@ file eim, nhật ký guard).
 
 ## 6. Hiển thị, giao diện, bảo mật
 
+- Các subtab trong cùng một tính năng phải chuyển bằng AJAX, cập nhật URL và hỗ trợ Back/Forward của trình duyệt.
+  Giữ dữ liệu form đang nhập khi đổi tab; khởi tạo điều khiển cho nội dung tải động; hiển thị trạng thái tải và lỗi.
+  Trang đầy đủ và AJAX dùng chung renderer, kiểm quyền phù hợp. Liên kết trực tiếp tới từng tab vẫn hoạt động.
+
 - Che / định dạng ở nơi hiển thị; giá trị lưu, gửi server, ghi vết giữ nguyên.
 - Truyền dữ liệu PHP → JS bằng `wp_json_encode()` (`wp_add_inline_script`), không `wp_localize_script()` (ép mọi thứ
   thành chuỗi: `'0'` là truthy).
