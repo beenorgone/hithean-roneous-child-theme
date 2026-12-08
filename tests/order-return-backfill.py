@@ -31,16 +31,16 @@ for tables, base, unsynced, current_version in queries:
     db = sqlite3.connect(':memory:')
     t = tables
     db.execute(f"CREATE TABLE {t['orders']} ({t['id']} INTEGER PRIMARY KEY, "
-               f"{t['status']} TEXT, {t['type']} TEXT, {t['date']} TEXT)")
+               f"{t['status']} TEXT, {t['type']} TEXT, {t['date']} TEXT, payment_method TEXT)")
     db.execute(f"CREATE TABLE {t['meta']} ({t['fk']} INTEGER, meta_key TEXT, meta_value TEXT)")
 
     def order(oid, status='cancelled', request=None, step=None, age=100,
-              version=None, kind='shop_order'):
+              version=None, kind='shop_order', payment='bacs'):
         created = (now - dt.timedelta(days=age)).strftime('%Y-%m-%d %H:%M:%S')
-        db.execute(f"INSERT INTO {t['orders']} VALUES (?, ?, ?, ?)",
-                   (oid, 'wc-' + status, kind, created))
+        db.execute(f"INSERT INTO {t['orders']} VALUES (?, ?, ?, ?, ?)",
+                   (oid, 'wc-' + status, kind, created, payment))
         for key, value in [('return_status', request), ('_thean_ops_step', step),
-                           ('_thean_ops_step_v', version)]:
+                           ('_thean_ops_step_v', version), ('_payment_method', payment)]:
             if value is not None:
                 db.execute(f"INSERT INTO {t['meta']} VALUES (?, ?, ?)", (oid, key, value))
 
@@ -61,7 +61,9 @@ for tables, base, unsynced, current_version in queries:
     order(14, request='Đã nhận hàng hoàn', step='return')  # clean stale steps
     order(15, step='return')  # return deleted outside hooks
     order(16, request='Chờ hoàn', version=current_version)  # sweep/flush still revisit
-    expected = {10696, 2, 3, 4, 5, 12, 13, 14, 15, 16}
+    order(17, 'completed', payment='cod')  # old completed COD remains in the collection queue
+    order(18, 'completed', payment='bacs')  # old prepaid order stays outside the proof window
+    expected = {10696, 2, 3, 4, 5, 12, 13, 14, 15, 16, 17}
     actual = {row[0] for row in db.execute(base)}
     assert actual == expected, (t['orders'], actual, expected)
     pending = {row[0] for row in db.execute(unsynced)}
