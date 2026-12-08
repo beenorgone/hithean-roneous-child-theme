@@ -78,7 +78,7 @@ Viết tay, máy kiểm (`docs-sync --check`): mọi `paths` / `tpc_loader_path_
 | `(file gốc)` | 2 | ~700 |
 | `admin/` | 4 | ~800 |
 | `auth/` | 4 | ~500 |
-| `core/` | 20 | ~4.600 |
+| `core/` | 21 | ~4.700 |
 | `integrations/` | 4 | ~200 |
 | `marketing/` | 24 | ~5.900 |
 | `shortcodes/` | 27 | ~16.800 |

@@ -4,7 +4,7 @@
 
 > Hạ tầng theme: module loader (what-loads-when), nạp theo màn admin, template router, enqueue, guard upload/file/CSP, AI settings/providers, địa chỉ VN, thông tin công ty, admin chrome.
 
-20 file · ~4.600 dòng · 143 hàm (38% có docblock)
+21 file · ~4.700 dòng · 145 hàm (39% có docblock)
 
 [← Mục lục bản đồ code](README.md)
 
@@ -158,6 +158,15 @@ Browser-local navigation toggle for standard WordPress backend screens.
 | `roneous_child_language_setup()` | — |
 | `add_pragma_no_cache_header($headers)` | — |
 | `custom_theme_menus()` | — |
+
+### `core/erp-plugin-settings.php`
+
+Điểm truy cập cấu hình plugin ERP, không sao chép form hoặc dữ liệu của plugin. Bản gốc: ivarvietnam-wr-nitro-child-theme; hai theme còn lại giữ giống hệt.
+
+| Hàm | Mô tả |
+|---|---|
+| `erp_plugin_settings_entries()` | Các trang cấu hình công khai đang có, theo chế độ và quyền của plugin tuỳ chọn. |
+| `erp_render_plugin_settings_tab()` | Hiển thị điểm cấu hình EIM, CDH, OPS và MKH bằng renderer/lưu trữ gốc của plugin. |
 
 ### `core/functional.php`
 

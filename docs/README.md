@@ -55,3 +55,5 @@ applies_to: [custom-functions/core/module-loader.php, custom-functions/marketing
 
 Bản đồ chỉ hay bằng docblock. Cột *Docblock* trong [`code-map/README.md`](code-map/README.md) cho biết khu nào
 đang mù. Docblock đầu file chính của module = mô tả module ở mọi nơi; dòng đầu docblock của hàm = mô tả hàm.
+
+- [ERP Settings → Plugins](plugin-settings.md): điểm truy cập cấu hình EIM, CDH, OPS và MKH.

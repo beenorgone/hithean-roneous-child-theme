@@ -1,6 +1,8 @@
 <?php
 defined('ABSPATH') || exit;
 
+require_once __DIR__ . '/erp-plugin-settings.php';
+
 /**
  * Cài đặt ERP (per-site) — Settings → Cài đặt ERP.
  * Hiện có mục AI:
@@ -322,6 +324,7 @@ function theme_erp_settings_render_page(): void
     }
 
     $tabs = [
+        'plugins' => 'Plugins',
         'ai'           => 'AI',
         'xu-ly-don'    => 'Xử lý đơn',
         'nut-ecom'     => 'Nút Shopee/TikTok',
@@ -335,6 +338,7 @@ function theme_erp_settings_render_page(): void
         'sales' => ['label' => 'Bán hàng', 'tabs' => ['nut-ecom', 'luot-ban']],
         'orders' => ['label' => 'Đơn hàng', 'tabs' => ['xu-ly-don']],
     ];
+    $tab_groups['plugins'] = ['label' => 'Plugins', 'tabs' => ['plugins']];
     $active_group = 'system';
     foreach ($tab_groups as $group_key => $group) {
         if (in_array($active_tab, $group['tabs'], true)) { $active_group = $group_key; break; }
@@ -363,6 +367,7 @@ function theme_erp_settings_render_page(): void
             <?php endforeach; ?>
         </nav>
 
+        <?php if ($active_tab === 'plugins') erp_render_plugin_settings_tab(); ?>
         <?php if ($active_tab === 'ai'): ?>
             <form method="post" action="options.php">
                 <?php settings_fields('theme_erp_settings_group'); ?>
