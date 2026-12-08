@@ -12,3 +12,5 @@ Nguồn dùng chung: `ivarvietnam-wr-nitro-child-theme/custom-functions/core/erp
 Kiểm tra: `php tests/test-plugin-settings.php` trong mỗi repo.
 
 Router dùng chung: `custom-functions/core/settings-router.php`, đồng bộ bằng `php tools/settings-router-sync.php` ở IVAR. Settings API dùng URL tuyệt đối tới `options.php`; form GET giữ marker frontend.
+
+Trang cài đặt dùng styles/token của màn ERP, không tải CSS hoặc header/footer website và không gọi `wp_head` / `wp_footer`. Callback `assets` khai riêng script form/AJAX; hook `erp_settings_head` / `erp_settings_footer` chỉ in giao diện ERP và công cụ của plugin. CSS/JS `settings-ui.*` cùng token mặc định được đồng bộ bằng tool của IVAR.

@@ -21,6 +21,53 @@ function erp_settings_pages(): array
     return apply_filters('erp_frontend_settings_pages', []);
 }
 
+/** Recognize registered application screens without enabling any business-module loader. */
+function erp_settings_is_frontend_request(): bool
+{
+    $page = $_GET['page'] ?? '';
+    return is_string($page) && erp_settings_request_is($page) && isset(erp_settings_pages()[$page]);
+}
+
+/** Resolve the cacheable UI assets next to whichever standalone router copy loaded first. */
+function erp_settings_asset_url(string $file): string
+{
+    $theme = get_stylesheet_directory();
+    $themeRoot = realpath($theme) ?: $theme;
+    if (strpos(__DIR__ . '/', rtrim($themeRoot, '/') . '/') === 0) {
+        $url = get_stylesheet_directory_uri() . substr(__DIR__, strlen($themeRoot)) . '/' . $file;
+    } else {
+        $url = plugins_url($file, __FILE__);
+    }
+    return add_query_arg(['ver' => (string) filemtime(__DIR__ . '/' . $file)], $url);
+}
+
+/** Keep application pages free of website/theme CSS; native ERP styles remain available. */
+function erp_settings_dequeue_website_styles(): void
+{
+    global $wp_styles;
+    if (!$wp_styles instanceof WP_Styles) return;
+    $roots = [get_template_directory_uri(), get_stylesheet_directory_uri()];
+    $blocked = ['global-styles', 'classic-theme-styles', 'wp-block-library', 'wp-block-library-theme'];
+    foreach ($wp_styles->registered as $handle => $style) {
+        $src = (string) ($style->src ?? '');
+        $source = parse_url($src);
+        foreach ($roots as $root) {
+            $theme = parse_url($root);
+            if ((!isset($source['host']) || $source['host'] === ($theme['host'] ?? ''))
+                && strpos($source['path'] ?? '', rtrim($theme['path'] ?? '', '/') . '/') === 0
+                && strpos($source['path'] ?? '', '/custom-functions/erp/') === false) {
+                $blocked[] = $handle;
+                break;
+            }
+        }
+    }
+    foreach (array_unique($blocked) as $handle) wp_dequeue_style($handle);
+    // Removing only queue entries is insufficient: a plugin dependency can otherwise load the theme again.
+    foreach ($wp_styles->registered as $style) {
+        $style->deps = array_values(array_diff((array) ($style->deps ?? []), $blocked));
+    }
+}
+
 /** Convert only registered admin screen URLs, preserving query arguments and fragments. */
 function erp_settings_frontend_url(string $url, string $path = ''): string
 {
@@ -50,32 +97,39 @@ function erp_settings_frontend_render(): void
     if (!is_user_logged_in()) auth_redirect();
     if (!current_user_can($entry['capability'])) wp_die('Không có quyền truy cập cài đặt.', '', ['response' => 403]);
     if (!is_callable($entry['render'])) wp_die('Không tải được trang cài đặt.', '', ['response' => 503]);
-    // Màn cài đặt là màn ứng dụng: không thanh admin WordPress (kể cả tài khoản admin). Thanh đã khởi tạo ở
-    // template_redirect:0 nên phải tắt + gỡ khoảng đệm 32px và asset của nó ở đây.
+    // An application document: no website templates, wp_head/wp_footer or frontend enqueue hooks.
     show_admin_bar(false);
-    remove_action('wp_head', '_admin_bar_bump_cb');
-    remove_action('wp_enqueue_scripts', 'wp_enqueue_admin_bar_bump_styles');
-    add_action('wp_enqueue_scripts', static function (): void {
-        wp_dequeue_style('admin-bar');
-        wp_dequeue_script('admin-bar');
-    }, 100);
     if (!defined('DONOTCACHEPAGE')) define('DONOTCACHEPAGE', true);
     nocache_headers();
     header('X-Robots-Tag: noindex, nofollow', true);
     status_header(200);
     // Settings API display helpers normally come from the admin template loader.
     require_once ABSPATH . 'wp-admin/includes/template.php';
+    // Some themes enqueue storefront assets on init. Start with owner-declared application assets only.
+    wp_styles()->queue = [];
+    wp_scripts()->queue = [];
     if (!empty($entry['prepare'])) call_user_func($entry['prepare']);
     // Render before headers/markup: existing POST handlers may redirect and enqueue assets.
     ob_start();
     call_user_func($entry['render']);
     $content = ob_get_clean();
     wp_enqueue_style('dashicons');
-    wp_enqueue_style('buttons');
-    wp_enqueue_style('erp-settings-forms', admin_url('css/forms.css'));
     if (!empty($entry['assets'])) call_user_func($entry['assets']);
-    ?><!doctype html><html <?php language_attributes(); ?>><head><meta charset="<?php bloginfo('charset'); ?>"><meta name="viewport" content="width=device-width,initial-scale=1"><title><?php echo esc_html($entry['title']); ?></title><?php wp_head(); ?>
-    <style>html{margin-top:0!important}#wpadminbar{display:none!important}body{margin:0;background:var(--erp-color-background,#f5f6f8);color:var(--erp-color-text,#202124);font:var(--erp-fs-md,14px)/1.6 system-ui,sans-serif}.erp-settings-shell{max-width:1440px;margin:auto;padding:16px}.erp-settings-shell>.wrap{margin:0}.erp-settings-shell nav{display:flex;flex-wrap:wrap;gap:8px}.erp-settings-shell .nav-tab{display:inline-block;padding:8px 14px;border-radius:var(--erp-radius-md,8px);background:var(--erp-color-surface,#fff);text-decoration:none}.erp-settings-shell .nav-tab-active{background:var(--erp-color-primary-light,#e0ebff)}.erp-settings-shell .form-table{width:100%;border-collapse:collapse}.erp-settings-shell .form-table th{text-align:left;vertical-align:top;width:220px;padding:12px}.erp-settings-shell .form-table td{padding:12px}.erp-settings-shell .widefat{width:100%;background:var(--erp-color-surface,#fff)}.erp-settings-shell .notice{padding:8px 16px;background:var(--erp-color-surface,#fff);border-left:4px solid var(--erp-color-primary,#2271b1)}.erp-settings-shell input,.erp-settings-shell textarea,.erp-settings-shell select{max-width:100%;box-sizing:border-box}.erp-settings-shell .card{background:var(--erp-color-surface,#fff);padding:16px;margin:12px 0;border-radius:var(--erp-radius-lg,12px)}@media(max-width:600px){.erp-settings-shell{padding:12px}.erp-settings-shell .form-table th,.erp-settings-shell .form-table td{display:block;width:auto;padding:6px 0}}</style></head><body class="erp-settings-frontend"><main class="erp-settings-shell"><a href="<?php echo esc_url(home_url('/')); ?>">← Trang chủ</a><?php echo $content; ?></main><?php wp_footer(); ?></body></html><?php
+    ?><!doctype html><html <?php language_attributes(); ?>><head><meta charset="<?php bloginfo('charset'); ?>"><meta name="viewport" content="width=device-width,initial-scale=1"><title><?php echo esc_html($entry['title']); ?></title>
+    <link rel="stylesheet" href="<?php echo esc_url(erp_settings_asset_url('settings-tokens.css')); ?>">
+    <?php
+    do_action('erp_settings_head');
+    erp_settings_dequeue_website_styles();
+    wp_styles()->do_items();
+    wp_scripts()->do_head_items();
+    ?>
+    <link rel="stylesheet" href="<?php echo esc_url(erp_settings_asset_url('settings-ui.css')); ?>">
+    </head><body class="erp-settings-frontend"><main class="post-wrap erp-settings-shell"><a class="erp-settings-home" href="<?php echo esc_url(home_url('/')); ?>">← Trang chủ</a><?php echo $content; ?></main><?php
+    do_action('erp_settings_footer');
+    wp_scripts()->do_footer_items();
+    ?>
+    <script src="<?php echo esc_url(erp_settings_asset_url('settings-ui.js')); ?>" data-no-optimize="1" data-no-defer="1"></script>
+    </body></html><?php
     exit;
 }
 add_action('template_redirect', 'erp_settings_frontend_render', 1);
