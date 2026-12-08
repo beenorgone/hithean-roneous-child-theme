@@ -50,6 +50,15 @@ function erp_settings_frontend_render(): void
     if (!is_user_logged_in()) auth_redirect();
     if (!current_user_can($entry['capability'])) wp_die('Không có quyền truy cập cài đặt.', '', ['response' => 403]);
     if (!is_callable($entry['render'])) wp_die('Không tải được trang cài đặt.', '', ['response' => 503]);
+    // Màn cài đặt là màn ứng dụng: không thanh admin WordPress (kể cả tài khoản admin). Thanh đã khởi tạo ở
+    // template_redirect:0 nên phải tắt + gỡ khoảng đệm 32px và asset của nó ở đây.
+    show_admin_bar(false);
+    remove_action('wp_head', '_admin_bar_bump_cb');
+    remove_action('wp_enqueue_scripts', 'wp_enqueue_admin_bar_bump_styles');
+    add_action('wp_enqueue_scripts', static function (): void {
+        wp_dequeue_style('admin-bar');
+        wp_dequeue_script('admin-bar');
+    }, 100);
     if (!defined('DONOTCACHEPAGE')) define('DONOTCACHEPAGE', true);
     nocache_headers();
     header('X-Robots-Tag: noindex, nofollow', true);
@@ -66,7 +75,7 @@ function erp_settings_frontend_render(): void
     wp_enqueue_style('erp-settings-forms', admin_url('css/forms.css'));
     if (!empty($entry['assets'])) call_user_func($entry['assets']);
     ?><!doctype html><html <?php language_attributes(); ?>><head><meta charset="<?php bloginfo('charset'); ?>"><meta name="viewport" content="width=device-width,initial-scale=1"><title><?php echo esc_html($entry['title']); ?></title><?php wp_head(); ?>
-    <style>body{margin:0;background:var(--erp-color-background,#f5f6f8);color:var(--erp-color-text,#202124);font:var(--erp-fs-md,14px)/1.6 system-ui,sans-serif}.erp-settings-shell{max-width:1440px;margin:auto;padding:16px}.erp-settings-shell>.wrap{margin:0}.erp-settings-shell nav{display:flex;flex-wrap:wrap;gap:8px}.erp-settings-shell .nav-tab{display:inline-block;padding:8px 14px;border-radius:var(--erp-radius-md,8px);background:var(--erp-color-surface,#fff);text-decoration:none}.erp-settings-shell .nav-tab-active{background:var(--erp-color-primary-light,#e0ebff)}.erp-settings-shell .form-table{width:100%;border-collapse:collapse}.erp-settings-shell .form-table th{text-align:left;vertical-align:top;width:220px;padding:12px}.erp-settings-shell .form-table td{padding:12px}.erp-settings-shell .widefat{width:100%;background:var(--erp-color-surface,#fff)}.erp-settings-shell .notice{padding:8px 16px;background:var(--erp-color-surface,#fff);border-left:4px solid var(--erp-color-primary,#2271b1)}.erp-settings-shell input,.erp-settings-shell textarea,.erp-settings-shell select{max-width:100%;box-sizing:border-box}.erp-settings-shell .card{background:var(--erp-color-surface,#fff);padding:16px;margin:12px 0;border-radius:var(--erp-radius-lg,12px)}@media(max-width:600px){.erp-settings-shell{padding:12px}.erp-settings-shell .form-table th,.erp-settings-shell .form-table td{display:block;width:auto;padding:6px 0}}</style></head><body class="erp-settings-frontend"><main class="erp-settings-shell"><a href="<?php echo esc_url(home_url('/')); ?>">← Trang chủ</a><?php echo $content; ?></main><?php wp_footer(); ?></body></html><?php
+    <style>html{margin-top:0!important}#wpadminbar{display:none!important}body{margin:0;background:var(--erp-color-background,#f5f6f8);color:var(--erp-color-text,#202124);font:var(--erp-fs-md,14px)/1.6 system-ui,sans-serif}.erp-settings-shell{max-width:1440px;margin:auto;padding:16px}.erp-settings-shell>.wrap{margin:0}.erp-settings-shell nav{display:flex;flex-wrap:wrap;gap:8px}.erp-settings-shell .nav-tab{display:inline-block;padding:8px 14px;border-radius:var(--erp-radius-md,8px);background:var(--erp-color-surface,#fff);text-decoration:none}.erp-settings-shell .nav-tab-active{background:var(--erp-color-primary-light,#e0ebff)}.erp-settings-shell .form-table{width:100%;border-collapse:collapse}.erp-settings-shell .form-table th{text-align:left;vertical-align:top;width:220px;padding:12px}.erp-settings-shell .form-table td{padding:12px}.erp-settings-shell .widefat{width:100%;background:var(--erp-color-surface,#fff)}.erp-settings-shell .notice{padding:8px 16px;background:var(--erp-color-surface,#fff);border-left:4px solid var(--erp-color-primary,#2271b1)}.erp-settings-shell input,.erp-settings-shell textarea,.erp-settings-shell select{max-width:100%;box-sizing:border-box}.erp-settings-shell .card{background:var(--erp-color-surface,#fff);padding:16px;margin:12px 0;border-radius:var(--erp-radius-lg,12px)}@media(max-width:600px){.erp-settings-shell{padding:12px}.erp-settings-shell .form-table th,.erp-settings-shell .form-table td{display:block;width:auto;padding:6px 0}}</style></head><body class="erp-settings-frontend"><main class="erp-settings-shell"><a href="<?php echo esc_url(home_url('/')); ?>">← Trang chủ</a><?php echo $content; ?></main><?php wp_footer(); ?></body></html><?php
     exit;
 }
 add_action('template_redirect', 'erp_settings_frontend_render', 1);
