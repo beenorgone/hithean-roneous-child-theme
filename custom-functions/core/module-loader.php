@@ -1,6 +1,8 @@
 <?php
 if (!defined('ABSPATH')) exit;
 
+require_once __DIR__ . '/frontend-settings.php';
+
 /**
  * Module loader — TOÀN BỘ logic "what-loads-when":
  *  - $general_includes: nạp mọi request.
@@ -39,6 +41,7 @@ function child_theme_lark_load(): bool
 }
 function child_theme_lark_should_preload(): bool
 {
+    if (erp_settings_request_is('theme-erp-settings') || erp_settings_request_is('erp-settings')) return is_user_logged_in();
     if (is_admin()) {
         return true;
     }
@@ -805,3 +808,8 @@ function tpc_loader_load_cron_modules()
     }
 }
 add_action('init', 'tpc_loader_load_cron_modules', 1);
+
+// Frontend settings route shares the original renderer and Settings API forms.
+if (erp_settings_request_is('theme-erp-settings')) {
+    require_once __DIR__ . '/ai-settings.php';
+}

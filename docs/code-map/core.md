@@ -4,7 +4,7 @@
 
 > Hạ tầng theme: module loader (what-loads-when), nạp theo màn admin, template router, enqueue, guard upload/file/CSP, AI settings/providers, địa chỉ VN, thông tin công ty, admin chrome.
 
-21 file · ~4.800 dòng · 149 hàm (40% có docblock)
+23 file · ~4.900 dòng · 153 hàm (42% có docblock)
 
 [← Mục lục bản đồ code](README.md)
 
@@ -23,6 +23,7 @@ Module khác móc vào đây để thêm hành vi — đổi tên là gãy im l�
 | `child_theme_lark_channel_enabled` | lark.php |
 | `child_theme_lark_settings_fields` | lark.php |
 | `child_theme_lark_settings_save` | lark.php |
+| `erp_frontend_settings_pages` | settings-router.php |
 | `hithean_enqueue_swiper_slider` | swiper-slider.php |
 | `hithean_sfm_enabled` | module-loader.php |
 | `hithean_social_display_page_slugs` | module-loader.php |
@@ -41,7 +42,7 @@ Module khác móc vào đây để thêm hành vi — đổi tên là gãy im l�
 
 ## Hook khu này lắng nghe
 
-`_wp_post_revision_fields` · `admin_enqueue_scripts` ×2 · `admin_init` ×5 · `admin_menu` · `admin_notices` · `after_setup_theme` ×2 · `after_switch_theme` · `default_option_mkh_sms_settings` · `edit_user_profile_update` · `get_user_option_admin_color` · `hithean_top_bar_after` · `init` ×7 · `nocache_headers` · `option_mkh_sms_settings` · `personal_options_update` · `postmeta_form_keys` · `register_post_type_args` · `save_post` · `send_headers` · `template_include` · `template_redirect` · `user_register` · `woocommerce_email` · `woocommerce_email_order_details` · `woocommerce_email_styles` · `wp` ×2 · `wp_enqueue_scripts` ×4 · `wp_footer` · `wp_handle_upload_prefilter` · `wp_login` · `wp_restore_post_revision` · `wp_save_post_revision_check_for_changes` · `⟨'_wp_post_revision_field_' . $field⟩` · `⟨'_wp_post_revision_field_' . $key⟩`
+`_wp_post_revision_fields` · `admin_enqueue_scripts` ×2 · `admin_init` ×6 · `admin_menu` · `admin_notices` · `admin_url` · `after_setup_theme` ×2 · `after_switch_theme` · `default_option_mkh_sms_settings` · `edit_user_profile_update` · `erp_frontend_settings_pages` · `get_user_option_admin_color` · `hithean_top_bar_after` · `init` ×7 · `nocache_headers` · `option_mkh_sms_settings` · `personal_options_update` · `postmeta_form_keys` · `register_post_type_args` · `save_post` · `send_headers` · `template_include` · `template_redirect` ×2 · `user_register` · `woocommerce_email` · `woocommerce_email_order_details` · `woocommerce_email_styles` · `wp` ×2 · `wp_enqueue_scripts` ×4 · `wp_footer` · `wp_handle_upload_prefilter` · `wp_login` · `wp_restore_post_revision` · `wp_save_post_revision_check_for_changes` · `⟨'_wp_post_revision_field_' . $field⟩` · `⟨'_wp_post_revision_field_' . $key⟩`
 
 ## File
 
@@ -168,6 +169,10 @@ Browser-local navigation toggle for standard WordPress backend screens.
 | `erp_plugin_settings_entries()` | Các trang cấu hình công khai đang có, theo chế độ và quyền của plugin tuỳ chọn. |
 | `erp_render_plugin_settings_tab()` | Hiển thị điểm cấu hình EIM, CDH, OPS và MKH bằng renderer/lưu trữ gốc của plugin. |
 
+### `core/frontend-settings.php`
+
+Register settings screens owned by this component; retain original forms and write handlers.
+
 ### `core/functional.php`
 
 | Hàm | Mô tả |
@@ -253,6 +258,17 @@ Lark — kết nối dùng chung cho mọi thông báo của site (GIỐNG HỆT
 | `hithean_wp_content_log_htaccess_rules()` | — |
 | `hithean_ensure_wp_content_log_htaccess()` | — |
 | `hithean_admin_notice_wp_content_log_htaccess()` | — |
+
+### `core/settings-router.php`
+
+Frontend settings router. Canonical source: IVAR custom-functions/core/settings-router.php. Copies are maintained by tools/settings-router-sync.php; do not edit copies. Only reg…
+
+| Hàm | Mô tả |
+|---|---|
+| `erp_settings_request_is(string $page)` | Match a frontend settings request without loading unrelated screen modules. |
+| `erp_settings_pages()` | Settings pages are declared by their owner, including mode and required capability. |
+| `erp_settings_frontend_url(string $url, string $path = '')` | Convert only registered admin screen URLs, preserving query arguments and fragments. |
+| `erp_settings_frontend_render()` | Render an authenticated, uncached application screen using the owner's existing renderer. |
 
 ### `core/site-guards.php`
 

@@ -15,30 +15,27 @@ function erp_plugin_settings_entries(): array
         'MKH' => ['label' => 'Marketing / Messaging Hub', 'links' => []],
     ];
     if (!current_user_can('manage_options')) return $entries;
-    // API tuỳ chọn: plugin vắng mặt thì không tạo đường dẫn chết.
-    if (function_exists('eim_get_mode')) {
-        if (eim_get_mode() === 'satellite') {
-            $entries['EIM']['links']['Cấu hình site vệ tinh'] = admin_url('options-general.php?page=eim-satellite');
-        } elseif (function_exists('eim_app_home') && function_exists('eim_user_can') && eim_user_can('eim_manage_connections')) {
-            $entries['EIM']['links']['Cấu hình kế toán'] = add_query_arg('eim_view', 'eim-settings', eim_app_home());
+    // Registry is supplied by each active plugin; screen renderers remain lazily loaded.
+    $pages = erp_settings_pages();
+    $links = [
+        'EIM' => ['eim-satellite' => 'Cấu hình site vệ tinh'],
+        'CDH' => ['cdh' => 'Kết nối và đồng bộ', 'cdh-source' => 'Cấu hình nguồn dữ liệu'],
+        'OPS' => ['opsn-settings' => 'Cấu hình cổng SMS', 'opsn-site' => 'Kết nối hub', 'opsn-notify' => 'Thông báo vận hành'],
+        'MKH' => ['mkh-source' => 'Cấu hình Messaging Hub', 'mkh' => 'Cấu hình marketing hub'],
+    ];
+    foreach ($links as $code => $screens) {
+        foreach ($screens as $page => $label) {
+            if (isset($pages[$page]) && current_user_can($pages[$page]['capability'])) {
+                $args = ['erp_settings' => '1', 'page' => $page];
+                if ($page === 'mkh') $args['tab'] = 'settings';
+                $entries[$code]['links'][$label] = add_query_arg($args, home_url('/'));
+            }
         }
     }
-    if (function_exists('cdh_is_hub')) {
-        if (cdh_is_hub() && function_exists('cdh_admin_url') && current_user_can(cdh_manage_capability())) {
-            $entries['CDH']['links']['Kết nối và đồng bộ'] = cdh_admin_url();
-        } elseif (!cdh_is_hub()) {
-            $entries['CDH']['links']['Cấu hình nguồn dữ liệu'] = admin_url('options-general.php?page=cdh-source');
-        }
-    }
-    if (function_exists('opsn_is_hub')) {
-        $entries['OPS']['links'][opsn_is_hub() ? 'Cấu hình cổng SMS' : 'Kết nối hub'] = admin_url('admin.php?page=' . (opsn_is_hub() ? 'opsn-settings' : 'opsn-site'));
-        $entries['OPS']['links']['Thông báo vận hành'] = admin_url('admin.php?page=opsn-notify');
-    }
-    if (function_exists('mkh_source_settings_page')) {
-        $entries['MKH']['links']['Cấu hình Messaging Hub'] = admin_url('options-general.php?page=mkh-source');
-        if (function_exists('mkh_admin_url') && current_user_can('mkh_manage')) {
-            $entries['MKH']['links']['Cấu hình marketing hub'] = mkh_admin_url(['tab' => 'settings']);
-        }
+    // The EIM hub already owns its frontend accounting application.
+    if (function_exists('eim_get_mode') && eim_get_mode() !== 'satellite'
+        && function_exists('eim_app_home') && function_exists('eim_user_can') && eim_user_can('eim_manage_connections')) {
+        $entries['EIM']['links']['Cấu hình kế toán'] = add_query_arg('eim_view', 'eim-settings', eim_app_home());
     }
     return $entries;
 }

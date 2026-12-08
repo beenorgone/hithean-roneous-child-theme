@@ -137,7 +137,7 @@ function hithean_pcn_render_settings_tab(): void
         }, $found);
     }
     ?>
-    <form method="post" action="options.php">
+    <form method="post" action="<?php echo esc_url(admin_url('options.php')); ?>">
         <?php settings_fields('hithean_pcn_settings_group'); ?>
         <h2>Điều hướng trang sản phẩm</h2>
         <p class="description">Chọn giao diện navigator cho desktop. Cấu hình này chỉ tải trên trang sản phẩm và được cache an toàn. Mobile luôn dùng cụm nút nổi (không có tùy chọn khác).</p>
@@ -369,7 +369,7 @@ function theme_erp_settings_render_page(): void
 
         <?php if ($active_tab === 'plugins') erp_render_plugin_settings_tab(); ?>
         <?php if ($active_tab === 'ai'): ?>
-            <form method="post" action="options.php">
+            <form method="post" action="<?php echo esc_url(admin_url('options.php')); ?>">
                 <?php settings_fields('theme_erp_settings_group'); ?>
 
                 <table class="form-table" role="presentation">

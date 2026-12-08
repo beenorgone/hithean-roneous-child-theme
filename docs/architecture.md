@@ -1,7 +1,7 @@
 ---
 audience: dev
 owner: người phụ trách kỹ thuật theme
-reviewed: 2026-11-29
+reviewed: 2026-12-08
 applies_to: [custom-functions/bootstrap.php, functions.php, custom-functions/core/module-loader.php, custom-functions/core/admin.php, custom-functions/core/template-router.php]
 ---
 
@@ -15,6 +15,8 @@ applies_to: [custom-functions/bootstrap.php, functions.php, custom-functions/cor
 [`erp-mesh.md`](erp-mesh.md) (kho dùng chung với Theanmarket). Cấu trúc nạp giống theanmarket (`core/module-loader.php`).
 
 ---
+
+Cài đặt ERP dùng router query `/?erp_settings=1&page=theme-erp-settings` và renderer `core/ai-settings.php` trên frontend. `core/frontend-settings.php` khai màn hình/quyền, router dùng chung nằm ở `core/settings-router.php`; nạp hạ tầng này trước các cổng module, chỉ nạp renderer theo request settings. Lark vẫn được nạp cho các tab cấu hình. Không cần rewrite path mới. Chi tiết: [cài đặt Plugins](plugin-settings.md).
 
 ## 1. Đường đi của một request
 
@@ -78,7 +80,7 @@ Viết tay, máy kiểm (`docs-sync --check`): mọi `paths` / `tpc_loader_path_
 | `(file gốc)` | 2 | ~700 |
 | `admin/` | 4 | ~800 |
 | `auth/` | 4 | ~500 |
-| `core/` | 21 | ~4.800 |
+| `core/` | 23 | ~4.900 |
 | `integrations/` | 5 | ~200 |
 | `marketing/` | 24 | ~5.900 |
 | `shortcodes/` | 27 | ~16.800 |
