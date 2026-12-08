@@ -4,7 +4,7 @@
 
 > Adapter ngoài theme: MCP liên site (mcp-site-link), hóa đơn eim (shipper / mã vận đơn / meta xuất kho), GHTK.
 
-4 file · ~200 dòng · 5 hàm (40% có docblock)
+5 file · ~200 dòng · 5 hàm (40% có docblock)
 
 [← Mục lục bản đồ code](README.md)
 
@@ -37,6 +37,10 @@ Landing Tuyển dụng /tuyen-dung/ — nội dung soạn ở ERP ivarvietnam (/
 | `hithean_recruit_cache()` | — |
 | `hithean_recruit_allowed_html()` | Thẻ / thuộc tính được phép trong HTML landing nhận từ IVAR. |
 | `hithean_recruit_fetch()` | Lấy bản mới từ IVAR. true = đã có bản mới nhất; WP_Error = lỗi (bản cũ giữ nguyên). |
+
+### `integrations/ops-notify-adapter.php`
+
+Cách gửi của site cho plugin Ops Notify (tin vận hành định tuyến chủ đề → kênh — repo ivar plans/notification-hub.md N4). GIỐNG HỆT theanmarket ↔ hithean, sửa thì chép sang cả 2.
 
 ### `integrations/plugin-devvn-ghtk-tweaks.php`
 

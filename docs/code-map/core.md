@@ -4,7 +4,7 @@
 
 > Hạ tầng theme: module loader (what-loads-when), nạp theo màn admin, template router, enqueue, guard upload/file/CSP, AI settings/providers, địa chỉ VN, thông tin công ty, admin chrome.
 
-21 file · ~4.700 dòng · 145 hàm (39% có docblock)
+21 file · ~4.700 dòng · 148 hàm (41% có docblock)
 
 [← Mục lục bản đồ code](README.md)
 
@@ -201,7 +201,10 @@ Lark — kết nối dùng chung cho mọi thông báo của site (GIỐNG HỆT
 | `child_theme_lark_label(string $key)` | — |
 | `child_theme_lark_ready(string $key)` | Kênh bật và có đích hợp lệ. |
 | `child_theme_lark_response_error($response)` | Phản hồi Lark → '' (thành công) hoặc lỗi không chứa URL webhook. |
-| `child_theme_lark_send(string $key, array $payload)` | Gửi 1 tin (payload đúng dạng webhook Lark: msg_type + content \| card) vào kênh. '' = Lark đã nhận, ngược lại là lỗi. |
+| `child_theme_lark_send(string $key, array $payload)` | Gửi 1 tin (payload đúng dạng webhook Lark: msg_type + content \| card). '' = đã nhận, ngược lại là lỗi. Có Ops Notify → theo chủ đề $key (child_theme_lark_route); không → thẳng v… |
+| `child_theme_lark_payload_message(string $key, array $payload)` | Payload Lark → tin chuẩn Ops Notify (title, body cho cách gửi khác; bản gốc ở raw.lark). Thuần. |
+| `child_theme_lark_route(string $key, array $payload)` | Gửi theo chủ đề $key ở Ops Notify. '' = có nơi nhận được (hoặc admin tắt chủ đề), ngược lại là lỗi. |
+| `child_theme_lark_send_direct(string $key, array $payload)` | Gửi thẳng vào kênh $key (bỏ qua định tuyến) — cách gửi `lark` của Ops Notify + nút Gửi thử ở tab Lark. |
 | `child_theme_lark_text(string $key, string $text)` | — |
 | `child_theme_lark_build_card(array $data)` | Thẻ Lark từ dữ liệu cùng dạng erp_lark_notify() của bộ ERP: title, body (Lark markdown), status info\|success\|warning\|danger\|neutral, url, actions [[label, url, type]], fields [[… |
 | `child_theme_lark_notify(string $key, array $data)` | — |

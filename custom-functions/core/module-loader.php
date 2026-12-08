@@ -24,6 +24,11 @@ if (!defined('ABSPATH')) exit;
 function child_theme_lark_register_channel(string $key, array $def): void
 {
     $GLOBALS['child_theme_lark_channel_defs'][$key] = $def + ['label' => $key, 'description' => '', 'fallback' => '', 'default_active' => false];
+    // Có Ops Notify: kênh cũng là chủ đề cùng tên, đích ban đầu = chính kênh đó (integrations/ops-notify-adapter.php).
+    if (function_exists('opsn_topic_register')) {
+        $d = $GLOBALS['child_theme_lark_channel_defs'][$key];
+        opsn_topic_register($key, ['label' => (string) $d['label'], 'group' => 'Thông báo site', 'description' => (string) $d['description'], 'channels' => ['lark:' . $key]]);
+    }
 }
 function child_theme_lark_load(): bool
 {
@@ -140,6 +145,7 @@ $general_includes = [
     'custom-functions/integrations/plugin-devvn-ghtk-tweaks.php',
     // Cross-site MCP nằm ở plugin mcp-site-link; theme chỉ thêm policy.
     'custom-functions/integrations/erp-mesh-adapter.php',
+    'custom-functions/integrations/ops-notify-adapter.php', // cách gửi lark cho plugin Ops Notify (tin vận hành định tuyến theo chủ đề)
     // Đơn vị vận chuyển + mã vận đơn + map meta xuất kho cho hóa đơn eim (REST pull → phải luôn nạp).
     'custom-functions/integrations/eim-order-shipper.php',
 

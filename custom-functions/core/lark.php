@@ -17,6 +17,10 @@
  *   `child_theme_lark_settings_fields` (in) + `child_theme_lark_settings_save` (lưu, nhận $_POST đã unslash).
  *   Bật kênh từ tắt → do_action('child_theme_lark_channel_enabled', $key).
  * - Chuyển cấu hình cũ (webhook riêng của từng tính năng) sang kênh: child_theme_lark_migrate(), tự chạy 1 lần.
+ * - Có plugin Ops Notify (opsn_send): mỗi kênh còn là một CHỦ ĐỀ cùng tên. child_theme_lark_send / _text / _notify gửi
+ *   theo chỉ định ở Ops Notify → 🔔 Thông báo (ban đầu 1-1 về đúng kênh, nên không đổi chỗ nhận); payload Lark gốc đi
+ *   kèm (`raw.lark`) để tin chữ vẫn là tin chữ. Cách gửi `lark` (integrations/ops-notify-adapter.php) gọi
+ *   child_theme_lark_send_direct(). Webhook / chat_id vẫn khai ở tab này.
  * Test: php tests/lark-core.php.
  */
 defined('ABSPATH') || exit;
@@ -145,9 +149,50 @@ function child_theme_lark_response_error($response): string {
 }
 
 /**
- * Gửi 1 tin (payload đúng dạng webhook Lark: msg_type + content | card) vào kênh. '' = Lark đã nhận, ngược lại là lỗi.
+ * Gửi 1 tin (payload đúng dạng webhook Lark: msg_type + content | card). '' = đã nhận, ngược lại là lỗi.
+ * Có Ops Notify → theo chủ đề $key (child_theme_lark_route); không → thẳng vào kênh $key.
  */
 function child_theme_lark_send(string $key, array $payload): string {
+    if (function_exists('opsn_send') && empty($GLOBALS['child_theme_lark_in_transport'])) {
+        return child_theme_lark_route($key, $payload);
+    }
+    return child_theme_lark_send_direct($key, $payload);
+}
+
+/** Payload Lark → tin chuẩn Ops Notify (title, body cho cách gửi khác; bản gốc ở raw.lark). Thuần. */
+function child_theme_lark_payload_message(string $key, array $payload): array {
+    $type = (string) ($payload['msg_type'] ?? '');
+    $title = child_theme_lark_label($key);
+    $body = '';
+    if ($type === 'text') {
+        $lines = explode("\n", trim((string) ($payload['content']['text'] ?? '')));
+        $title = trim((string) array_shift($lines)) ?: $title;
+        $body = trim(implode("\n", $lines));
+    } elseif ($type === 'interactive') {
+        $card = (array) ($payload['card'] ?? []);
+        $title = (string) ($card['header']['title']['content'] ?? $title);
+        $parts = [];
+        foreach ((array) ($card['elements'] ?? []) as $el) {
+            if (isset($el['text']['content'])) $parts[] = (string) $el['text']['content'];
+            foreach ((array) ($el['fields'] ?? []) as $f) {
+                if (isset($f['text']['content'])) $parts[] = str_replace("\n", ' ', (string) $f['text']['content']);
+            }
+        }
+        $body = implode("\n", $parts);
+    }
+    return ['title' => $title, 'body' => $body, 'raw' => ['lark' => $payload]];
+}
+
+/** Gửi theo chủ đề $key ở Ops Notify. '' = có nơi nhận được (hoặc admin tắt chủ đề), ngược lại là lỗi. */
+function child_theme_lark_route(string $key, array $payload): string {
+    if (empty((string) ($payload['msg_type'] ?? ''))) { return 'Tin Lark thiếu msg_type.'; }
+    $r = opsn_send($key, child_theme_lark_payload_message($key, $payload));
+    if ($r['sent'] > 0 || $r['ok']) { return ''; }
+    return implode('; ', $r['errors']) ?: 'Không gửi được.';
+}
+
+/** Gửi thẳng vào kênh $key (bỏ qua định tuyến) — cách gửi `lark` của Ops Notify + nút Gửi thử ở tab Lark. */
+function child_theme_lark_send_direct(string $key, array $payload): string {
     $target = child_theme_lark_target($key);
     if (isset($target['error'])) { return $target['error']; }
     $type = (string) ($payload['msg_type'] ?? '');
@@ -294,8 +339,9 @@ function child_theme_lark_settings_tab(string $page_url): void {
         // Gửi thử chạy SAU khi lưu: webhook vừa dán được dùng ngay.
         $test = sanitize_key((string) ($posted['child_theme_lark_test'] ?? ''));
         if ($test !== '' && isset($defs[$test])) {
-            $error = child_theme_lark_notify($test, ['title' => '✅ Kết nối Lark — ' . child_theme_lark_label($test),
-                'body' => 'Tin gửi thử từ ' . home_url('/') . '. Kênh này nhận: ' . ($defs[$test]['description'] ?: child_theme_lark_label($test)) . '.', 'status' => 'success']);
+            // Gửi thử kiểm WEBHOOK của kênh → gửi thẳng, không qua chỉ định Ops Notify.
+            $error = child_theme_lark_send_direct($test, ['msg_type' => 'interactive', 'card' => child_theme_lark_build_card(['title' => '✅ Kết nối Lark — ' . child_theme_lark_label($test),
+                'body' => 'Tin gửi thử từ ' . home_url('/') . '. Kênh này nhận: ' . ($defs[$test]['description'] ?: child_theme_lark_label($test)) . '.', 'status' => 'success'])]);
             $notices[] = $error === '' ? ['success', 'Đã gửi thử kênh "' . child_theme_lark_label($test) . '".'] : ['error', 'Gửi thử "' . child_theme_lark_label($test) . '": ' . $error];
         }
     }
@@ -304,6 +350,10 @@ function child_theme_lark_settings_tab(string $page_url): void {
     wp_nonce_field('child_theme_lark_save', 'child_theme_lark_nonce');
     echo '<h2>Kênh thông báo Lark</h2><p class="description">Mỗi kênh là 1 nhóm Lark (Custom Bot → webhook). Kênh có "dùng nhóm …" để trống webhook thì gửi vào nhóm đó.'
         . (child_theme_lark_app_available() ? ' Có Lark App: kênh có thể dùng chat_id (oc_…).' : '') . '</p>';
+    if (function_exists('opsn_send')) {
+        echo '<div class="notice notice-info inline"><p>Có Ops Notify: tab này giữ <b>webhook</b> của từng nhóm. Tin của tính năng nào gửi vào nhóm nào sửa ở <a href="'
+            . esc_url(admin_url('admin.php?page=opsn-notify&tab=routes')) . '">Ops Notify → 🔔 Thông báo → Chỉ định</a> (ban đầu mỗi tính năng gửi đúng nhóm cùng tên). Gửi thử ở đây đi thẳng vào nhóm.</p></div>';
+    }
     echo '<table class="widefat striped" style="max-width:1100px"><thead><tr><th>Kênh</th><th>Bật</th><th>Webhook' . (child_theme_lark_app_available() ? ' / chat_id' : '') . '</th><th>Lần gửi gần nhất</th><th></th></tr></thead><tbody>';
     foreach ($defs as $key => $def) {
         $c = child_theme_lark_channel_config($key); $last = child_theme_lark_last($key);
