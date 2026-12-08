@@ -4,7 +4,7 @@
 
 > Hạ tầng theme: module loader (what-loads-when), nạp theo màn admin, template router, enqueue, guard upload/file/CSP, AI settings/providers, địa chỉ VN, thông tin công ty, admin chrome.
 
-21 file · ~4.700 dòng · 148 hàm (41% có docblock)
+21 file · ~4.800 dòng · 149 hàm (40% có docblock)
 
 [← Mục lục bản đồ code](README.md)
 
@@ -41,7 +41,7 @@ Module khác móc vào đây để thêm hành vi — đổi tên là gãy im l�
 
 ## Hook khu này lắng nghe
 
-`_wp_post_revision_fields` · `admin_enqueue_scripts` ×2 · `admin_init` ×5 · `admin_menu` · `admin_notices` · `after_setup_theme` ×2 · `after_switch_theme` · `edit_user_profile_update` · `get_user_option_admin_color` · `hithean_top_bar_after` · `init` ×7 · `nocache_headers` · `personal_options_update` · `postmeta_form_keys` · `register_post_type_args` · `save_post` · `send_headers` · `template_include` · `template_redirect` · `user_register` · `woocommerce_email` · `woocommerce_email_order_details` · `woocommerce_email_styles` · `wp` ×2 · `wp_enqueue_scripts` ×4 · `wp_footer` · `wp_handle_upload_prefilter` · `wp_login` · `wp_restore_post_revision` · `wp_save_post_revision_check_for_changes` · `⟨'_wp_post_revision_field_' . $field⟩` · `⟨'_wp_post_revision_field_' . $key⟩`
+`_wp_post_revision_fields` · `admin_enqueue_scripts` ×2 · `admin_init` ×5 · `admin_menu` · `admin_notices` · `after_setup_theme` ×2 · `after_switch_theme` · `default_option_mkh_sms_settings` · `edit_user_profile_update` · `get_user_option_admin_color` · `hithean_top_bar_after` · `init` ×7 · `nocache_headers` · `option_mkh_sms_settings` · `personal_options_update` · `postmeta_form_keys` · `register_post_type_args` · `save_post` · `send_headers` · `template_include` · `template_redirect` · `user_register` · `woocommerce_email` · `woocommerce_email_order_details` · `woocommerce_email_styles` · `wp` ×2 · `wp_enqueue_scripts` ×4 · `wp_footer` · `wp_handle_upload_prefilter` · `wp_login` · `wp_restore_post_revision` · `wp_save_post_revision_check_for_changes` · `⟨'_wp_post_revision_field_' . $field⟩` · `⟨'_wp_post_revision_field_' . $key⟩`
 
 ## File
 
@@ -220,6 +220,7 @@ Lark — kết nối dùng chung cho mọi thông báo của site (GIỐNG HỆT
 | `child_theme_lark_register_channel(string $key, array $def)` | — |
 | `child_theme_lark_load()` | — |
 | `child_theme_lark_should_preload()` | — |
+| `child_theme_mkh_sms_shop_default($v)` | — |
 | `hithean_social_display_allowed()` | Social display shortcodes ([social_fan] / [social_marquee] / [social_collage] / [social_coverflow]) chỉ nạp ở: trang chủ, page "an-new-chapter", page "ve-chung-toi", và trang sả… |
 | `social_display_register_media_meta()` | — |
 | `child_theme_should_load_post_editor_tools()` | — |

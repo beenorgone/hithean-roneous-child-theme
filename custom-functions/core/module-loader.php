@@ -49,6 +49,17 @@ if (child_theme_lark_should_preload()) {
     child_theme_lark_load();
 }
 
+// Tên shop trong SMS gửi khách (plugin Messaging Hub, biến {shop}): mặc định "THE AN" khi ô "Tên shop trong tin" để
+// trống — không lấy tên site (có thể là tên miền → Ops Notify chặn tin có link). Điền tên khác ở cài đặt thì theo đó.
+function child_theme_mkh_sms_shop_default($v)
+{
+    $v = is_array($v) ? $v : [];
+    if (trim((string) ($v['shop_name'] ?? '')) === '') $v['shop_name'] = 'THE AN';
+    return $v;
+}
+add_filter('option_mkh_sms_settings', 'child_theme_mkh_sms_shop_default');
+add_filter('default_option_mkh_sms_settings', 'child_theme_mkh_sms_shop_default');
+
 // Cảnh báo HSD trong đơn (order-expiry-guard.php): mặc định khi chưa lưu Cài đặt ERP → Xử lý đơn. hithean TẠM TẮT.
 if (!defined('THEAN_EXPIRY_GUARD_DEFAULT')) {
     define('THEAN_EXPIRY_GUARD_DEFAULT', false);
