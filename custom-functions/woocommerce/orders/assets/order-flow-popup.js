@@ -11,6 +11,7 @@
  * - Tạo ghi chú đơn: `[data-thean-flow="note"]` (chọn Nội bộ / Gửi khách email / Gửi khách SMS) → task add_note.
  *   SMS (cfg.sms.enabled): xem trước bằng task sms_preview (SĐT người đặt, nội dung cuối không dấu, số tin, cảnh báo cổng);
  *   mẫu gợi ý lấy cfg.templates.note_sms; mỗi lần mở popup một mã dedupe → bấm 2 lần không gửi 2 tin.
+ *   Giờ yên lặng (hub báo quiet_hold): tin chờ tới sáng, trừ khi tick "🌙 Cho gửi ngay" (gửi night=1 → loại tin order_urgent).
  * - Không phải nội bộ (tab Đơn nội bộ): `[data-thean-flow="notinternal"]` → đọc tình trạng (task not_internal_preview) rồi
  *   chọn kịch bản: bỏ email nội bộ khỏi billing / tạo-gắn tài khoản khách → task not_internal (order-internal-flow.php).
  * - Mẫu ghi chú gợi ý: cfg.templates[kind] (Cài đặt ERP → Xử lý đơn → Mẫu ghi chú thao tác) — chip bấm để chèn vào ô ghi chú.
@@ -224,7 +225,7 @@
     function smsPreview() {
         var job = current, box = form.querySelector('.tp-sms');
         if (!job || !job.sms || !box) return;
-        post({ task: 'sms_preview', order_id: job.orderId, note: form.elements.note.value, dedupe: job.dedupe }).then(function (d) {
+        post({ task: 'sms_preview', order_id: job.orderId, note: form.elements.note.value, dedupe: job.dedupe, night: job.night ? '1' : '' }).then(function (d) {
             if (current !== job || !job.sms) return;
             box.replaceChildren();
             job.smsOk = !!d.ok;
@@ -234,7 +235,19 @@
             if (d.text) t.appendChild(el('small', '', d.text + ' (' + d.length + ' ký tự · ' + d.segments + ' tin)'));
             (d.warnings || []).forEach(function (w) { t.appendChild(el('small', '', '⚠️ ' + w)); });
             box.appendChild(t);
+            if (d.quiet_hold || job.night) box.appendChild(nightBox(job, d.quiet_window || ''));
         }).catch(function (err) { if (current === job) box.textContent = '⛔ ' + (err.message || 'Không kiểm tra được.'); });
+    }
+
+    /** Ô tick cho gửi ban đêm — chỉ hiện khi đang giờ yên lặng; tick xong xem trước lại (cảnh báo giờ yên lặng biến mất). */
+    function nightBox(job, win) {
+        var lab = el('label', 'tp-night'), cb = document.createElement('input');
+        cb.type = 'checkbox';
+        cb.checked = !!job.night;
+        cb.addEventListener('change', function () { job.night = cb.checked; smsPreview(); });
+        lab.appendChild(cb);
+        lab.appendChild(document.createTextNode(' 🌙 Cho gửi ngay trong giờ yên lặng' + (win ? ' (' + win + ')' : '') + ' — không tick thì tin chờ tới sáng'));
+        return lab;
     }
 
     function post(fields) {
@@ -339,6 +352,7 @@
             fd.append('note_type', picked || 'private');
             fd.append('note', note);
             if (picked === 'sms') fd.append('dedupe', current.dedupe || '');
+            if (picked === 'sms' && current.night) fd.append('night', '1');
         } else if (current.kind === 'skipproof') {
             fd.append('task', 'export_proof_skip');
             fd.append('note', note);

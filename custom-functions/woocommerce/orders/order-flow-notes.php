@@ -213,9 +213,10 @@ function thean_order_sms_site_enabled(): bool
 
 /**
  * Xem trước SMS (task sms_preview): điều kiện đơn + nội dung cuối sau bỏ dấu/tiền tố, cảnh báo của cổng.
- * @return array {ok, reason?, phone?, text?, length?, segments?, warnings[]}
+ * $night = người gửi tick "cho gửi ban đêm" (Messaging Hub đổi loại tin sang order_urgent — Ops Notify gửi cả giờ yên lặng).
+ * @return array {ok, reason?, phone?, text?, length?, segments?, warnings[], quiet_hold, quiet_window}
  */
-function thean_order_sms_preview(WC_Order $order, string $text, string $dedupe): array
+function thean_order_sms_preview(WC_Order $order, string $text, string $dedupe, bool $night = false): array
 {
     if (!function_exists('mkh_send_manual')) return ['ok' => false, 'reason' => 'Chưa cài Messaging Hub.', 'warnings' => []];
     // Luật B2B một chỗ: order_is_b2b() ở order-customer-segment.php. Thiếu hàm thì chặn (không đoán là bán lẻ).
@@ -223,16 +224,17 @@ function thean_order_sms_preview(WC_Order $order, string $text, string $dedupe):
     $el = mkh_sms_manual_eligibility($order, order_is_b2b($order));
     if (!$el['ok']) return ['ok' => false, 'reason' => $el['reason'], 'warnings' => []];
     if (trim($text) === '') return ['ok' => true, 'phone' => $el['phone'], 'text' => '', 'length' => 0, 'segments' => 0, 'warnings' => []];
-    $r = mkh_send_manual($order, $text, ['dedupe' => $dedupe, 'dry_run' => true, 'b2b' => false]);
+    $r = mkh_send_manual($order, $text, ['dedupe' => $dedupe, 'dry_run' => true, 'b2b' => false, 'night' => $night]);
     if (is_wp_error($r)) return ['ok' => false, 'reason' => $r->get_error_message(), 'phone' => $el['phone'], 'warnings' => []];
-    return ['ok' => true, 'phone' => $r['phone'], 'text' => $r['text'], 'length' => strlen($r['text']), 'segments' => (int) $r['segments'], 'warnings' => (array) $r['warnings']];
+    return ['ok' => true, 'phone' => $r['phone'], 'text' => $r['text'], 'length' => strlen($r['text']), 'segments' => (int) $r['segments'], 'warnings' => (array) $r['warnings'],
+        'quiet_hold' => !empty($r['quiet_hold']), 'quiet_window' => (string) ($r['quiet_window'] ?? '')];
 }
 
 /**
  * Thêm ghi chú đơn: $type private (nội bộ) | customer (gửi email cho khách) | sms (SMS tới SĐT người đặt qua Messaging Hub;
- * $dedupe chống bấm 2 lần). Trả [ok, message].
+ * $dedupe chống bấm 2 lần; $night = tick "cho gửi ban đêm", không tick thì tin chờ hết giờ yên lặng). Trả [ok, message].
  */
-function thean_order_add_flow_note(WC_Order $order, string $note, string $type, string $dedupe = ''): array
+function thean_order_add_flow_note(WC_Order $order, string $note, string $type, string $dedupe = '', bool $night = false): array
 {
     $note = trim($note);
     if ($note === '') return [false, 'Nhập nội dung ghi chú.'];
@@ -240,7 +242,7 @@ function thean_order_add_flow_note(WC_Order $order, string $note, string $type, 
         if (!function_exists('mkh_send_manual')) return [false, 'Chưa cài Messaging Hub — không gửi được SMS.'];
         if (!function_exists('order_is_b2b')) return [false, 'Thiếu order_is_b2b() (order-customer-segment.php) — không xác định được khách B2B.'];
         // Messaging Hub ghi sổ + ghi chú nội bộ "📱 SMS chờ gửi…" và sau đó "📨 Đã gửi" / "⚠️ không gửi được".
-        $r = mkh_send_manual($order, $note, ['dedupe' => $dedupe, 'b2b' => order_is_b2b($order)]);
+        $r = mkh_send_manual($order, $note, ['dedupe' => $dedupe, 'b2b' => order_is_b2b($order), 'night' => $night]);
         if (is_wp_error($r)) return [false, $r->get_error_message()];
         $order->save();
         $msg = !empty($r['existing']) ? 'Tin này đã được gửi trước đó.' : 'Đã xếp SMS tới ' . $r['phone'] . ' — chờ máy gửi.';

@@ -1750,13 +1750,13 @@ function thean_ow_ajax(): void
             break;
 
         case 'add_note':
-            [$ok, $message] = thean_order_add_flow_note($order, sanitize_textarea_field(wp_unslash($_POST['note'] ?? '')), sanitize_key($_POST['note_type'] ?? 'private'), sanitize_key($_POST['dedupe'] ?? ''));
+            [$ok, $message] = thean_order_add_flow_note($order, sanitize_textarea_field(wp_unslash($_POST['note'] ?? '')), sanitize_key($_POST['note_type'] ?? 'private'), sanitize_key($_POST['dedupe'] ?? ''), !empty($_POST['night']));
             $ok ? wp_send_json_success(['message' => $message]) : wp_send_json_error(['message' => $message]);
             break;
 
         case 'sms_preview':
             // 📱 Xem trước SMS trong popup ghi chú (order-flow-notes.php): điều kiện đơn + nội dung cuối + cảnh báo cổng.
-            wp_send_json_success(thean_order_sms_preview($order, sanitize_textarea_field(wp_unslash($_POST['note'] ?? '')), sanitize_key($_POST['dedupe'] ?? '')));
+            wp_send_json_success(thean_order_sms_preview($order, sanitize_textarea_field(wp_unslash($_POST['note'] ?? '')), sanitize_key($_POST['dedupe'] ?? ''), !empty($_POST['night'])));
             break;
 
         case 'export_proof_skip':

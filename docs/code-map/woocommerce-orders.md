@@ -238,8 +238,8 @@ Hàng cận date / thiếu HSD trong đơn — GIỐNG HỆT theanmarket ↔ hit
 | `thean_delivery_issue_apply(WC_Order $order, string $op, string $note)` | Gắn / cập nhật (op flag) hoặc gỡ (op resolve) cờ sự cố. Gắn cờ bắt buộc ghi chú; chỉ đơn đang ở luồng giao hàng (Chờ giao VC / Đang giao / đã có sự cố). Trả [ok, message]. |
 | `thean_delivery_issue_clear(WC_Order $order)` | — |
 | `thean_order_sms_site_enabled()` | Site có cho gửi SMS từ ghi chú đơn không (Messaging Hub bật + có cổng) — để popup hiện lựa chọn. |
-| `thean_order_sms_preview(WC_Order $order, string $text, string $dedupe)` | Xem trước SMS (task sms_preview): điều kiện đơn + nội dung cuối sau bỏ dấu/tiền tố, cảnh báo của cổng. |
-| `thean_order_add_flow_note(WC_Order $order, string $note, string $type, string $dedupe = '')` | Thêm ghi chú đơn: $type private (nội bộ) \| customer (gửi email cho khách) \| sms (SMS tới SĐT người đặt qua Messaging Hub; $dedupe chống bấm 2 lần). Trả [ok, message]. |
+| `thean_order_sms_preview(WC_Order $order, string $text, string $dedupe, bool $night = false)` | Xem trước SMS (task sms_preview): điều kiện đơn + nội dung cuối sau bỏ dấu/tiền tố, cảnh báo của cổng. $night = người gửi tick "cho gửi ban đêm" (Messaging Hub đổi loại tin sang… |
+| `thean_order_add_flow_note(WC_Order $order, string $note, string $type, string $dedupe = '', bool $night = false)` | Thêm ghi chú đơn: $type private (nội bộ) \| customer (gửi email cho khách) \| sms (SMS tới SĐT người đặt qua Messaging Hub; $dedupe chống bấm 2 lần; $night = tick "cho gửi ban đêm… |
 | `thean_order_note_button(WC_Order $order)` | Nút 📝 Ghi chú (popup kind note). |
 | `thean_delivery_issue_buttons(WC_Order $order, string $step)` | Nút Báo sự cố / Xử lý xong sự cố theo bước board. |
 
