@@ -4,6 +4,7 @@ define('ABSPATH', __DIR__);
 $GLOBALS['opt'] = [];
 function get_option($k, $d = false) { return array_key_exists($k, $GLOBALS['opt']) ? $GLOBALS['opt'][$k] : $d; }
 function add_action(...$a) {}
+function add_filter(...$a) {}
 function get_userdata($id) { return null; }
 class WC_Order {
     public array $meta = [];

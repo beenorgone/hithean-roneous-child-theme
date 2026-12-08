@@ -8,7 +8,9 @@
  * - Xác nhận giao đơn đặt trước (sau khi tiếp tục): `.wc-action-button-thean-order-preorder-confirm` |
  *   `[data-thean-preorder-confirm]` → task preorder_confirm, result confirmed | waiting.
  * - Sự cố giao hàng: `[data-thean-flow="issue"]` (bắt buộc ghi chú) / `"issue_resolve"` → task delivery_issue (order-flow-notes.php).
- * - Tạo ghi chú đơn: `[data-thean-flow="note"]` (chọn Nội bộ / Gửi khách) → task add_note.
+ * - Tạo ghi chú đơn: `[data-thean-flow="note"]` (chọn Nội bộ / Gửi khách email / Gửi khách SMS) → task add_note.
+ *   SMS (cfg.sms.enabled): xem trước bằng task sms_preview (SĐT người đặt, nội dung cuối không dấu, số tin, cảnh báo cổng);
+ *   mẫu gợi ý lấy cfg.templates.note_sms; mỗi lần mở popup một mã dedupe → bấm 2 lần không gửi 2 tin.
  * - Không phải nội bộ (tab Đơn nội bộ): `[data-thean-flow="notinternal"]` → đọc tình trạng (task not_internal_preview) rồi
  *   chọn kịch bản: bỏ email nội bộ khỏi billing / tạo-gắn tài khoản khách → task not_internal (order-internal-flow.php).
  * - Mẫu ghi chú gợi ý: cfg.templates[kind] (Cài đặt ERP → Xử lý đơn → Mẫu ghi chú thao tác) — chip bấm để chèn vào ô ghi chú.
@@ -31,7 +33,12 @@
     };
     KINDS.issue.help = 'Ghi nhận sự cố vào tab Sự cố. Chọn Không giao được để tiếp tục form hoàn hàng sau khi lưu.';
     if (cfg.issueTypes) KINDS.issue.select = { label: 'Loại sự cố', value: 'manual', options: Object.keys(cfg.issueTypes).map(function (key) { return [key, cfg.issueTypes[key]]; }) };
+    if (cfg.sms && cfg.sms.enabled) {
+        KINDS.note.select.options.push(['sms', '📱 Gửi khách (SMS)']);
+        KINDS.note.help = 'Nội bộ: chỉ nhân viên thấy. Gửi khách (email): email cho khách. Gửi khách (SMS): nhắn tới SĐT người đặt, không thu hồi được.';
+    }
     Object.keys(KINDS).forEach(function (k) { KINDS[k].key = k; });
+    var smsTimer = null;
     var modal = null, form = null, current = null;
 
     function el(tag, cls, text) {
@@ -79,7 +86,11 @@
             if (e.target === modal || e.target.closest('.tp-close, [data-tp-cancel]')) close();
         });
         form.addEventListener('submit', function (e) { e.preventDefault(); });
+        form.addEventListener('input', function (e) {
+            if (e.target.name === 'note' && current && current.sms) { clearTimeout(smsTimer); smsTimer = setTimeout(smsPreview, 500); }
+        });
         form.addEventListener('change', function (e) {
+            if (current && current.kind === 'note' && e.target.name === 'select') smsMode(e.target.value === 'sms');
             if (current && current.kind === 'issue' && e.target.name === 'select' && e.target.value !== 'manual' && !form.elements.note.value.trim()) form.elements.note.value = cfg.issueTypes[e.target.value] || '';
         });
         form.addEventListener('click', function (e) {
@@ -88,6 +99,7 @@
                 var area = form.elements.note, text = tpl.getAttribute('data-tp-tpl'), cur = area.value.trim();
                 if (cur.indexOf(text) === -1) area.value = cur ? cur.replace(/[.\s]*$/, '') + '. ' + text : text;
                 area.focus();
+                if (current && current.sms) smsPreview();
                 return;
             }
             var btn = e.target.closest('[data-tp-submit]');
@@ -157,18 +169,7 @@
         note.name = 'note';
         note.placeholder = spec.placeholder || '';
         form.appendChild(note);
-        var tpls = spec.templates || ((cfg.templates || {})[spec.key] || []);
-        if (tpls.length) {
-            var box = el('div', 'tp-tpl');
-            box.setAttribute('aria-label', 'Mẫu ghi chú gợi ý');
-            tpls.forEach(function (t) {
-                var b = el('button', '', t);
-                b.type = 'button';
-                b.setAttribute('data-tp-tpl', t);
-                box.appendChild(b);
-            });
-            form.appendChild(box);
-        }
+        form.appendChild(tplBox(spec.templates || ((cfg.templates || {})[spec.key] || [])));
         var actions = el('div', 'tp-actions');
         var cancel = el('button', '', 'Đóng');
         cancel.type = 'button';
@@ -185,6 +186,55 @@
         current.needSelect = !!spec.select;
         modal.hidden = false;
         note.focus();
+    }
+
+    /** Ô chip mẫu gợi ý (ẩn khi không có mẫu). */
+    function tplBox(tpls) {
+        var box = el('div', 'tp-tpl');
+        box.setAttribute('aria-label', 'Mẫu ghi chú gợi ý');
+        box.hidden = !tpls.length;
+        tpls.forEach(function (t) {
+            var b = el('button', '', t);
+            b.type = 'button';
+            b.setAttribute('data-tp-tpl', t);
+            box.appendChild(b);
+        });
+        return box;
+    }
+
+    /** Bật / tắt chế độ SMS của popup ghi chú: ô xem trước, mẫu SMS, nút gửi ghi rõ SĐT. */
+    function smsMode(on) {
+        if (!current) return;
+        current.sms = on;
+        var old = form.querySelector('.tp-tpl');
+        if (old) old.replaceWith(tplBox((cfg.templates || {})[on ? 'note_sms' : 'note'] || []));
+        var box = form.querySelector('.tp-sms');
+        if (!on) { if (box) box.remove(); setSubmitLabel('Lưu ghi chú'); return; }
+        if (!box) { box = el('div', 'tp-opt tp-sms'); form.insertBefore(box, form.elements.note); }
+        box.textContent = 'Đang kiểm tra đơn…';
+        setSubmitLabel('📱 Gửi SMS');
+        smsPreview();
+    }
+
+    function setSubmitLabel(text) {
+        var b = form.querySelector('[data-tp-submit="note"]');
+        if (b) b.textContent = text;
+    }
+
+    function smsPreview() {
+        var job = current, box = form.querySelector('.tp-sms');
+        if (!job || !job.sms || !box) return;
+        post({ task: 'sms_preview', order_id: job.orderId, note: form.elements.note.value, dedupe: job.dedupe }).then(function (d) {
+            if (current !== job || !job.sms) return;
+            box.replaceChildren();
+            job.smsOk = !!d.ok;
+            if (!d.ok) { box.appendChild(el('span', '', '⛔ ' + (d.reason || 'Không gửi được SMS cho đơn này.'))); setSubmitLabel('📱 Gửi SMS'); return; }
+            setSubmitLabel('📱 Gửi SMS tới ' + d.phone);
+            var t = el('span', '', 'Tới ' + d.phone + (d.text ? ' — khách nhận đúng nội dung:' : ' — nhập nội dung (viết không dấu cho dễ đọc).'));
+            if (d.text) t.appendChild(el('small', '', d.text + ' (' + d.length + ' ký tự · ' + d.segments + ' tin)'));
+            (d.warnings || []).forEach(function (w) { t.appendChild(el('small', '', '⚠️ ' + w)); });
+            box.appendChild(t);
+        }).catch(function (err) { if (current === job) box.textContent = '⛔ ' + (err.message || 'Không kiểm tra được.'); });
     }
 
     function post(fields) {
@@ -251,7 +301,7 @@
         render(Object.assign({}, spec, {
             title: spec.title + ' — đơn #' + info.orderId,
             phone: kind === 'confirm' ? info.phone : ''
-        }), { kind: kind, trigger: trigger, orderId: info.orderId });
+        }), { kind: kind, trigger: trigger, orderId: info.orderId, dedupe: Date.now().toString(36) + Math.random().toString(36).slice(2, 10) });
     }
 
     function submit(result, btn) {
@@ -284,9 +334,11 @@
                 fd.append('op', 'create'); fd.append('type', picked); fd.append('mode', 'warn');
             }
         } else if (current.kind === 'note') {
+            if (picked === 'sms' && !current.smsOk) { noticeEl.textContent = 'Đơn này không gửi được SMS — xem lý do ở trên.'; return; }
             fd.append('task', 'add_note');
             fd.append('note_type', picked || 'private');
             fd.append('note', note);
+            if (picked === 'sms') fd.append('dedupe', current.dedupe || '');
         } else if (current.kind === 'skipproof') {
             fd.append('task', 'export_proof_skip');
             fd.append('note', note);

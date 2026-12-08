@@ -585,6 +585,7 @@ function thean_flow_popup_enqueue(bool $reload): void
         'issueTypes' => thean_issue_creatable_types(),
         'issuesNonce' => wp_create_nonce('thean_order_issues'),
         'templates' => thean_flow_note_templates(), // mẫu ghi chú gợi ý theo kind (Cài đặt ERP → Xử lý đơn)
+        'sms'       => ['enabled' => function_exists('thean_order_sms_site_enabled') && thean_order_sms_site_enabled()], // 📱 lựa chọn SMS ở popup ghi chú
     ]) . ';', 'before');
 }
 

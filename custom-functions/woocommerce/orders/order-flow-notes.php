@@ -10,8 +10,10 @@ if (!defined('ABSPATH')) exit;
  * 2. Sự cố giao hàng: cờ `_thean_delivery_issue` = '1' (+ _note / _at / _by). Đơn đang ở bước Chờ giao VC / Đang giao mà có cờ
  *    → bước 'issue' (tab "Sự cố", nhóm "Sự cố giao hàng", thean_ops_step_compute). Gắn cờ BẮT BUỘC ghi chú; gỡ cờ khi xử lý xong
  *    (ghi chú không bắt buộc) hoặc tự gỡ khi đơn chuyển Đã giao / Hoàn thành / Hủy / Thất bại / Hoàn tiền.
- * 3. Tạo ghi chú đơn (nội bộ / gửi khách) từ ô tìm đơn, board ở danh sách đơn và /quan-ly-don (nút 📝 Ghi chú).
- * AJAX: task `delivery_issue` + `add_note` của thean_order_workspace (order-workspace.php).
+ * 3. Tạo ghi chú đơn (nội bộ / gửi khách email / gửi khách SMS) từ ô tìm đơn, board ở danh sách đơn và /quan-ly-don (nút 📝 Ghi chú).
+ *    SMS: chỉ tới SĐT người đặt, qua Messaging Hub (mkh_send_manual) → cổng SMS Ops Notify; theme không giữ hàng đợi tin.
+ *    Luật: plans/messaging-architecture.md + plans/order-sms-notify.md (repo ivarvietnam).
+ * AJAX: task `delivery_issue` + `add_note` + `sms_preview` của thean_order_workspace (order-workspace.php).
  */
 
 const THEAN_DELIVERY_ISSUE_META = '_thean_delivery_issue';
@@ -21,6 +23,7 @@ function thean_flow_note_kinds(): array
 {
     return [
         'note'          => '📝 Tạo ghi chú đơn',
+        'note_sms'      => '📱 Tin SMS gửi khách (viết không dấu)',
         'issue'         => '⚠️ Báo sự cố giao hàng',
         'issue_resolve' => '✅ Xử lý xong sự cố giao hàng',
         'hold'          => '⏸️ Tạm giữ đơn',
@@ -36,6 +39,7 @@ function thean_flow_note_templates_defaults(): array
 {
     return [
         'note'          => ['Đã gọi khách, chờ phản hồi.', 'Đã nhắn Zalo cho khách.', 'Cần theo dõi lại trong ca sau.', 'Khách yêu cầu giao giờ hành chính.'],
+        'note_sms'      => ['Shop da goi ban nhung chua lien lac duoc, vui long goi lai giup shop.', 'Don hang cua ban da duoc giao cho don vi van chuyen.', 'Shop can xac nhan lai dia chi giao hang, vui long goi lai giup shop.'],
         'issue'         => ['Không liên lạc được khách.', 'Khách hẹn giao lại.', 'Sai / thiếu địa chỉ giao.', 'Khách từ chối nhận hàng.', 'Hàng hư hỏng / móp khi giao.', 'ĐVVC giao chậm / thất lạc hàng.'],
         'issue_resolve' => ['Đã liên lạc được khách, giao lại.', 'Đã cập nhật địa chỉ, giao lại.', 'Khách đã nhận hàng.', 'Chuyển sang hoàn hàng.'],
         'hold'          => ['Khách đổi sản phẩm.', 'Sai địa chỉ, chờ khách xác nhận.', 'Chờ hàng về.'],
@@ -195,11 +199,53 @@ add_action('woocommerce_order_status_changed', function ($order_id, $from, $to, 
 
 /* ---------- Tạo ghi chú đơn ---------- */
 
-/** Thêm ghi chú đơn: $type private (nội bộ) | customer (gửi email cho khách). Trả [ok, message]. */
-function thean_order_add_flow_note(WC_Order $order, string $note, string $type): array
+// Messaging Hub hỏi theme đơn có phải nội bộ không (luật nội bộ là của site).
+add_filter('mkh_order_is_internal', static function ($internal, $order) {
+    return $internal || ($order instanceof WC_Order && function_exists('thean_order_is_internal') && thean_order_is_internal($order));
+}, 10, 2);
+
+/** Site có cho gửi SMS từ ghi chú đơn không (Messaging Hub bật + có cổng) — để popup hiện lựa chọn. */
+function thean_order_sms_site_enabled(): bool
+{
+    return function_exists('mkh_sms_settings') && !empty(mkh_sms_settings()['manual_enabled'])
+        && function_exists('mkh_sms_gateway_ready') && mkh_sms_gateway_ready();
+}
+
+/**
+ * Xem trước SMS (task sms_preview): điều kiện đơn + nội dung cuối sau bỏ dấu/tiền tố, cảnh báo của cổng.
+ * @return array {ok, reason?, phone?, text?, length?, segments?, warnings[]}
+ */
+function thean_order_sms_preview(WC_Order $order, string $text, string $dedupe): array
+{
+    if (!function_exists('mkh_send_manual')) return ['ok' => false, 'reason' => 'Chưa cài Messaging Hub.', 'warnings' => []];
+    // Luật B2B một chỗ: order_is_b2b() ở order-customer-segment.php. Thiếu hàm thì chặn (không đoán là bán lẻ).
+    if (!function_exists('order_is_b2b')) return ['ok' => false, 'reason' => 'Thiếu order_is_b2b() (order-customer-segment.php) — không xác định được khách B2B.', 'warnings' => []];
+    $el = mkh_sms_manual_eligibility($order, order_is_b2b($order));
+    if (!$el['ok']) return ['ok' => false, 'reason' => $el['reason'], 'warnings' => []];
+    if (trim($text) === '') return ['ok' => true, 'phone' => $el['phone'], 'text' => '', 'length' => 0, 'segments' => 0, 'warnings' => []];
+    $r = mkh_send_manual($order, $text, ['dedupe' => $dedupe, 'dry_run' => true, 'b2b' => false]);
+    if (is_wp_error($r)) return ['ok' => false, 'reason' => $r->get_error_message(), 'phone' => $el['phone'], 'warnings' => []];
+    return ['ok' => true, 'phone' => $r['phone'], 'text' => $r['text'], 'length' => strlen($r['text']), 'segments' => (int) $r['segments'], 'warnings' => (array) $r['warnings']];
+}
+
+/**
+ * Thêm ghi chú đơn: $type private (nội bộ) | customer (gửi email cho khách) | sms (SMS tới SĐT người đặt qua Messaging Hub;
+ * $dedupe chống bấm 2 lần). Trả [ok, message].
+ */
+function thean_order_add_flow_note(WC_Order $order, string $note, string $type, string $dedupe = ''): array
 {
     $note = trim($note);
     if ($note === '') return [false, 'Nhập nội dung ghi chú.'];
+    if ($type === 'sms') {
+        if (!function_exists('mkh_send_manual')) return [false, 'Chưa cài Messaging Hub — không gửi được SMS.'];
+        if (!function_exists('order_is_b2b')) return [false, 'Thiếu order_is_b2b() (order-customer-segment.php) — không xác định được khách B2B.'];
+        // Messaging Hub ghi sổ + ghi chú nội bộ "📱 SMS chờ gửi…" và sau đó "📨 Đã gửi" / "⚠️ không gửi được".
+        $r = mkh_send_manual($order, $note, ['dedupe' => $dedupe, 'b2b' => order_is_b2b($order)]);
+        if (is_wp_error($r)) return [false, $r->get_error_message()];
+        $order->save();
+        $msg = !empty($r['existing']) ? 'Tin này đã được gửi trước đó.' : 'Đã xếp SMS tới ' . $r['phone'] . ' — chờ máy gửi.';
+        return [true, trim($msg . ' ' . implode(' ', (array) $r['warnings']))];
+    }
     $customer = $type === 'customer';
     $order->add_order_note($note, $customer, true);
     // add_order_note không lưu đơn → chạm đơn để board / xem nhanh đọc lại (đổi version cache orders).
