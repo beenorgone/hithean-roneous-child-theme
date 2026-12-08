@@ -14,3 +14,5 @@ Kiểm tra: `php tests/test-plugin-settings.php` trong mỗi repo.
 Router dùng chung: `custom-functions/core/settings-router.php`, đồng bộ bằng `php tools/settings-router-sync.php` ở IVAR. Settings API dùng URL tuyệt đối tới `options.php`; form GET giữ marker frontend.
 
 Trang cài đặt dùng styles/token của màn ERP, không tải CSS hoặc header/footer website và không gọi `wp_head` / `wp_footer`. Callback `assets` khai riêng script form/AJAX; hook `erp_settings_head` / `erp_settings_footer` chỉ in giao diện ERP và công cụ của plugin. CSS/JS `settings-ui.*` cùng token mặc định được đồng bộ bằng tool của IVAR.
+
+Thanh `erp-settings-home` liên kết tới Cài đặt ERP, Trang ERP và các màn cài đặt khác cùng plugin; chỉ hiện route khả dụng và đủ quyền, không trỏ về trang chủ website. Theme khai điểm ERP, plugin khai `group` và đích tab trong registry; MKH phân biệt Cài đặt site / Cài đặt hub.

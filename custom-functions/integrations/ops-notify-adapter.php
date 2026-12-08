@@ -12,6 +12,7 @@ if (!defined('ABSPATH') || !function_exists('opsn_transport_register')) return;
 
 opsn_transport_register('lark', [
     'label'    => 'Lark',
+    'settings_url' => static fn(): string => admin_url('options-general.php?page=theme-erp-settings&tab=lark'),   // tab Lark (core/lark.php)
     'problem'  => static function (): string {
         child_theme_lark_load();
         foreach (array_keys(child_theme_lark_channel_defs()) as $key) {
