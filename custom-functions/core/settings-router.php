@@ -21,6 +21,47 @@ function erp_settings_pages(): array
     return apply_filters('erp_frontend_settings_pages', []);
 }
 
+/** Build permission-aware ERP links and sibling settings declared by the current component. */
+function erp_settings_navigation_links(string $page): array
+{
+    $pages = erp_settings_pages();
+    $entry = $pages[$page] ?? [];
+    $context = apply_filters('erp_frontend_settings_context', []);
+    $links = [];
+    $settings = $context['settings_page'] ?? '';
+    if (isset($pages[$settings]) && current_user_can($pages[$settings]['capability'])) {
+        $links[] = ['label' => 'Cài đặt ERP', 'url' => add_query_arg(['erp_settings' => '1', 'page' => $settings], home_url('/')), 'current' => $page === $settings];
+    }
+    if (!empty($context['erp_url']) && current_user_can($context['erp_capability'] ?? 'read')) {
+        $links[] = ['label' => $context['erp_label'] ?? 'Trang ERP', 'url' => $context['erp_url'], 'current' => false];
+    }
+    foreach ($pages as $slug => $sibling) {
+        if (empty($entry['group']) || ($sibling['group'] ?? '') !== $entry['group']
+            || ($sibling['navigation'] ?? true) === false || $slug === $settings
+            || !current_user_can($sibling['capability'])) continue;
+        $args = $sibling['navigation_args'] ?? [];
+        $current = $slug === $page;
+        foreach ($args as $key => $value) {
+            if (($_GET[$key] ?? '') !== $value) $current = false;
+        }
+        if ($current) continue;
+        $links[] = ['label' => $sibling['navigation_label'] ?? $sibling['title'], 'url' => add_query_arg(array_merge($args, ['erp_settings' => '1', 'page' => $slug]), home_url('/')), 'current' => false];
+    }
+    return $links;
+}
+
+/** Print compact application navigation without linking back to the public website. */
+function erp_settings_print_navigation(string $page): void
+{
+    $links = erp_settings_navigation_links($page);
+    if (!$links) return;
+    echo '<nav class="erp-settings-home" aria-label="Điều hướng ERP và plugin">';
+    foreach ($links as $link) {
+        echo '<a class="erp-btn erp-btn--secondary" href="' . esc_url($link['url']) . '"' . ($link['current'] ? ' aria-current="page"' : '') . '>' . esc_html($link['label']) . '</a>';
+    }
+    echo '</nav>';
+}
+
 /** Recognize registered application screens without enabling any business-module loader. */
 function erp_settings_is_frontend_request(): bool
 {
@@ -124,7 +165,7 @@ function erp_settings_frontend_render(): void
     wp_scripts()->do_head_items();
     ?>
     <link rel="stylesheet" href="<?php echo esc_url(erp_settings_asset_url('settings-ui.css')); ?>">
-    </head><body class="erp-settings-frontend"><main class="post-wrap erp-settings-shell"><a class="erp-settings-home" href="<?php echo esc_url(home_url('/')); ?>">← Trang chủ</a><?php echo $content; ?></main><?php
+    </head><body class="erp-settings-frontend"><main class="post-wrap erp-settings-shell"><?php erp_settings_print_navigation($page); echo $content; ?></main><?php
     do_action('erp_settings_footer');
     wp_scripts()->do_footer_items();
     ?>

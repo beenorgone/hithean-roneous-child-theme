@@ -4,7 +4,7 @@
 
 > Hạ tầng theme: module loader (what-loads-when), nạp theo màn admin, template router, enqueue, guard upload/file/CSP, AI settings/providers, địa chỉ VN, thông tin công ty, admin chrome.
 
-23 file · ~4.900 dòng · 156 hàm (43% có docblock)
+23 file · ~5.000 dòng · 158 hàm (44% có docblock)
 
 [← Mục lục bản đồ code](README.md)
 
@@ -23,6 +23,7 @@ Module khác móc vào đây để thêm hành vi — đổi tên là gãy im l�
 | `child_theme_lark_channel_enabled` | lark.php |
 | `child_theme_lark_settings_fields` | lark.php |
 | `child_theme_lark_settings_save` | lark.php |
+| `erp_frontend_settings_context` | settings-router.php |
 | `erp_frontend_settings_pages` | settings-router.php |
 | `erp_settings_footer` | settings-router.php |
 | `erp_settings_head` | settings-router.php |
@@ -44,7 +45,7 @@ Module khác móc vào đây để thêm hành vi — đổi tên là gãy im l�
 
 ## Hook khu này lắng nghe
 
-`_wp_post_revision_fields` · `admin_enqueue_scripts` ×2 · `admin_init` ×6 · `admin_menu` · `admin_notices` · `admin_url` · `after_setup_theme` ×2 · `after_switch_theme` · `default_option_mkh_sms_settings` · `edit_user_profile_update` · `erp_frontend_settings_pages` · `get_user_option_admin_color` · `hithean_top_bar_after` · `init` ×7 · `nocache_headers` · `option_mkh_sms_settings` · `personal_options_update` · `postmeta_form_keys` · `register_post_type_args` · `save_post` · `send_headers` · `template_include` · `template_redirect` ×2 · `user_register` · `woocommerce_email` · `woocommerce_email_order_details` · `woocommerce_email_styles` · `wp` ×2 · `wp_enqueue_scripts` ×4 · `wp_footer` · `wp_handle_upload_prefilter` · `wp_login` · `wp_restore_post_revision` · `wp_save_post_revision_check_for_changes` · `⟨'_wp_post_revision_field_' . $field⟩` · `⟨'_wp_post_revision_field_' . $key⟩`
+`_wp_post_revision_fields` · `admin_enqueue_scripts` ×2 · `admin_init` ×6 · `admin_menu` · `admin_notices` · `admin_url` · `after_setup_theme` ×2 · `after_switch_theme` · `default_option_mkh_sms_settings` · `edit_user_profile_update` · `erp_frontend_settings_context` · `erp_frontend_settings_pages` · `get_user_option_admin_color` · `hithean_top_bar_after` · `init` ×7 · `nocache_headers` · `option_mkh_sms_settings` · `personal_options_update` · `postmeta_form_keys` · `register_post_type_args` · `save_post` · `send_headers` · `template_include` · `template_redirect` ×2 · `user_register` · `woocommerce_email` · `woocommerce_email_order_details` · `woocommerce_email_styles` · `wp` ×2 · `wp_enqueue_scripts` ×4 · `wp_footer` · `wp_handle_upload_prefilter` · `wp_login` · `wp_restore_post_revision` · `wp_save_post_revision_check_for_changes` · `⟨'_wp_post_revision_field_' . $field⟩` · `⟨'_wp_post_revision_field_' . $key⟩`
 
 ## File
 
@@ -269,6 +270,8 @@ Frontend settings router. Canonical source: IVAR custom-functions/core/settings-
 |---|---|
 | `erp_settings_request_is(string $page)` | Match a frontend settings request without loading unrelated screen modules. |
 | `erp_settings_pages()` | Settings pages are declared by their owner, including mode and required capability. |
+| `erp_settings_navigation_links(string $page)` | Build permission-aware ERP links and sibling settings declared by the current component. |
+| `erp_settings_print_navigation(string $page)` | Print compact application navigation without linking back to the public website. |
 | `erp_settings_is_frontend_request()` | Recognize registered application screens without enabling any business-module loader. |
 | `erp_settings_asset_url(string $file)` | Resolve the cacheable UI assets next to whichever standalone router copy loaded first. |
 | `erp_settings_dequeue_website_styles()` | Keep application pages free of website/theme CSS; native ERP styles remain available. |

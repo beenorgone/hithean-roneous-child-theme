@@ -11,7 +11,8 @@ body.erp-settings-frontend {
 .erp-settings-frontend .erp-settings-shell.post-wrap { margin: 14px; padding: 0; max-width: none; min-width: 0; }
 .erp-settings-shell > .wrap { margin: 0; color: inherit; }
 .erp-settings-shell a { color: var(--erp-color-link); }
-.erp-settings-shell .erp-settings-home { display: inline-block; margin-bottom: var(--erp-space-3); font-size: var(--erp-fs-sm); }
+.erp-settings-shell .erp-settings-home { display: flex; flex-wrap: wrap; gap: var(--erp-space-2); margin-bottom: var(--erp-space-3); font-size: var(--erp-fs-sm); }
+.erp-settings-shell .erp-settings-home [aria-current="page"] { background: var(--erp-color-primary-soft); border-color: var(--erp-color-primary); color: var(--erp-color-primary); }
 .erp-settings-shell :is(h1,h2,h3) { color: var(--erp-color-text); font-family: var(--erp-font-heading); line-height: 1.35; }
 .erp-settings-shell h1 { font-size: var(--erp-fs-xl); margin: 0 0 var(--erp-space-4); }
 .erp-settings-shell h2 { font-size: var(--erp-fs-lg); margin: var(--erp-space-5) 0 var(--erp-space-3); }
