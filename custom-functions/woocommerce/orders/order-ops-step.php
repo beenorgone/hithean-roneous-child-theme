@@ -1,6 +1,7 @@
 <?php
 if (!defined('ABSPATH')) exit;
 require_once __DIR__ . '/order-export-review.php';
+require_once __DIR__ . '/quick-log/boot.php'; // 📝 Ghi nhật ký: cấu hình + tab /quan-ly-don + mục cài đặt (logic ở quick-log/quick-log.php)
 require_once __DIR__ . '/order-flow-notes.php'; // mẫu ghi chú thao tác + sự cố giao hàng + tạo ghi chú đơn
 require_once __DIR__ . '/order-internal-flow.php'; // luồng Đơn nội bộ: nút "Không phải nội bộ" + cờ override
 
@@ -725,6 +726,7 @@ function thean_order_ops_settings_section(): void
     thean_internal_domains_settings_section();
     thean_status_change_settings_section();
     thean_flow_note_templates_settings_section(); // order-flow-notes.php
+    quick_log_ecom_settings_section(); // quick-log/boot.php
     if (function_exists('thean_expiry_settings_section')) {
         thean_expiry_settings_section(); // order-expiry-guard.php
     }

@@ -4,7 +4,7 @@
 
 > Đơn hàng: trạng thái, số đơn, khóa đơn cũ, bước vận hành + board "Cần xử lý", bảng điều phối, tìm đơn, /quan-ly-don, HPOS, VAT, xuất kho + Lark.
 
-40 file · ~12.700 dòng · 503 hàm (67% có docblock)
+48 file · ~14.000 dòng · 559 hàm (68% có docblock)
 
 [← Mục lục bản đồ code](README.md)
 
@@ -40,6 +40,7 @@
 | cron | `hithean_export_lark_batch_async` | warehouse-export-lark.php |
 | cron | `hithean_export_lark_notify_async` | warehouse-export-lark.php |
 | cron | `hithean_export_lark_remind_async` | warehouse-export-lark-follow-up.php |
+| cron | `quick_log_cleanup_pending` | settings.php |
 | cron | `thean_expiry_digest` | order-expiry-guard.php |
 | cron | `thean_expiry_order_check` | order-expiry-guard.php |
 | cron | `thean_ops_step_backfill` | order-ops-step.php |
@@ -68,7 +69,7 @@ Module khác móc vào đây để thêm hành vi — đổi tên là gãy im l�
 
 ## Hook khu này lắng nghe
 
-`acp/column/value` · `acp/storage_model/meta` · `add_meta_boxes` · `added_post_meta` · `admin_body_class` ×2 · `admin_enqueue_scripts` ×4 · `admin_footer` ×10 · `admin_head` ×2 · `admin_init` ×4 · `admin_menu` · `admin_notices` · `admin_print_footer_scripts` · `child_theme_lark_settings_fields` · `child_theme_lark_settings_save` · `cron_schedules` · `current_screen` · `deleted_post_meta` ×2 · `devvn_ghtk_create_order_products` ×2 · `disable_months_dropdown` · `edit_form_top` · `eim_is_internal_order` · `get_post_metadata` · `hithean_export_ai_check_async` · `hithean_export_ai_check_completed` · `hithean_export_lark_alert_async` · `hithean_export_lark_batch_async` · `hithean_export_lark_notify_async` · `hithean_export_lark_remind_async` · `hithean_warehouse_export_confirmed` · `init` ×3 · `manage_posts_extra_tablenav` · `order_edit_form_top` · `post_class` · `posts_pre_query` · `redirect_post_location` · `request` · `rwmb_field_meta` · `rwmb_meta_boxes` · `rwmb_warehouse_export_images_value` · `save_post_shop_order` · `shutdown` ×3 · `template_redirect` ×2 · `thean_expiry_digest` · `thean_expiry_order_check` · `thean_ops_step_backfill` · `thean_ops_step_sweep` · `thean_order_issues_changed` · `thean_order_issues_scan` · `theme_ai_feature_registry` · `updated_post_meta` · `wc_order_statuses` · `woocommerce_admin_order_actions` ×4 · `woocommerce_admin_order_actions_end` · `woocommerce_admin_order_actions_start` · `woocommerce_after_order_object_save` ×3 · `woocommerce_before_order_itemmeta` · `woocommerce_before_order_object_save` ×4 · `woocommerce_hpos_pre_query` · `woocommerce_new_order` · `woocommerce_order_list_table_extra_tablenav` · `woocommerce_order_list_table_prepare_items_query_args` · `woocommerce_order_number` · `woocommerce_order_status_changed` ×3 · `woocommerce_order_status_failed` · `woocommerce_order_status_on-hold` · `woocommerce_order_status_packaging` · `woocommerce_order_status_processing` · `woocommerce_order_status_received-payment` · `woocommerce_order_status_shipping` · `woocommerce_order_statuses_that_restore_stock` · `woocommerce_process_shop_order_meta` · `woocommerce_thankyou` · `woocommerce_update_order` · `wp_enqueue_scripts` · `wp_footer` ×3 · `⟨$hook⟩` · `⟨$thean_hpc_hook⟩` · `⟨$thean_lms_hook⟩` · `⟨$thean_ops_hook⟩` ×2
+`acp/column/value` · `acp/storage_model/meta` · `add_meta_boxes` · `added_post_meta` · `admin_body_class` ×2 · `admin_enqueue_scripts` ×4 · `admin_footer` ×10 · `admin_head` ×2 · `admin_init` ×4 · `admin_menu` · `admin_notices` · `admin_print_footer_scripts` · `child_theme_lark_settings_fields` · `child_theme_lark_settings_save` · `cron_schedules` · `current_screen` · `deleted_post_meta` ×2 · `devvn_ghtk_create_order_products` ×2 · `disable_months_dropdown` · `edit_form_top` · `eim_is_internal_order` · `get_post_metadata` · `hithean_export_ai_check_async` · `hithean_export_ai_check_completed` · `hithean_export_lark_alert_async` · `hithean_export_lark_batch_async` · `hithean_export_lark_notify_async` · `hithean_export_lark_remind_async` · `hithean_warehouse_export_confirmed` · `init` ×4 · `manage_posts_extra_tablenav` · `mkh_order_is_internal` · `order_edit_form_top` · `post_class` · `posts_pre_query` · `quick_log_cleanup_pending` · `redirect_post_location` · `request` · `rwmb_field_meta` · `rwmb_meta_boxes` · `rwmb_warehouse_export_images_value` · `save_post_shop_order` · `shutdown` ×3 · `template_redirect` ×3 · `thean_expiry_digest` · `thean_expiry_order_check` · `thean_ops_step_backfill` · `thean_ops_step_sweep` · `thean_order_issues_changed` · `thean_order_issues_scan` · `theme_ai_feature_registry` ×2 · `updated_post_meta` · `wc_order_statuses` · `woocommerce_admin_order_actions` ×4 · `woocommerce_admin_order_actions_end` · `woocommerce_admin_order_actions_start` · `woocommerce_after_order_object_save` ×3 · `woocommerce_before_order_itemmeta` · `woocommerce_before_order_object_save` ×4 · `woocommerce_hpos_pre_query` · `woocommerce_new_order` · `woocommerce_order_list_table_extra_tablenav` · `woocommerce_order_list_table_prepare_items_query_args` · `woocommerce_order_number` · `woocommerce_order_status_changed` ×3 · `woocommerce_order_status_failed` · `woocommerce_order_status_on-hold` · `woocommerce_order_status_packaging` · `woocommerce_order_status_processing` · `woocommerce_order_status_received-payment` · `woocommerce_order_status_shipping` · `woocommerce_order_statuses_that_restore_stock` · `woocommerce_process_shop_order_meta` · `woocommerce_thankyou` · `woocommerce_update_order` · `wp_enqueue_scripts` · `wp_footer` ×3 · `⟨$hook⟩` · `⟨$thean_hpc_hook⟩` · `⟨$thean_lms_hook⟩` · `⟨$thean_ops_hook⟩` ×2 · `⟨'wp_ajax_' . $action⟩`
 
 ## File
 
@@ -154,6 +155,17 @@ Cột "Thao tác" ở danh sách đơn admin: [nút bước tiếp theo] [✏ S�
 | `status_change_handle_shipping_status($order_id, $order = null, $status_transition = null)` | — |
 | `status_change_handle_received_payment_status($order_id, $order = null, $status_transition = null)` | — |
 
+### `woocommerce/orders/order-customer-segment.php`
+
+Phân loại khách của đơn: B2B (đại lý / bán sỉ) hay bán lẻ. Nguồn duy nhất cho "khách B2B" — tạo đơn hộ khách (PTTT mặc định), ghi chú đơn gửi SMS (plans/order-sms-notify.md ở re…
+
+| Hàm | Mô tả |
+|---|---|
+| `order_customer_b2b_role_fragments()` | Cụm chữ trong khóa hoặc tên role đánh dấu khách B2B (so không phân biệt hoa thường). |
+| `order_customer_has_role_fragment(WP_User $user, array $needles)` | User có role (khóa hoặc tên hiển thị) chứa một trong các cụm $needles không. |
+| `order_customer_is_b2b($user)` | Khách là B2B? Nhận WP_User hoặc user ID; khách vãng lai (0 / không tồn tại) = bán lẻ. |
+| `order_is_b2b(WC_Order $order)` | Đơn của khách B2B? (theo tài khoản khách đặt đơn). |
+
 ### `woocommerce/orders/order-expiry-guard.php`
 
 Hàng cận date / thiếu HSD trong đơn — GIỐNG HỆT theanmarket ↔ hithean (sửa cả 2, test tests/order-expiry-guard.php giữ byte).
@@ -225,7 +237,9 @@ Hàng cận date / thiếu HSD trong đơn — GIỐNG HỆT theanmarket ↔ hit
 | `thean_delivery_issue_clear_statuses()` | Trạng thái tự gỡ cờ sự cố (giao xong / đóng đơn). |
 | `thean_delivery_issue_apply(WC_Order $order, string $op, string $note)` | Gắn / cập nhật (op flag) hoặc gỡ (op resolve) cờ sự cố. Gắn cờ bắt buộc ghi chú; chỉ đơn đang ở luồng giao hàng (Chờ giao VC / Đang giao / đã có sự cố). Trả [ok, message]. |
 | `thean_delivery_issue_clear(WC_Order $order)` | — |
-| `thean_order_add_flow_note(WC_Order $order, string $note, string $type)` | Thêm ghi chú đơn: $type private (nội bộ) \| customer (gửi email cho khách). Trả [ok, message]. |
+| `thean_order_sms_site_enabled()` | Site có cho gửi SMS từ ghi chú đơn không (Messaging Hub bật + có cổng) — để popup hiện lựa chọn. |
+| `thean_order_sms_preview(WC_Order $order, string $text, string $dedupe)` | Xem trước SMS (task sms_preview): điều kiện đơn + nội dung cuối sau bỏ dấu/tiền tố, cảnh báo của cổng. |
+| `thean_order_add_flow_note(WC_Order $order, string $note, string $type, string $dedupe = '')` | Thêm ghi chú đơn: $type private (nội bộ) \| customer (gửi email cho khách) \| sms (SMS tới SĐT người đặt qua Messaging Hub; $dedupe chống bấm 2 lần). Trả [ok, message]. |
 | `thean_order_note_button(WC_Order $order)` | Nút 📝 Ghi chú (popup kind note). |
 | `thean_delivery_issue_buttons(WC_Order $order, string $step)` | Nút Báo sự cố / Xử lý xong sự cố theo bước board. |
 
@@ -724,6 +738,105 @@ Popup widget hub [eim_payment_hub] dùng chung cho mọi màn xác nhận thanh 
 | `child_theme_hub_ship_enabled()` | Plugin eim có trang nhúng Đối soát vận chuyển của hub (tab 🚚 ở /quan-ly-don, order-portal.php). |
 | `child_theme_payment_hub_link_script()` | — |
 | `child_theme_payment_hub_toast_script()` | — |
+
+### `woocommerce/orders/quick-log/boot.php`
+
+📝 Ghi nhật ký (site bán hàng) — phần LUÔN NẠP: cấu hình, quyền, tab ở /quan-ly-don, mục cài đặt, đăng ký AI. Nạp từ order-ops-step.php (mọi request). Logic tìm / ghi + trang khu…
+
+| Hàm | Mô tả |
+|---|---|
+| `quick_log_user_can_use()` | Người này dùng được 📝 Ghi nhật ký: module bật + quản lý WooCommerce (plans/quick-log.md §10 câu 4). |
+| `quick_log_ecom_page_url(array $args = [])` | URL trang khung (iframe của tab, hoặc mở riêng). |
+| `quick_log_ecom_tab_visible()` | Tab 📝 Nhật ký có hiện ở trang này không (chỉ /quan-ly-don, người dùng được). |
+| `quick_log_ecom_render_tab()` | Khung tab 📝 Nhật ký trong /quan-ly-don: iframe tải khi mở tab (order-workspace-tabs.js), giữ nguyên khi đổi tab. |
+| `quick_log_ecom_settings_section()` | Mục "📝 Ghi nhật ký" trong Cài đặt ERP → Xử lý đơn (gọi từ thean_order_ops_settings_section()). |
+
+### `woocommerce/orders/quick-log/core/ajax.php`
+
+📝 Ghi nhật ký — LÕI DÙNG CHUNG: AJAX. Site gọi quick_log_register_ajax('<tiền_tố>') với tiền tố mà cổng nạp của site nhận ra (ivar `ivar_quick_create_log_`, theanmarket/hithean…
+
+| Hàm | Mô tả |
+|---|---|
+| `quick_log_ajax_actions(string $prefix)` | Tên 6 action AJAX theo tiền tố (cho cổng nạp + JS). |
+| `quick_log_register_ajax(string $prefix)` | — |
+| `quick_log_ajax_guard()` | — |
+| `quick_log_ajax_send($result)` | Gửi kết quả hàm lõi: WP_Error → lỗi có lý do. |
+| `quick_log_ajax_image_ids()` | — |
+| `quick_log_ajax_record()` | — |
+| `quick_log_ajax_search()` | Tìm bản ghi: truy vấn tìm sẵn có của site (adapter), chỉ trong các loại có chỗ ghi + đang bật. |
+| `quick_log_ajax_record_info()` | Bản ghi điền sẵn / vừa chọn: kiểm quyền + cho biết sẽ ghi vào đâu. |
+| `quick_log_ajax_upload()` | — |
+| `quick_log_ajax_preview()` | — |
+| `quick_log_ajax_commit()` | — |
+| `quick_log_ajax_ai()` | ✨ AI: gọn ghi chú + báo cáo 4 ý từ text + ảnh ĐÃ tải lên popup (đọc từ đĩa, không gửi file lần hai). |
+
+### `woocommerce/orders/quick-log/core/flow.php`
+
+📝 Ghi nhật ký — LÕI DÙNG CHUNG: xem trước, ghi (chống ghi đôi), ảnh.
+
+| Hàm | Mô tả |
+|---|---|
+| `quick_log_record_payload(array $rec)` | Thông tin bản ghi gửi về popup (không lộ cấu trúc nội bộ). |
+| `quick_log_pending_images(array $ids)` | Ảnh đã tải lên popup bởi chính người này, chưa ghi vào đâu. ID lạ / của người khác → lỗi. |
+| `quick_log_build_body(array $rec, string $text, bool $report, array $image_ids)` | Dựng nội dung theo chỗ ghi của bản ghi. Trả [thân đã định dạng, link ảnh]. |
+| `quick_log_preview(string $type_key, int $id, string $text, bool $report, array $image_ids)` | Xem trước: đúng chuỗi sẽ ghi + nơi ghi. Không ghi, không gửi. |
+| `quick_log_commit(string $type_key, int $id, string $text, bool $report, array $image_ids, string $uid)` | Ghi thật. `$uid` = mã một lần mở popup: bấm lại / mạng chập chờn không ghi hai lần. |
+| `quick_log_upload_image(string $field)` | Tải một ảnh lên Media cho popup (chưa gắn bản ghi; cờ chờ để cron dọn nếu bỏ dở). |
+
+### `woocommerce/orders/quick-log/core/format.php`
+
+📝 Ghi nhật ký — LÕI DÙNG CHUNG, hàm thuần: định dạng nội dung theo chỗ ghi, nhận diện trường ghi chú, đọc mã bản ghi. Không gọi DB / WP — tests/test-quick-log.php.
+
+| Hàm | Mô tả |
+|---|---|
+| `quick_log_one_line_formats()` | Chỗ ghi chỉ nhận một dòng / mục — xuống dòng gom thành " / ". |
+| `quick_log_one_line(string $text)` | Gom xuống dòng thành " / " cho chỗ ghi một dòng. ivar: dùng luật của domain (`ivar_erp_note_one_line`, cùng luật với popup ghi chú bảng đơn mua); site khác: cùng biểu thức. |
+| `quick_log_parse_record(string $token)` | `type_key:id` → ['type' => …, 'id' => …]; sai dạng → null. |
+| `quick_log_is_note_field(string $id, array $field)` | Trường Meta Box có phải chỗ ghi chú người dùng nối thêm được không: textarea / wysiwyg, không chỉ đọc, không phải CSV, tên hoặc mã có "ghi chú / note / nhật ký". Nhật ký hệ thốn… |
+| `quick_log_compose(string $text, array $image_urls)` | Ghép nội dung người nhập + link ảnh thành thân ghi chú (chưa có tiêu đề báo cáo, chưa định dạng theo chỗ ghi). |
+| `quick_log_format_body(string $format, string $body, bool $report)` | Thân ghi chú theo chỗ ghi: chỗ một dòng thì có tiền tố "📝 Ghi chú:" / "📋 Báo cáo:" (như popup ghi chú của bảng đơn mua), chỗ nhiều dòng thì báo cáo có dòng đầu "📋 Báo cáo nhanh". |
+| `quick_log_entry_preview(string $format, string $body, string $now, string $actor)` | Đúng chuỗi sẽ nằm trong bản ghi (phần xem trước). Cùng khuôn với hàm ghi của từng chỗ: PO `[giờ] người việc`, nhật ký chữ / đơn `[giờ] người: việc`, bình luận = nội dung (tác gi… |
+| `quick_log_report_text(array $report)` | Báo cáo 4 ý của AI → chữ theo mẫu "Việc / Kết quả / Vấn đề / Bước tiếp"; ý rỗng bỏ qua. |
+| `quick_log_clip(string $text, int $max = QUICK_LOG_TEXT_MAX)` | Cắt theo ký tự (không cắt nát chữ có dấu). |
+
+### `woocommerce/orders/quick-log/core/panel.php`
+
+📝 Ghi nhật ký — LÕI DÙNG CHUNG: khung popup / tab (HTML) + cấu hình JS. Bốn bước trên một khung: bản ghi → nội dung (+ảnh, ✨ AI, 📋 báo cáo) → xem trước → ghi. JS: assets/quick-l…
+
+| Hàm | Mô tả |
+|---|---|
+| `quick_log_panel_render(array $o)` | In khung. `$o`: tag (main\|div), types (key => ['label' => …]), settings (quick_log_get_settings()), ai (bool), placeholder (gợi ý ô tìm). |
+| `quick_log_panel_config(string $ajax_prefix, array $types, string $record, bool $closable)` | Cấu hình JS (window.QUICK_LOG). `$closable` = khung nằm trong popup iframe có nút Đóng (gửi `quick-log:close` cho trang cha); tab cố định trên trang thì false. |
+
+### `woocommerce/orders/quick-log/core/settings.php`
+
+📝 Ghi nhật ký — LÕI DÙNG CHUNG: cấu hình, hằng, mẫu báo cáo, prompt AI, dọn ảnh bỏ dở.
+
+| Hàm | Mô tả |
+|---|---|
+| `quick_log_default_report_template()` | Mẫu "báo cáo nhanh" mặc định — 4 ý, khớp đầu ra AI (note + report{viec, ket_qua, van_de, buoc_tiep}). |
+| `quick_log_ai_prompt_template()` | Prompt hệ thống của ✨ AI bóc tách — MỘT bản cho 3 site (ivar nạp vào registry `quick_log.extract`). `{{record}}` = bản ghi đang chọn. |
+| `quick_log_ai_json_shape()` | Hình JSON đầu ra — site không có kiểm schema ở gateway thì nối vào prompt. |
+| `quick_log_default_settings()` | — |
+| `quick_log_sanitize_settings(array $raw, ?array $type_stores = null)` | Làm sạch cấu hình. `$type_stores` = type_key => [store_key…] từ registry của site; bỏ trống thì giữ nguyên phần types đã lưu (đọc ở request không nạp registry). Hàm thuần — test… |
+| `quick_log_get_settings()` | — |
+
+### `woocommerce/orders/quick-log/quick-log.php`
+
+📝 Ghi nhật ký (site bán hàng) — ADAPTER cho lõi dùng chung: bản ghi = đơn WooCommerce, chỗ ghi = ghi chú nội bộ của đơn (thean_order_add_flow_note, như 📝 Ghi chú → Nội bộ trên b…
+
+| Hàm | Mô tả |
+|---|---|
+| `quick_log_enabled_types()` | Loại bản ghi của site bán hàng: chỉ đơn WooCommerce. |
+| `quick_log_resolve(string $type_key, int $id)` | Đơn đích đã kiểm: tồn tại (không phải hoàn tiền) + người này quản lý WooCommerce. |
+| `quick_log_ecom_order_title(WC_Order $order)` | "Tên khách · trạng thái · tổng" cho dòng kết quả / bản ghi đã chọn. |
+| `quick_log_write(array $rec, string $body)` | Ghi vào ghi chú nội bộ của đơn — cùng hàm với 📝 Ghi chú → Nội bộ (order-flow-notes.php, nạp mọi request). |
+| `quick_log_site_actor()` | Tên người ghi — WooCommerce lưu tên hiển thị của người thêm ghi chú. |
+| `quick_log_site_search(string $q, string $filter, array $allowed)` | Tìm đơn: đúng cú pháp + truy vấn + giới hạn tốc độ + cache của ô tìm đơn (/sdt, /id, /sp…; 30 ngày, ID toàn bộ). |
+| `quick_log_ecom_load_ai()` | — |
+| `quick_log_site_ai_enabled()` | — |
+| `quick_log_site_ai(string $record_label, string $prompt, array $documents, array $entity)` | ✨ AI qua theme_ai_* (provider / model mặc định của site, tự chuyển AI khác khi lỗi / hết lượt). Prompt từ lõi. |
+| `quick_log_ecom_render_page()` | Trang HTML độc lập (như các trang công cụ của /quan-ly-don): khung lõi + CSS/JS lõi + kiểu nút của site. |
 
 ### `woocommerce/orders/shortcode-order-status-change.php`
 

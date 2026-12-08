@@ -6,6 +6,7 @@
     var orders = document.getElementById('thean-ous-orders-panel');
     var products = document.getElementById('thean-ous-products-panel');
     var create = document.getElementById('thean-ous-create-panel');
+    var qlog = document.getElementById('thean-ous-log-panel'); // 📝 Nhật ký (quick-log/boot.php): iframe trang khung ghi nhật ký
     var exports = document.getElementById('thean-ous-exports-panel');
     var sepay = document.getElementById('thean-ous-sepay-panel');
     var ship = document.getElementById('thean-ous-ship-panel'); // 🚚 Đối soát vận chuyển (tab con: hub Tiêu chuẩn / Ahamove + Shopee nội bộ)
@@ -17,6 +18,7 @@
     orders.parentNode.insertBefore(products, orders.nextSibling);
     if (exports) products.parentNode.insertBefore(exports, products.nextSibling);
     if (create) products.parentNode.insertBefore(create, products);
+    if (qlog) products.parentNode.insertBefore(qlog, products);
     if (sepay) (exports || products).parentNode.insertBefore(sepay, (exports || products).nextSibling);
     if (ship) (sepay || exports || products).parentNode.insertBefore(ship, (sepay || exports || products).nextSibling);
     if (shopee) orders.parentNode.insertBefore(shopee, orders.nextSibling);
@@ -24,6 +26,7 @@
     var current = 'orders', sepayDirty = false;
     var tools = {
         create: { panel: create, key: 'create', param: 'thean_create_tool' },
+        log: { panel: qlog, key: 'log', param: 'thean_log_tool' },
         products: { panel: products, key: 'info', param: 'thean_product_tool' },
         exports: { panel: exports, key: 'export_review', param: 'thean_export_tool' },
         sepay: { panel: sepay, key: 'queue', param: 'thean_sepay_tool' },

@@ -567,6 +567,13 @@ function tpc_loader_modules()
             'paths' => ['/quan-ly-don'],
         ],
         [
+            // 📝 Ghi nhật ký: trang khung /quan-ly-don/?thean_quick_log=1 (iframe của tab 📝 Nhật ký) + 6 AJAX (tiền tố QUICK_LOG_ECOM_AJAX_PREFIX).
+            'id' => 'quick_log',
+            'file' => 'custom-functions/woocommerce/orders/quick-log/quick-log.php',
+            'paths' => ['/quan-ly-don'],
+            'ajax_actions' => ['thean_quick_log_search', 'thean_quick_log_record', 'thean_quick_log_upload', 'thean_quick_log_ai', 'thean_quick_log_preview', 'thean_quick_log_commit'],
+        ],
+        [
             // Tìm đơn nhanh ở danh sách đơn admin (UI nạp qua core/admin.php) — HPOS + legacy.
             'id' => 'order_universal_search',
             'file' => 'custom-functions/woocommerce/orders/order-universal-search.php',

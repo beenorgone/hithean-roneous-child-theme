@@ -2148,6 +2148,9 @@ function thean_ous_render_ui(): void
             <?php if (function_exists('thean_order_portal_is_route') && thean_order_portal_is_route()) : ?>
                 <button type="button" id="thean-workspace-create" role="tab" aria-controls="thean-ous-create-panel" aria-selected="false" tabindex="-1" data-order-workspace="create">＋ Tạo đơn</button>
             <?php endif; ?>
+            <?php if (function_exists('quick_log_ecom_tab_visible') && quick_log_ecom_tab_visible()) : // quick-log/boot.php ?>
+                <button type="button" id="thean-workspace-log" role="tab" aria-controls="thean-ous-log-panel" aria-selected="false" tabindex="-1" data-order-workspace="log">📝 Nhật ký</button>
+            <?php endif; ?>
             <button type="button" id="thean-workspace-products" role="tab" aria-controls="thean-ous-products-panel" aria-selected="false" tabindex="-1" data-order-workspace="products">📦 Sản phẩm - Tư vấn</button>
             <?php if (current_user_can('manage_woocommerce')) : ?>
                 <button type="button" id="thean-workspace-exports" role="tab" aria-controls="thean-ous-exports-panel" aria-selected="false" tabindex="-1" data-order-workspace="exports">📤 Xuất kho</button>
@@ -2237,6 +2240,7 @@ function thean_ous_render_ui(): void
 
     <section id="thean-ous-orders-panel" role="tabpanel" aria-labelledby="thean-workspace-orders"></section>
     <?php if (function_exists('thean_order_portal_render_create_tab')) thean_order_portal_render_create_tab(); ?>
+    <?php if (function_exists('quick_log_ecom_render_tab')) quick_log_ecom_render_tab(); ?>
     <?php thean_order_render_product_workspace(); ?>
     <?php thean_order_render_export_workspace(); ?>
     <?php if (function_exists('thean_order_portal_render_sepay_tab')) thean_order_portal_render_sepay_tab(); ?>
@@ -2246,6 +2250,9 @@ function thean_ous_render_ui(): void
         <button type="button" data-order-workspace="orders" aria-pressed="true">📋 Website <b data-thean-foot-count hidden></b></button>
         <?php if (function_exists('thean_order_portal_is_route') && thean_order_portal_is_route()) : ?>
             <button type="button" data-order-workspace="create" aria-pressed="false">＋ Tạo đơn</button>
+        <?php endif; ?>
+        <?php if (function_exists('quick_log_ecom_tab_visible') && quick_log_ecom_tab_visible()) : ?>
+            <button type="button" data-order-workspace="log" aria-pressed="false">📝 Nhật ký</button>
         <?php endif; ?>
         <button type="button" data-order-workspace="products" aria-pressed="false" title="Sản phẩm - Tư vấn">📦 SP - Tư vấn</button>
         <?php if (current_user_can('manage_woocommerce')) : ?>

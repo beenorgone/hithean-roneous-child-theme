@@ -1,8 +1,22 @@
 # Standalone order workspace
 
 `/quan-ly-don/` provides the existing order board, search, quick actions, product
-and export tools, plus a **Tạo đơn** tab. Theanmarket also retains its Shopee
+and export tools, plus **Tạo đơn** and **📝 Nhật ký** tabs. Theanmarket also retains its Shopee
 workspace; Hithean retains its own metadata and action adapters.
+
+## 📝 Nhật ký tab
+
+- `quick-log/boot.php` (required by `order-ops-step.php`, every request): settings
+  (Cài đặt ERP → Xử lý đơn → 📝 Ghi nhật ký, **on by default**), the tab panel and
+  the `quick_log_ai` AI feature. Visible to `manage_woocommerce` only.
+- The tab iframes `/quan-ly-don/?thean_quick_log=1` (`quick-log/quick-log.php`,
+  module-loader path `/quan-ly-don` + AJAX `thean_quick_log_*`): search an order with
+  the board's own search syntax → text + images (✨ AI, 📋 short report) → preview →
+  write an **internal order note** via `thean_order_add_flow_note()`. Nothing is sent
+  to the customer or to Lark/Telegram.
+- `quick-log/core/` and `quick-log/assets/` are copied from ivarvietnam
+  (`php tools/quick-log-sync.php` there) — do not edit here. `boot.php`,
+  `quick-log.php` and `tests/quick-log.php` are identical theanmarket → hithean.
 
 ## Loading and access
 
