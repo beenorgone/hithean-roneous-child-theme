@@ -33,6 +33,9 @@
 .quick-log__msg.is-ok { color: var(--erp-color-success, #15803d); }
 .quick-log__where { margin: 0; }
 .quick-log__entry { margin: 0; padding: 10px 12px; max-height: 320px; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; border: 1px solid var(--erp-color-border, #dfe5ee); border-radius: var(--erp-radius-md, 6px); background: var(--erp-color-surface-muted, #f8fafc); font: inherit; line-height: 1.5; }
+.quick-log__notify { margin: 0; padding: 6px 10px 8px; border: 1px solid var(--erp-color-border, #dfe5ee); border-radius: var(--erp-radius-md, 6px); }
+.quick-log__notify legend { padding: 0 4px; font-weight: 600; }
+.quick-log__notify-list { display: flex; flex-wrap: wrap; gap: 6px 14px; }
 .quick-log__done .quick-log__msg { font-size: var(--erp-fs-md, 14px); }
 @media (max-width: 600px) {
     .quick-log { padding: 8px; }

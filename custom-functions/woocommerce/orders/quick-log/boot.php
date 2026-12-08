@@ -7,7 +7,8 @@
  * GIỐNG HỆT theanmarket ↔ hithean (bản gốc: theanmarket). Lõi core/ + assets/quick-log.* chép từ ivarvietnam bằng
  * `php tools/quick-log-sync.php` của repo ivarvietnam — đừng sửa ở đây. Plan: ivarvietnam plans/quick-log.md (P4).
  *
- * Mặc định BẬT (QUICK_LOG_DEFAULT_ENABLED): tab chỉ ghi ghi chú nội bộ vào đơn, không gửi khách, không gửi kênh.
+ * Mặc định BẬT (QUICK_LOG_DEFAULT_ENABLED): tab chỉ ghi ghi chú nội bộ vào đơn, không gửi khách. Báo kênh (Ops Notify)
+ * chỉ hiện khi admin bật "Cho gửi tay" cho kênh ở 🔔 Thông báo; tick sẵn theo chủ đề quick_log.note.
  * Tắt ở Cài đặt ERP → Xử lý đơn → 📝 Ghi nhật ký.
  *
  * @package quick-log

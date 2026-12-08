@@ -15,7 +15,8 @@
         msg: $('[data-ql-msg]'), preview: $('[data-ql-preview]'), where: $('[data-ql-where]'), entry: $('[data-ql-entry]'),
         imagesNote: $('[data-ql-images-note]'), confirmMsg: $('[data-ql-confirm-msg]'), back: $('[data-ql-back]'),
         commit: $('[data-ql-commit]'), doneMsg: $('[data-ql-done-msg]'), doneLink: $('[data-ql-done-link]'),
-        again: $('[data-ql-again]'), close: $('[data-ql-close]')
+        again: $('[data-ql-again]'), close: $('[data-ql-close]'),
+        notify: $('[data-ql-notify]'), notifyList: $('[data-ql-notify-list]'), notifyNote: $('[data-ql-notify-note]')
     };
 
     var state = { record: null, images: [], uploading: 0, uid: newUid(), searchSeq: 0 };
@@ -58,13 +59,37 @@
         state.record = rec;
         el.picked.hidden = !rec;
         el.search.hidden = !!rec;
-        if (!rec) { el.q.focus(); return; }
+        if (!rec) { if (el.notify) el.notify.hidden = true; el.q.focus(); return; }
         el.pickedType.textContent = rec.typeLabel;
         el.pickedLink.textContent = rec.code + ' — ' + rec.title;
         el.pickedLink.href = rec.url;
         el.pickedWhere.textContent = 'Ghi vào: ' + rec.where;
+        renderNotify(rec.notify || {});
         el.results.hidden = true;
         el.text.focus();
+    }
+
+    // ─── 📣 Báo kênh (Ops Notify): kênh người này được gửi tay; tick sẵn kênh chỉ định của chủ đề ──────────────
+    function renderNotify(n) {
+        if (!el.notify) return;
+        el.notifyList.innerHTML = '';
+        var chans = n.channels || [], def = n['default'] || [];
+        chans.forEach(function (c) {
+            var lab = document.createElement('label');
+            lab.className = 'quick-log__check';
+            var cb = document.createElement('input');
+            cb.type = 'checkbox';
+            cb.value = c.id;
+            cb.checked = def.indexOf(c.id) >= 0;
+            lab.append(cb, document.createTextNode(' ' + c.label));
+            el.notifyList.appendChild(lab);
+        });
+        el.notify.hidden = !chans.length;
+    }
+    function pickedChannels() {
+        if (!el.notifyList) return '';
+        return Array.prototype.filter.call(el.notifyList.querySelectorAll('input'), function (cb) { return cb.checked; })
+            .map(function (cb) { return cb.value; }).join(',');
     }
 
     function loadRecord(token) {
@@ -212,7 +237,8 @@
             record: state.record ? state.record.token : '',
             text: el.text.value,
             report: el.report.checked ? '1' : '',
-            images: imageIds()
+            images: imageIds(),
+            channels: pickedChannels()
         };
     }
 
@@ -226,6 +252,10 @@
                 el.entry.textContent = data.entry;
                 el.imagesNote.hidden = !data.images;
                 el.imagesNote.textContent = data.images ? data.images + ' ảnh đính kèm bằng link trong ghi chú.' : '';
+                if (el.notifyNote) {
+                    el.notifyNote.hidden = !(data.notify && data.notify.length);
+                    el.notifyNote.textContent = data.notify && data.notify.length ? '📣 Báo kênh: ' + data.notify.join(', ') + ' (sau khi ghi xong)' : '';
+                }
                 say(el.confirmMsg, '');
                 say(el.msg, '');
                 show('confirm');
@@ -244,7 +274,7 @@
         data.uid = state.uid;
         post(cfg.actions.commit, data)
             .then(function (res) {
-                say(el.doneMsg, '✅ ' + res.message + (res.duplicate ? ' (đã ghi ở lần bấm trước)' : ''), 'ok');
+                say(el.doneMsg, '✅ ' + res.message + (res.duplicate ? ' (đã ghi ở lần bấm trước)' : '') + (res.notify_error ? ' ⚠️ ' + res.notify_error + ' — ghi chú vẫn đã lưu.' : ''), res.notify_error ? 'error' : 'ok');
                 el.doneLink.href = res.record.url;
                 show('done');
             })

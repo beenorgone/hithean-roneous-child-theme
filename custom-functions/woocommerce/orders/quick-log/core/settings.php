@@ -134,3 +134,22 @@ add_action(QUICK_LOG_CLEANUP_HOOK, static function (): void {
         }
     }
 });
+
+/*
+ * Báo kênh khi ghi (plans/quick-log.md §3.2, Ops Notify): chủ đề `quick_log.note` — kênh chỉ định ở 🔔 Thông báo được
+ * tick sẵn trong popup; người ghi chỉ chọn được kênh admin bật "Cho gửi tay" cho vai trò của họ. Site đổi chủ đề cho
+ * một loại bản ghi qua filter `quick_log_notify_topic` (ivar: PO → po.note).
+ */
+add_action('init', static function (): void {
+    if (!function_exists('opsn_topic_register') || !quick_log_get_settings()['enabled']) {
+        return;
+    }
+    opsn_topic_register(QUICK_LOG_NOTIFY_TOPIC, [
+        'label'       => '📝 Ghi nhật ký nhanh',
+        'group'       => 'Ghi nhật ký',
+        'description' => 'Kênh chỉ định ở đây được tick sẵn trong popup 📝 Ghi nhật ký (người ghi bỏ tick được). Kênh chỉ hiện cho người ghi khi bật "Cho gửi tay" ở tab Kênh.',
+        'channels'    => [],
+    ]);
+});
+
+const QUICK_LOG_NOTIFY_TOPIC = 'quick_log.note';

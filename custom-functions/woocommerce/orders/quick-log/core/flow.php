@@ -17,6 +17,69 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
+/** Chủ đề báo kênh của một bản ghi (mặc định quick_log.note; site đổi theo loại qua filter). */
+function quick_log_notify_topic(array $rec): string
+{
+    return (string) apply_filters('quick_log_notify_topic', QUICK_LOG_NOTIFY_TOPIC, $rec);
+}
+
+/**
+ * Kênh người đang ghi được chọn + kênh tick sẵn (chỉ định của chủ đề ∩ được chọn). Ops Notify vắng → không có.
+ *
+ * @return array{channels: array<int,array{id:string,label:string}>, default: string[], topic: string}
+ */
+function quick_log_notify_options(array $rec): array
+{
+    $topic = quick_log_notify_topic($rec);
+    if (!function_exists('opsn_manual_channels_for')) {
+        return ['channels' => [], 'default' => [], 'topic' => $topic];
+    }
+    $allowed = opsn_manual_channels_for(get_current_user_id());
+    $route = function_exists('opsn_route') ? opsn_route($topic) : ['channels' => [], 'active' => false];
+    $default = $route['active'] ? array_values(array_intersect($route['channels'], array_keys($allowed))) : [];
+    $channels = [];
+    foreach ($allowed as $id => $label) {
+        $channels[] = ['id' => (string) $id, 'label' => (string) $label];
+    }
+
+    return ['channels' => $channels, 'default' => $default, 'topic' => $topic];
+}
+
+/**
+ * Kênh người ghi đã chọn: phải nằm trong kênh được chọn của họ. Trả [mã kênh => nhãn] hoặc lỗi.
+ *
+ * @return array<string,string>|WP_Error
+ */
+function quick_log_pick_channels(array $rec, array $picked)
+{
+    $picked = array_values(array_unique(array_filter(array_map('strval', $picked))));
+    if (!$picked) {
+        return [];
+    }
+    $allowed = array_column(quick_log_notify_options($rec)['channels'], 'label', 'id');
+    $bad = array_diff($picked, array_keys($allowed));
+    if ($bad) {
+        return new WP_Error('quick_log_channels', 'Không được báo vào: ' . implode(', ', $bad) . ' — tải lại popup.');
+    }
+
+    return array_intersect_key($allowed, array_flip($picked));
+}
+
+/** Tin báo kênh: nội dung chữ (không định dạng của chỗ ghi) + link bản ghi. */
+function quick_log_notify_message(array $rec, string $text, array $urls, bool $report): array
+{
+    return [
+        'title'  => '📝 ' . $rec['code'] . ' — ' . $rec['title'],
+        'body'   => quick_log_compose(trim(sanitize_textarea_field($text)), $urls),
+        'status' => $report ? 'info' : 'neutral',
+        'url'    => $rec['url'],
+        'facts'  => [
+            ['label' => 'Loại', 'value' => $rec['type_label']],
+            ['label' => 'Người ghi', 'value' => quick_log_site_actor()],
+        ],
+    ];
+}
+
 /** Thông tin bản ghi gửi về popup (không lộ cấu trúc nội bộ). */
 function quick_log_record_payload(array $rec): array
 {
@@ -29,6 +92,7 @@ function quick_log_record_payload(array $rec): array
         'url'       => $rec['url'],
         'typeLabel' => $rec['type_label'],
         'where'     => $rec['store']['label'],
+        'notify'    => quick_log_notify_options($rec),
     ];
 }
 
@@ -82,7 +146,7 @@ function quick_log_build_body(array $rec, string $text, bool $report, array $ima
  *
  * @return array|WP_Error
  */
-function quick_log_preview(string $type_key, int $id, string $text, bool $report, array $image_ids)
+function quick_log_preview(string $type_key, int $id, string $text, bool $report, array $image_ids, array $channels = [])
 {
     $rec = quick_log_resolve($type_key, $id);
     if (is_wp_error($rec)) {
@@ -97,9 +161,14 @@ function quick_log_preview(string $type_key, int $id, string $text, bool $report
         return $built;
     }
     [$body] = $built;
+    $notify = quick_log_pick_channels($rec, $channels);
+    if (is_wp_error($notify)) {
+        return $notify;
+    }
 
     return [
         'record'  => quick_log_record_payload($rec),
+        'notify'  => array_values($notify),
         'where'   => $rec['store']['label'] . ' của ' . $rec['code'],
         'entry'   => quick_log_entry_preview($rec['store']['format'], $body, current_time('Y-m-d H:i:s'), quick_log_site_actor()),
         'images'  => count($images),
@@ -111,7 +180,7 @@ function quick_log_preview(string $type_key, int $id, string $text, bool $report
  *
  * @return array|WP_Error
  */
-function quick_log_commit(string $type_key, int $id, string $text, bool $report, array $image_ids, string $uid)
+function quick_log_commit(string $type_key, int $id, string $text, bool $report, array $image_ids, string $uid, array $channels = [])
 {
     global $wpdb;
     $uid = (string) preg_replace('/[^a-z0-9]/', '', strtolower($uid));
@@ -139,6 +208,10 @@ function quick_log_commit(string $type_key, int $id, string $text, bool $report,
         if (is_wp_error($built)) {
             return $built;
         }
+        $notify = quick_log_pick_channels($rec, $channels);
+        if (is_wp_error($notify)) {
+            return $notify;
+        }
         $written = quick_log_write($rec, $built[0]);
         if (is_wp_error($written)) {
             error_log(sprintf('[quick-log] ghi %s:%d lỗi: %s', $type_key, $id, $written->get_error_message()));
@@ -155,6 +228,19 @@ function quick_log_commit(string $type_key, int $id, string $text, bool $report,
             'record'  => quick_log_record_payload($rec),
             'message' => 'Đã ghi vào ' . $rec['store']['label'] . ' của ' . $rec['code'] . '.',
         ];
+        // Báo kênh SAU khi đã ghi: gửi lỗi không làm mất ghi chú, chỉ báo trong popup (+ nhật ký 🔔 của Ops Notify).
+        if ($notify && function_exists('opsn_send_to_channels')) {
+            $sent = opsn_send_to_channels(array_keys($notify), quick_log_notify_message($rec, $text, $built[1], $report), quick_log_notify_topic($rec));
+            $ok = array_intersect_key($notify, array_flip((array) $sent['delivered']));
+            $result['notified'] = array_values($ok);
+            if ($ok) {
+                $result['message'] .= ' Đã báo: ' . implode(', ', $ok) . '.';
+            }
+            if ($sent['errors']) {
+                $result['notify_error'] = 'Báo kênh lỗi: ' . implode('; ', $sent['errors']);
+                error_log(sprintf('[quick-log] báo kênh %s:%d lỗi: %s', $type_key, $id, implode('; ', $sent['errors'])));
+            }
+        }
         set_transient($key, $result, 10 * MINUTE_IN_SECONDS);
 
         return $result;

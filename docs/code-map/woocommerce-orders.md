@@ -4,7 +4,7 @@
 
 > Đơn hàng: trạng thái, số đơn, khóa đơn cũ, bước vận hành + board "Cần xử lý", bảng điều phối, tìm đơn, /quan-ly-don, HPOS, VAT, xuất kho + Lark.
 
-48 file · ~14.000 dòng · 559 hàm (68% có docblock)
+48 file · ~14.100 dòng · 564 hàm (68% có docblock)
 
 [← Mục lục bản đồ code](README.md)
 
@@ -57,6 +57,7 @@ Module khác móc vào đây để thêm hành vi — đổi tên là gãy im l�
 
 | Hook | File |
 |---|---|
+| `quick_log_notify_topic` | flow.php |
 | `thean_hpos_read_private_keys` | order-hpos-compat.php |
 | `thean_legacy_meta_keys` | order-legacy-meta-sync.php |
 | `thean_ops_excluded_statuses` | order-ops-step.php |
@@ -69,7 +70,7 @@ Module khác móc vào đây để thêm hành vi — đổi tên là gãy im l�
 
 ## Hook khu này lắng nghe
 
-`acp/column/value` · `acp/storage_model/meta` · `add_meta_boxes` · `added_post_meta` · `admin_body_class` ×2 · `admin_enqueue_scripts` ×4 · `admin_footer` ×10 · `admin_head` ×2 · `admin_init` ×4 · `admin_menu` · `admin_notices` · `admin_print_footer_scripts` · `child_theme_lark_settings_fields` · `child_theme_lark_settings_save` · `cron_schedules` · `current_screen` · `deleted_post_meta` ×2 · `devvn_ghtk_create_order_products` ×2 · `disable_months_dropdown` · `edit_form_top` · `eim_is_internal_order` · `get_post_metadata` · `hithean_export_ai_check_async` · `hithean_export_ai_check_completed` · `hithean_export_lark_alert_async` · `hithean_export_lark_batch_async` · `hithean_export_lark_notify_async` · `hithean_export_lark_remind_async` · `hithean_warehouse_export_confirmed` · `init` ×4 · `manage_posts_extra_tablenav` · `mkh_order_is_internal` · `order_edit_form_top` · `post_class` · `posts_pre_query` · `quick_log_cleanup_pending` · `redirect_post_location` · `request` · `rwmb_field_meta` · `rwmb_meta_boxes` · `rwmb_warehouse_export_images_value` · `save_post_shop_order` · `shutdown` ×3 · `template_redirect` ×3 · `thean_expiry_digest` · `thean_expiry_order_check` · `thean_ops_step_backfill` · `thean_ops_step_sweep` · `thean_order_issues_changed` · `thean_order_issues_scan` · `theme_ai_feature_registry` ×2 · `updated_post_meta` · `wc_order_statuses` · `woocommerce_admin_order_actions` ×4 · `woocommerce_admin_order_actions_end` · `woocommerce_admin_order_actions_start` · `woocommerce_after_order_object_save` ×3 · `woocommerce_before_order_itemmeta` · `woocommerce_before_order_object_save` ×4 · `woocommerce_hpos_pre_query` · `woocommerce_new_order` · `woocommerce_order_list_table_extra_tablenav` · `woocommerce_order_list_table_prepare_items_query_args` · `woocommerce_order_number` · `woocommerce_order_status_changed` ×3 · `woocommerce_order_status_failed` · `woocommerce_order_status_on-hold` · `woocommerce_order_status_packaging` · `woocommerce_order_status_processing` · `woocommerce_order_status_received-payment` · `woocommerce_order_status_shipping` · `woocommerce_order_statuses_that_restore_stock` · `woocommerce_process_shop_order_meta` · `woocommerce_thankyou` · `woocommerce_update_order` · `wp_enqueue_scripts` · `wp_footer` ×3 · `⟨$hook⟩` · `⟨$thean_hpc_hook⟩` · `⟨$thean_lms_hook⟩` · `⟨$thean_ops_hook⟩` ×2 · `⟨'wp_ajax_' . $action⟩`
+`acp/column/value` · `acp/storage_model/meta` · `add_meta_boxes` · `added_post_meta` · `admin_body_class` ×2 · `admin_enqueue_scripts` ×4 · `admin_footer` ×10 · `admin_head` ×2 · `admin_init` ×4 · `admin_menu` · `admin_notices` · `admin_print_footer_scripts` · `child_theme_lark_settings_fields` · `child_theme_lark_settings_save` · `cron_schedules` · `current_screen` · `deleted_post_meta` ×2 · `devvn_ghtk_create_order_products` ×2 · `disable_months_dropdown` · `edit_form_top` · `eim_is_internal_order` · `get_post_metadata` · `hithean_export_ai_check_async` · `hithean_export_ai_check_completed` · `hithean_export_lark_alert_async` · `hithean_export_lark_batch_async` · `hithean_export_lark_notify_async` · `hithean_export_lark_remind_async` · `hithean_warehouse_export_confirmed` · `init` ×5 · `manage_posts_extra_tablenav` · `mkh_order_is_internal` · `order_edit_form_top` · `post_class` · `posts_pre_query` · `quick_log_cleanup_pending` · `redirect_post_location` · `request` · `rwmb_field_meta` · `rwmb_meta_boxes` · `rwmb_warehouse_export_images_value` · `save_post_shop_order` · `shutdown` ×3 · `template_redirect` ×3 · `thean_expiry_digest` · `thean_expiry_order_check` · `thean_ops_step_backfill` · `thean_ops_step_sweep` · `thean_order_issues_changed` · `thean_order_issues_scan` · `theme_ai_feature_registry` ×2 · `updated_post_meta` · `wc_order_statuses` · `woocommerce_admin_order_actions` ×4 · `woocommerce_admin_order_actions_end` · `woocommerce_admin_order_actions_start` · `woocommerce_after_order_object_save` ×3 · `woocommerce_before_order_itemmeta` · `woocommerce_before_order_object_save` ×4 · `woocommerce_hpos_pre_query` · `woocommerce_new_order` · `woocommerce_order_list_table_extra_tablenav` · `woocommerce_order_list_table_prepare_items_query_args` · `woocommerce_order_number` · `woocommerce_order_status_changed` ×3 · `woocommerce_order_status_failed` · `woocommerce_order_status_on-hold` · `woocommerce_order_status_packaging` · `woocommerce_order_status_processing` · `woocommerce_order_status_received-payment` · `woocommerce_order_status_shipping` · `woocommerce_order_statuses_that_restore_stock` · `woocommerce_process_shop_order_meta` · `woocommerce_thankyou` · `woocommerce_update_order` · `wp_enqueue_scripts` · `wp_footer` ×3 · `⟨$hook⟩` · `⟨$thean_hpc_hook⟩` · `⟨$thean_lms_hook⟩` · `⟨$thean_ops_hook⟩` ×2 · `⟨'wp_ajax_' . $action⟩`
 
 ## File
 
@@ -766,6 +767,7 @@ Popup widget hub [eim_payment_hub] dùng chung cho mọi màn xác nhận thanh 
 | `quick_log_ajax_search()` | Tìm bản ghi: truy vấn tìm sẵn có của site (adapter), chỉ trong các loại có chỗ ghi + đang bật. |
 | `quick_log_ajax_record_info()` | Bản ghi điền sẵn / vừa chọn: kiểm quyền + cho biết sẽ ghi vào đâu. |
 | `quick_log_ajax_upload()` | — |
+| `quick_log_ajax_channels()` | Kênh báo đã tick (chuỗi `id,id`; mã kênh không có dấu phẩy). Kiểm quyền ở quick_log_pick_channels(). |
 | `quick_log_ajax_preview()` | — |
 | `quick_log_ajax_commit()` | — |
 | `quick_log_ajax_ai()` | ✨ AI: gọn ghi chú + báo cáo 4 ý từ text + ảnh ĐÃ tải lên popup (đọc từ đĩa, không gửi file lần hai). |
@@ -776,11 +778,15 @@ Popup widget hub [eim_payment_hub] dùng chung cho mọi màn xác nhận thanh 
 
 | Hàm | Mô tả |
 |---|---|
+| `quick_log_notify_topic(array $rec)` | Chủ đề báo kênh của một bản ghi (mặc định quick_log.note; site đổi theo loại qua filter). |
+| `quick_log_notify_options(array $rec)` | Kênh người đang ghi được chọn + kênh tick sẵn (chỉ định của chủ đề ∩ được chọn). Ops Notify vắng → không có. |
+| `quick_log_pick_channels(array $rec, array $picked)` | Kênh người ghi đã chọn: phải nằm trong kênh được chọn của họ. Trả [mã kênh => nhãn] hoặc lỗi. |
+| `quick_log_notify_message(array $rec, string $text, array $urls, bool $report)` | Tin báo kênh: nội dung chữ (không định dạng của chỗ ghi) + link bản ghi. |
 | `quick_log_record_payload(array $rec)` | Thông tin bản ghi gửi về popup (không lộ cấu trúc nội bộ). |
 | `quick_log_pending_images(array $ids)` | Ảnh đã tải lên popup bởi chính người này, chưa ghi vào đâu. ID lạ / của người khác → lỗi. |
 | `quick_log_build_body(array $rec, string $text, bool $report, array $image_ids)` | Dựng nội dung theo chỗ ghi của bản ghi. Trả [thân đã định dạng, link ảnh]. |
-| `quick_log_preview(string $type_key, int $id, string $text, bool $report, array $image_ids)` | Xem trước: đúng chuỗi sẽ ghi + nơi ghi. Không ghi, không gửi. |
-| `quick_log_commit(string $type_key, int $id, string $text, bool $report, array $image_ids, string $uid)` | Ghi thật. `$uid` = mã một lần mở popup: bấm lại / mạng chập chờn không ghi hai lần. |
+| `quick_log_preview(string $type_key, int $id, string $text, bool $report, array $image_ids, array $channels…)` | Xem trước: đúng chuỗi sẽ ghi + nơi ghi. Không ghi, không gửi. |
+| `quick_log_commit(string $type_key, int $id, string $text, bool $report, array $image_ids, string $uid, arr…)` | Ghi thật. `$uid` = mã một lần mở popup: bấm lại / mạng chập chờn không ghi hai lần. |
 | `quick_log_upload_image(string $field)` | Tải một ảnh lên Media cho popup (chưa gắn bản ghi; cờ chờ để cron dọn nếu bỏ dở). |
 
 ### `woocommerce/orders/quick-log/core/format.php`

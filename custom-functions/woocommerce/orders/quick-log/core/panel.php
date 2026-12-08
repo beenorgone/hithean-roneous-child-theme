@@ -68,6 +68,11 @@ function quick_log_panel_render(array $o): void
             </div>
             <?php endif; ?>
 
+            <fieldset class="quick-log__notify" data-ql-notify hidden>
+                <legend>📣 Báo kênh <span class="quick-log__muted">(không bắt buộc)</span></legend>
+                <div class="quick-log__notify-list" data-ql-notify-list></div>
+            </fieldset>
+
             <p class="quick-log__msg" data-ql-msg role="alert"></p>
             <div class="quick-log__foot">
                 <button type="button" class="erp-btn erp-btn--primary" data-ql-preview>👁 Xem trước</button>
@@ -78,6 +83,7 @@ function quick_log_panel_render(array $o): void
             <p class="quick-log__where">Ghi vào: <strong data-ql-where></strong></p>
             <pre class="quick-log__entry" data-ql-entry></pre>
             <p class="quick-log__muted" data-ql-images-note hidden></p>
+            <p class="quick-log__where" data-ql-notify-note hidden></p>
             <p class="quick-log__msg" data-ql-confirm-msg role="alert"></p>
             <div class="quick-log__foot">
                 <button type="button" class="erp-btn erp-btn--secondary" data-ql-back>✏ Sửa lại</button>

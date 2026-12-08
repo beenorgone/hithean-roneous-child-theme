@@ -121,11 +121,18 @@ function quick_log_ajax_upload(): void
     quick_log_ajax_send(quick_log_upload_image('file'));
 }
 
+/** Kênh báo đã tick (chuỗi `id,id`; mã kênh không có dấu phẩy). Kiểm quyền ở quick_log_pick_channels(). */
+function quick_log_ajax_channels(): array
+{
+    $raw = sanitize_text_field((string) wp_unslash($_POST['channels'] ?? '')); // phpcs:ignore WordPress.Security.NonceVerification.Missing -- quick_log_ajax_guard()
+    return array_values(array_filter(array_map('trim', explode(',', $raw))));
+}
+
 function quick_log_ajax_preview(): void
 {
     quick_log_ajax_guard();
     [$type, $id] = quick_log_ajax_record();
-    quick_log_ajax_send(quick_log_preview($type, $id, (string) wp_unslash($_POST['text'] ?? ''), !empty($_POST['report']), quick_log_ajax_image_ids()));
+    quick_log_ajax_send(quick_log_preview($type, $id, (string) wp_unslash($_POST['text'] ?? ''), !empty($_POST['report']), quick_log_ajax_image_ids(), quick_log_ajax_channels()));
 }
 
 function quick_log_ajax_commit(): void
@@ -138,7 +145,8 @@ function quick_log_ajax_commit(): void
         (string) wp_unslash($_POST['text'] ?? ''),
         !empty($_POST['report']),
         quick_log_ajax_image_ids(),
-        sanitize_text_field((string) wp_unslash($_POST['uid'] ?? ''))
+        sanitize_text_field((string) wp_unslash($_POST['uid'] ?? '')),
+        quick_log_ajax_channels()
     ));
 }
 
