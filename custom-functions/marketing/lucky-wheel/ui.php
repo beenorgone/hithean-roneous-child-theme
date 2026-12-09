@@ -1317,6 +1317,10 @@ function thean_lw_create_coupon(array $reward, array $contact, array $claim_iden
         $coupon->set_email_restrictions([$contact['value']]);
     }
 
+    if (!empty($reward['product_ids'])) {
+        $coupon->set_product_ids(array_map('absint', (array) $reward['product_ids']));
+    }
+
     switch ($reward['type']) {
         case 'percent':
             $coupon->set_discount_type('percent');

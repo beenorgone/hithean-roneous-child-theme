@@ -380,6 +380,15 @@ function thean_lw_normalize_reward(array $reward): ?array
         $normalized['wheel_label'] = $wheel_label;
     }
 
+    // Mã chỉ áp cho các sản phẩm này (coupon WooCommerce product_ids): giỏ phải có ít nhất một sản phẩm,
+    // fixed_cart chỉ trừ trên dòng của sản phẩm đó (tối đa bằng giá trị dòng).
+    if (in_array($type, ['percent', 'fixed_cart'], true)) {
+        $product_ids = thean_lw_normalize_positive_ids($reward['product_ids'] ?? []);
+        if (!empty($product_ids)) {
+            $normalized['product_ids'] = $product_ids;
+        }
+    }
+
     if ($type === 'buy_x_get_y') {
         $buy_product_ids = thean_lw_normalize_positive_ids($reward['buy_product_ids'] ?? []);
         $gift_product_id = absint($reward['gift_product_id'] ?? 0);
@@ -460,6 +469,72 @@ function thean_lw_active_rewards(): array
 
     return array_values($segments);
 }
+
+/**
+ * Trần giảm (max_value) cho mã vòng quay loại percent. WooCommerce không có "giảm tối đa", nên khi
+ * phần trăm × giá trị giỏ vượt trần thì coupon được tính như fixed_cart = trần (đúng số tròn, không lệch
+ * do làm tròn từng dòng). Chỉ đọc cấu hình đã chụp vào coupon lúc nhận mã (_thean_lw_reward_config).
+ * Nạp ở file gốc (không ở ui.php) để chạy cả khi nhân viên tạo đơn hộ qua giỏ hàng trong admin-ajax.
+ *
+ * @return array{0:string,1:float}|null [discount_type, amount] khi trần có hiệu lực; null = giữ nguyên.
+ */
+function thean_lw_capped_percent_override($coupon): ?array
+{
+    static $busy = false;
+
+    if ($busy || !$coupon instanceof WC_Coupon || !function_exists('WC') || !WC()->cart) {
+        return null;
+    }
+
+    $busy = true;
+    try {
+        if ($coupon->get_discount_type('edit') !== 'percent') {
+            return null;
+        }
+
+        $config = json_decode((string) $coupon->get_meta('_thean_lw_reward_config', true), true);
+        if (!is_array($config) || ($config['type'] ?? '') !== 'percent') {
+            return null;
+        }
+
+        $cap = (float) ($config['max_value'] ?? 0);
+        $percent = (float) $coupon->get_amount('edit');
+        if ($cap <= 0 || $percent <= 0) {
+            return null;
+        }
+
+        // Cùng cơ sở WC_Discounts dùng cho percent: giá dòng (gồm thuế nếu giá đã gồm thuế).
+        // Mã giới hạn product_ids thì chỉ tính trên các dòng của sản phẩm đó.
+        $product_ids = array_map('absint', (array) $coupon->get_product_ids('edit'));
+        $with_tax = wc_prices_include_tax();
+        $base = 0.0;
+        foreach (WC()->cart->get_cart() as $item) {
+            if ($product_ids && !array_intersect($product_ids, [absint($item['product_id'] ?? 0), absint($item['variation_id'] ?? 0)])) {
+                continue;
+            }
+            $base += (float) ($item['line_subtotal'] ?? 0) + ($with_tax ? (float) ($item['line_subtotal_tax'] ?? 0) : 0.0);
+        }
+
+        return $base * $percent / 100 > $cap ? ['fixed_cart', $cap] : null;
+    } finally {
+        $busy = false;
+    }
+}
+
+function thean_lw_filter_capped_percent_type($type, $coupon)
+{
+    $override = thean_lw_capped_percent_override($coupon);
+    return $override !== null ? $override[0] : $type;
+}
+
+function thean_lw_filter_capped_percent_amount($amount, $coupon)
+{
+    $override = thean_lw_capped_percent_override($coupon);
+    return $override !== null ? $override[1] : $amount;
+}
+
+add_filter('woocommerce_coupon_get_discount_type', 'thean_lw_filter_capped_percent_type', 10, 2);
+add_filter('woocommerce_coupon_get_amount', 'thean_lw_filter_capped_percent_amount', 10, 2);
 
 function thean_lw_is_feature_ajax_request(): bool
 {

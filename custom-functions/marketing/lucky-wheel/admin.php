@@ -311,7 +311,9 @@ function thean_lw_render_admin_page(): void
                     <td>
                         <textarea class="large-text code" rows="18" name="<?php echo esc_attr(THEAN_LW_OPTION_KEY); ?>[rewards_json]"><?php echo esc_textarea((string) $settings['rewards_json']); ?></textarea>
                         <p class="description">
-                            Field hỗ trợ: <code>id</code>, <code>label</code>, <code>type</code>, <code>amount</code>, <code>frequency</code>, <code>min_cart</code>, <code>max_value</code>, <code>wheel_label</code>, <code>active</code>.
+                            Field hỗ trợ: <code>id</code>, <code>label</code>, <code>type</code>, <code>amount</code>, <code>frequency</code>, <code>min_cart</code>, <code>max_value</code>, <code>wheel_label</code>, <code>active</code>, <code>product_ids</code>.
+                            <br>
+                            <code>max_value</code> với <code>percent</code> = giảm tối đa (VD 20%, tối đa 100.000đ). <code>product_ids</code> (chỉ <code>percent</code>/<code>fixed_cart</code>) = mã chỉ áp cho các sản phẩm đó, VD <code>{"type":"fixed_cart","amount":450000,"min_cart":1250000,"product_ids":[6238]}</code>.
                             <br>
                             <code>type</code> nhận các giá trị: <code>percent</code>, <code>fixed_cart</code>, <code>free_shipping</code>, <code>shipping_cap</code>, <code>buy_x_get_y</code>, <code>taxonomy_quantity_discount</code>.
                             <br>

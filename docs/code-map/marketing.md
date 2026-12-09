@@ -4,7 +4,7 @@
 
 > Marketing: popup, thanh menu đáy + "Ưu đãi của tôi", vòng quay may mắn, CRO landing agent (chạy theo lịch).
 
-6 file · ~1.600 dòng · 105 hàm (20% có docblock)
+6 file · ~1.700 dòng · 108 hàm (20% có docblock)
 
 [← Mục lục bản đồ code](README.md)
 
@@ -37,7 +37,7 @@ Module khác móc vào đây để thêm hành vi — đổi tên là gãy im l�
 
 ## Hook khu này lắng nghe
 
-`admin_enqueue_scripts` · `admin_menu` · `body_class` · `hithean_cro_landing_weekly` · `hithean_offers_boundary` · `hithean_offers_weekly` · `hithean_offers_work` · `init` ×3 · `switch_theme` · `template_redirect` · `wp_enqueue_scripts` ×4 · `wp_footer` · `⟨'wp_ajax_hithean_my_offers_' . $hithean_mo_action⟩` · `⟨'wp_ajax_nopriv_hithean_my_offers_' . $hithean_mo_action⟩`
+`admin_enqueue_scripts` · `admin_menu` · `body_class` · `hithean_cro_landing_weekly` · `hithean_offers_boundary` · `hithean_offers_weekly` · `hithean_offers_work` · `init` ×3 · `switch_theme` · `template_redirect` · `woocommerce_coupon_get_amount` · `woocommerce_coupon_get_discount_type` · `wp_enqueue_scripts` ×4 · `wp_footer` · `⟨'wp_ajax_hithean_my_offers_' . $hithean_mo_action⟩` · `⟨'wp_ajax_nopriv_hithean_my_offers_' . $hithean_mo_action⟩`
 
 ## File
 
@@ -113,6 +113,9 @@ Hithean CRO Landing Agent.
 | `thean_lw_normalize_reward(array $reward)` | — |
 | `thean_lw_rewards()` | — |
 | `thean_lw_active_rewards()` | — |
+| `thean_lw_capped_percent_override($coupon)` | Trần giảm (max_value) cho mã vòng quay loại percent. WooCommerce không có "giảm tối đa", nên khi phần trăm × giá trị giỏ vượt trần thì coupon được tính như fixed_cart = trần (đú… |
+| `thean_lw_filter_capped_percent_type($type, $coupon)` | — |
+| `thean_lw_filter_capped_percent_amount($amount, $coupon)` | — |
 | `thean_lw_is_feature_ajax_request()` | — |
 
 ### `marketing/my-offers.php`
