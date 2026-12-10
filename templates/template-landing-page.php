@@ -37,10 +37,32 @@ function child_theme_landing_page_content( string $html_path ): string {
     // Bỏ <script> local-preview (JS được enqueue qua wp_footer)
     $content = preg_replace( '/<script\b[^>]*>[\s\S]*?<\/script>/i', '', $content );
 
+    // Khối dùng chung nhiều trang: <!-- anc:include ten --> → pages/_partials/ten.html (một lần, không lồng).
+    $content = child_theme_landing_page_includes( $content );
+
     // Cho phép shortcode WooCommerce / shortcode tự viết (vd: [wc_product_field], [products], [protein_calculator])
     $content = do_shortcode( $content );
 
     return trim( $content );
+}
+
+/**
+ * Thay <!-- anc:include ten --> bằng pages/_partials/ten.html. Thiếu file thì để lại
+ * chú thích HTML báo thiếu + cảnh báo PHP (không im lặng mất cả khối sản phẩm).
+ */
+function child_theme_landing_page_includes( string $content ): string {
+    return (string) preg_replace_callback(
+        '/<!--\s*anc:include\s+([a-z0-9_-]+)\s*-->/i',
+        static function ( array $m ): string {
+            $path = get_stylesheet_directory() . '/pages/_partials/' . strtolower( $m[1] ) . '.html';
+            if ( ! is_readable( $path ) ) {
+                trigger_error( 'Landing partial missing: ' . $m[1], E_USER_WARNING );
+                return '<!-- anc:include thiếu file: ' . $m[1] . ' -->';
+            }
+            return (string) file_get_contents( $path );
+        },
+        $content
+    );
 }
 
 $page_slug    = get_post_field( 'post_name', get_queried_object_id() );

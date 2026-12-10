@@ -29,6 +29,12 @@ try {
     check_landing(child_theme_landing_page_content($path) === '<section class="ho-page">Rendered offers</section>', 'Uppercase body tags are handled');
     file_put_contents($path, ' <div>Plain fragment</div> ');
     check_landing(child_theme_landing_page_content($path) === '<div>Plain fragment</div>', 'Plain fragment content is preserved');
+    $warned = '';
+    set_error_handler(function ($no, $msg) use (&$warned) { $warned = $msg; return true; }, E_USER_WARNING);
+    file_put_contents($path, '<p><!-- anc:include khong-co-file --></p>');
+    check_landing(child_theme_landing_page_content($path) === '<p><!-- anc:include thiếu file: khong-co-file --></p>', 'Missing partial leaves a visible HTML comment');
+    restore_error_handler();
+    check_landing(str_contains($warned, 'khong-co-file'), 'Missing partial raises a PHP warning (not silent)');
 } finally { unlink($path); }
 check_landing(child_theme_landing_page_content($path) === '', 'Missing landing source produces empty content');
 echo "PASS: $count landing-template assertions\n";

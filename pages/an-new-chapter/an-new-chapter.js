@@ -373,12 +373,12 @@
                 updateThumbnav();
             }
 
-            // Điều hướng trái/phải: thứ tự sản phẩm theo DOM của panels, cuộn vòng.
-            var order = Array.prototype.map.call(panels, function (p) {
-                return p.getAttribute('data-card');
-            });
-
+            // Điều hướng trái/phải: thứ tự sản phẩm theo DOM hiện tại của panels (có thể
+            // đổi khi card hết sạch bị đẩy xuống cuối sau lần làm mới kho), cuộn vòng.
             function step(dir) {
+                var order = Array.prototype.map.call(root.querySelectorAll('.anc-pf-panel'), function (p) {
+                    return p.getAttribute('data-card');
+                });
                 var activePanel = root.querySelector('.anc-pf-panel.is-active');
                 var cur = activePanel ? order.indexOf(activePanel.getAttribute('data-card')) : 0;
                 var next = (cur + dir + order.length) % order.length;
@@ -409,6 +409,14 @@
                     }
                 }, { passive: true });
             }
+
+            // Chọn card từ code (không cuộn trang) — dùng khi làm mới kho đổi card mở đầu.
+            root.addEventListener('anc:select', function (e) {
+                if (e.detail && e.detail.card) { selectCard(e.detail.card); }
+            });
+            root.addEventListener('click', function (e) {
+                if (e.target.closest && e.target.closest('.anc-pf-chip')) { root.setAttribute('data-anc-touched', '1'); }
+            });
 
             // Áp background của sản phẩm đang active lúc tải trang (không fade).
             var initial = root.querySelector('.anc-pf-panel.is-active');
@@ -520,6 +528,268 @@
         tick();
     }
 
+
+    /* ============================================================
+       MUA TẠI CHỖ ([anc_product_card buy="cart"])
+       Payload JSON do PHP dựng (child_theme_anc_buy_payload) — chữ trạng thái,
+       chữ nút, giá đều lấy từ payload, JS không tự đặt chữ.
+       Chọn thuộc tính → tìm biến thể khớp → đổi trạng thái/giá/ảnh/nút.
+       Tải trang: gọi AJAX anc_stock làm mới kho (trang bị cache) + số món trong giỏ.
+       ============================================================ */
+
+    function ancItemMatches(item, sel) {
+        return Object.keys(sel).every(function (key) {
+            var v = item.attrs[key];
+            return v === '' || v === undefined || v === sel[key];
+        });
+    }
+
+    function ancStateRank(state) {
+        return state === 'available' ? 0 : (state === 'preorder' ? 1 : 2);
+    }
+
+    // Biến thể tốt nhất khớp lựa chọn (ưu tiên còn bán).
+    function ancBestItem(items, sel) {
+        var best = null;
+        items.forEach(function (item) {
+            if (!ancItemMatches(item, sel)) return;
+            if (!best || ancStateRank(item.state) < ancStateRank(best.state)) best = item;
+        });
+        return best;
+    }
+
+    function ancFragments(fragments) {
+        if (!fragments) return;
+        Object.keys(fragments).forEach(function (selector) {
+            document.querySelectorAll(selector).forEach(function (el) {
+                var tmp = document.createElement('div');
+                tmp.innerHTML = fragments[selector];
+                if (tmp.firstElementChild) el.replaceWith(tmp.firstElementChild);
+            });
+        });
+    }
+
+    function ancSetCartCount(count) {
+        document.querySelectorAll('[data-anc-cart-count]').forEach(function (el) {
+            el.textContent = String(count);
+            el.hidden = !(count > 0);
+        });
+    }
+
+    function ancAddToCartUrl() {
+        var p = window.wc_add_to_cart_params;
+        return p && p.wc_ajax_url ? p.wc_ajax_url.replace('%%endpoint%%', 'add_to_cart') : '/?wc-ajax=add_to_cart';
+    }
+
+    function initBuyCards() {
+        var cards = Array.prototype.slice.call(document.querySelectorAll('.anc-pf-panel[data-anc-buy]'));
+        if (!cards.length) return;
+
+        var controllers = {};
+        cards.forEach(function (panel) {
+            var node = panel.querySelector('script[data-anc-payload]');
+            if (!node) return;
+            var payload;
+            try { payload = JSON.parse(node.textContent); } catch (err) {
+                console.warn('[anc] payload hỏng', panel.getAttribute('data-card'), err);
+                return;
+            }
+            controllers[payload.id] = ancBuyCard(panel, payload);
+        });
+
+        var ids = Object.keys(controllers);
+        var ajax = cards[0].getAttribute('data-anc-ajax');
+        if (!ids.length || !ajax) return;
+
+        function refresh() {
+            return fetch(ajax + '?action=anc_stock&ids=' + ids.join(','), { credentials: 'same-origin', cache: 'no-store' })
+                .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+                .then(function (res) {
+                    if (!res || !res.success) throw new Error('anc_stock lỗi');
+                    Object.keys(res.data.products || {}).forEach(function (id) {
+                        if (controllers[id]) controllers[id].update(res.data.products[id]);
+                    });
+                    ancSetCartCount(res.data.cart_count || 0);
+                    ancReorderSoldout();
+                })
+                .catch(function (err) {
+                    // Giữ trạng thái đã render; server vẫn kiểm lại khi thêm giỏ.
+                    console.warn('[anc] không làm mới được tồn kho — giữ trạng thái trên trang', err);
+                });
+        }
+        document.addEventListener('anc:cart-changed', refresh);
+        refresh();
+    }
+
+    // soldout_last: đẩy card hết sạch (và chip ảnh) xuống cuối, giữ thứ tự biên tập.
+    function ancReorderSoldout() {
+        document.querySelectorAll('[data-product-switcher][data-soldout-last]').forEach(function (root) {
+            var wrap = root.querySelector('.anc-pf-panels');
+            var nav = root.querySelector('.anc-pf-thumbnav');
+            if (!wrap) return;
+            var panels = Array.prototype.slice.call(wrap.querySelectorAll(':scope > .anc-pf-panel'));
+            var tail = wrap.querySelector(':scope > :not(.anc-pf-panel)');
+            var selling = panels.filter(function (p) { return !p.classList.contains('is-soldout'); });
+            var soldout = panels.filter(function (p) { return p.classList.contains('is-soldout'); });
+            selling.concat(soldout).forEach(function (p) {
+                wrap.insertBefore(p, tail);
+                var chip = nav && nav.querySelector('.anc-pf-chip[data-card="' + p.getAttribute('data-card') + '"]');
+                if (chip) {
+                    chip.classList.toggle('is-soldout', p.classList.contains('is-soldout'));
+                    nav.appendChild(chip);
+                }
+            });
+            var active = wrap.querySelector('.anc-pf-panel.is-active');
+            if (selling.length && active && active.classList.contains('is-soldout') && !root.hasAttribute('data-anc-touched')) {
+                root.dispatchEvent(new CustomEvent('anc:select', { detail: { card: selling[0].getAttribute('data-card') } }));
+            }
+        });
+    }
+
+    function ancBuyCard(panel, payload) {
+        var block = panel.querySelector('[data-anc-buy-block]');
+        var stock = block.querySelector('[data-anc-stock]');
+        var price = block.querySelector('[data-anc-price]');
+        var btn = block.querySelector('[data-anc-add]');
+        var msg = block.querySelector('[data-anc-buy-msg]');
+        var mainImg = panel.querySelector('.anc-gallery-main');
+        var defaultImg = mainImg ? mainImg.getAttribute('src') : '';
+        var groups = Array.prototype.slice.call(block.querySelectorAll('[data-anc-attr]'));
+        var current = null;
+        var sel = {};
+
+        function itemById(id) {
+            return payload.items.filter(function (it) { return it.id === id; })[0] || null;
+        }
+
+        function syncSel(item) {
+            sel = {};
+            groups.forEach(function (g) {
+                var key = g.getAttribute('data-anc-attr');
+                var v = item && item.attrs[key];
+                if (v) sel[key] = v;
+                else {
+                    var on = g.querySelector('.anc-pf-variant.is-active');
+                    if (on) sel[key] = on.getAttribute('data-value');
+                }
+            });
+        }
+
+        function render() {
+            // Nút thuộc tính: trạng thái của tổ hợp "đổi đúng thuộc tính này, giữ phần còn lại".
+            groups.forEach(function (g) {
+                var key = g.getAttribute('data-anc-attr');
+                g.querySelectorAll('.anc-pf-variant').forEach(function (b) {
+                    var value = b.getAttribute('data-value');
+                    var trial = Object.assign({}, sel);
+                    trial[key] = value;
+                    var hit = ancBestItem(payload.items, trial);
+                    var on = sel[key] === value;
+                    b.classList.toggle('is-active', on);
+                    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+                    // is-none: không có tổ hợp với lựa chọn còn lại — bấm vẫn được, sẽ đổi thuộc tính kia.
+                    b.classList.toggle('is-soldout', !!hit && hit.state === 'soldout');
+                    b.classList.toggle('is-preorder', !!hit && hit.state === 'preorder');
+                    b.classList.toggle('is-none', !hit);
+                });
+            });
+
+            var it = current;
+            var state = it ? it.state : 'soldout';
+            stock.className = 'anc-pf-stock is-' + state;
+            stock.querySelector('.anc-pf-stock__label').textContent = it ? it.label : '';
+            stock.querySelector('.anc-pf-stock__desc').textContent = it ? it.desc : '';
+            if (price && it) price.innerHTML = it.price;
+            btn.className = btn.className.replace(/\bis-(available|preorder|soldout)\b/g, '').trim() + ' is-' + state;
+            btn.textContent = it ? it.cta : btn.textContent;
+            btn.setAttribute('href', it ? it.url : payload.url);
+            btn.setAttribute('data-product-id', it ? String(it.id) : '');
+            if (state === 'soldout') btn.setAttribute('aria-disabled', 'true');
+            else btn.removeAttribute('aria-disabled');
+            if (mainImg && payload.type === 'variable') {
+                var src = (it && it.image) || defaultImg;
+                if (src && mainImg.getAttribute('src') !== src) mainImg.setAttribute('src', src);
+            }
+            panel.classList.toggle('is-soldout', !!payload.soldout);
+        }
+
+        function choose(key, value) {
+            var trial = Object.assign({}, sel);
+            trial[key] = value;
+            var hit = ancBestItem(payload.items, trial);
+            if (!hit) {
+                // Tổ hợp không tồn tại: giữ giá trị vừa bấm, chọn lại phần còn lại theo biến thể tốt nhất.
+                var only = {};
+                only[key] = value;
+                hit = ancBestItem(payload.items, only);
+                if (!hit) return;
+            }
+            current = hit;
+            syncSel(hit);
+            sel[key] = value;
+            msg.hidden = true;
+            render();
+        }
+
+        groups.forEach(function (g) {
+            g.addEventListener('click', function (e) {
+                var b = e.target.closest('.anc-pf-variant');
+                if (!b) return;
+                choose(g.getAttribute('data-anc-attr'), b.getAttribute('data-value'));
+            });
+        });
+
+        btn.addEventListener('click', function (e) {
+            e.preventDefault();
+            if (!current || current.state === 'soldout' || btn.classList.contains('is-loading')) return;
+            btn.classList.add('is-loading');
+            msg.hidden = true;
+            var body = new URLSearchParams();
+            body.set('product_id', String(current.id));
+            body.set('quantity', '1');
+            fetch(ancAddToCartUrl(), { method: 'POST', credentials: 'same-origin', body: body })
+                .then(function (r) { return r.json(); })
+                .then(function (res) {
+                    if (!res || res.error || !res.fragments) throw new Error('add_to_cart từ chối');
+                    ancFragments(res.fragments);
+                    document.dispatchEvent(new CustomEvent('anc:cart-changed'));
+                    if (window.jQuery) {
+                        // Popup giỏ hàng của site (add-to-cart-popup) nghe sự kiện này.
+                        window.jQuery(document.body).trigger('added_to_cart', [res.fragments, res.cart_hash, window.jQuery(btn)]);
+                    } else {
+                        msg.textContent = 'Đã thêm vào giỏ hàng.';
+                        msg.hidden = false;
+                    }
+                })
+                .catch(function (err) {
+                    console.warn('[anc] thêm giỏ lỗi', err);
+                    msg.innerHTML = '';
+                    msg.appendChild(document.createTextNode('Chưa thêm được vào giỏ. '));
+                    var a = document.createElement('a');
+                    a.href = current.url;
+                    a.textContent = 'Mở trang sản phẩm để đặt →';
+                    msg.appendChild(a);
+                    msg.hidden = false;
+                })
+                .then(function () { btn.classList.remove('is-loading'); });
+        });
+
+        current = itemById(payload.selected);
+        syncSel(current);
+        render();
+
+        return {
+            update: function (fresh) {
+                var keepId = current ? current.id : fresh.selected;
+                payload.items = fresh.items;
+                payload.soldout = fresh.soldout;
+                current = itemById(keepId) || itemById(fresh.selected);
+                syncSel(current);
+                render();
+            }
+        };
+    }
+
     /* ============================================================
        INIT
        ============================================================ */
@@ -532,6 +802,7 @@
         initGalleries();
         initGalleryLightbox();
         initProductSwitcher();
+        initBuyCards();
         initStickyMenu();
         initLazyMaps();
         initOfferCountdown();

@@ -4,7 +4,7 @@
 
 > Shortcode: xuất kho / hoàn hàng / đơn đã giao, so sánh SP (+AI), protein calculator, landing ANC, thông tin công ty, nhúng Google Docs/Sheets…
 
-27 file · ~16.800 dòng · 295 hàm (33% có docblock)
+27 file · ~17.100 dòng · 308 hàm (36% có docblock)
 
 [← Mục lục bản đồ code](README.md)
 
@@ -16,6 +16,7 @@
 | AJAX | `ajax_load_order_shipped` | shortcode-order-shipped.php |
 | AJAX | `ajax_order_shipped_preview_order` | shortcode-order-shipped.php |
 | AJAX | `ajax_upload_images` | shortcode-order-export-confirm.php |
+| AJAX | `anc_stock` | shortcode-anc-product-cards.php |
 | AJAX | `attach_return_order` | shortcode-order-return-manager.php |
 | AJAX | `get_greenspark_banner` | shortcode-greenspark-banner.php |
 | AJAX | `hithean_advisor_ask` | shortcode-product-advisor.php |
@@ -63,6 +64,7 @@
 | AJAX | `tpc_product_compare_search` | shortcode-product-compare.php |
 | AJAX | `update_return_code` | shortcode-order-return-manager.php |
 | AJAX | `upload_return_images` | shortcode-order-return-manager.php |
+| AJAX công khai | `anc_stock` | shortcode-anc-product-cards.php |
 | AJAX công khai | `get_greenspark_banner` | shortcode-greenspark-banner.php |
 | AJAX công khai | `product_info_search` | shortcode-product-info-search.php |
 | AJAX công khai | `tpc_product_compare_ai_public` | product-compare-ai.php |
@@ -71,6 +73,7 @@
 | AJAX công khai | `tpc_product_compare_search` | shortcode-product-compare.php |
 | CPT | `diem-ban` | pos-post-type.php |
 | cron | `hithean_anc_offer_expired` | shortcode-anc-new-partner-offer.php |
+| shortcode | `[anc_cart_fab]` | shortcode-anc-product-cards.php |
 | shortcode | `[anc_new_partner_offer]` | shortcode-anc-new-partner-offer.php |
 | shortcode | `[anc_new_partner_offer_else]` | shortcode-anc-new-partner-offer.php |
 | shortcode | `[anc_product_card]` | shortcode-anc-product-cards.php |
@@ -228,19 +231,32 @@ Up ảnh xuất kho nhiều đơn website 1 lần — AI tự tách theo đơn. 
 
 | Hàm | Mô tả |
 |---|---|
-| `hithean_anc_bool($value, bool $default = false)` | — |
-| `hithean_anc_resolve_product(array $atts)` | — |
-| `hithean_anc_parse_list($value)` | — |
-| `hithean_anc_sanitize_css_color($value)` | — |
-| `hithean_anc_card_meta_from_atts(array $atts)` | — |
-| `hithean_anc_extract_card_metas(string $content)` | — |
-| `hithean_anc_render_thumbnav(array $cards, string $aria_label)` | Menu ảnh sản phẩm (sticky khi cuộn trong section) — thay cho chips tên. Nút giữ class/data-card như chip cũ để an-new-chapter.js dùng chung logic chọn card. |
-| `hithean_anc_product_switcher_shortcode($atts, $content = '')` | — |
-| `hithean_anc_product_cta_text(WC_Product $product, string $stock_status)` | — |
-| `hithean_anc_product_price_html(WC_Product $product)` | — |
-| `hithean_anc_product_proof_markup(WC_Product $product, array $atts)` | Per-card proof options: auto (product's IVAR meta/cache), off, or shortcode:registered_tag. Custom shortcodes receive product_id and sku. The site's existing proof visibility se… |
-| `hithean_anc_product_gallery_html(WC_Product $product)` | — |
-| `hithean_anc_product_card_shortcode($atts)` | — |
+| `child_theme_anc_bool($value, bool $default = false)` | — |
+| `child_theme_anc_resolve_product(array $atts)` | — |
+| `child_theme_anc_parse_list($value)` | — |
+| `child_theme_anc_sanitize_css_color($value)` | — |
+| `child_theme_anc_card_meta_from_atts(array $atts)` | — |
+| `child_theme_anc_extract_card_metas(string $content, bool $with_missing = false)` | — |
+| `child_theme_anc_sort_soldout_last(array $cards)` | Đưa card hết sạch xuống cuối (giữ thứ tự biên tập trong từng nhóm). Card hết sạch không được là card mở đầu: chuyển "active" sang card còn bán đầu tiên nếu có. |
+| `child_theme_anc_render_thumbnav(array $cards, string $aria_label)` | Menu ảnh sản phẩm (sticky khi cuộn trong section) — thay cho chips tên. Nút giữ class/data-card như chip cũ để an-new-chapter.js dùng chung logic chọn card. |
+| `child_theme_anc_product_switcher_shortcode($atts, $content = '')` | — |
+| `child_theme_anc_render_sorted_panels(array $cards, array $all, string $content)` | Panel theo thứ tự đã sắp (soldout_last): từng card render riêng với "active" đã chốt, sau đó card không tìm thấy SP (thông báo cho người sửa trang), rồi phần nội dung còn lại củ… |
+| `child_theme_anc_product_cta_text(WC_Product $product, string $stock_status)` | — |
+| `child_theme_anc_product_price_html(WC_Product $product)` | — |
+| `child_theme_anc_product_proof_markup(WC_Product $product, array $atts)` | Per-card proof options: auto (product's IVAR meta/cache), off, or shortcode:registered_tag. Custom shortcodes receive product_id and sku. The site's existing proof visibility se… |
+| `child_theme_anc_product_gallery_html(WC_Product $product)` | — |
+| `child_theme_anc_product_card_shortcode($atts)` | — |
+| `child_theme_anc_buy_enabled()` | Site có khai chữ trạng thái kho (trang sản phẩm) thì mới bật mua tại chỗ. |
+| `child_theme_anc_missing_product_notice(array $atts)` | Card trỏ tới SP không tồn tại: người sửa trang thấy thông báo, khách không thấy gì. |
+| `child_theme_anc_buy_cta(string $state)` | Chữ nút theo trạng thái — một chỗ cho cả HTML render sẵn và JS đổi biến thể. |
+| `child_theme_anc_visible_variations(WC_Product $product)` | Biến thể đang bán công khai (giống luật oos-notice: ẩn / chưa publish thì bỏ). |
+| `child_theme_anc_variation_attributes(WC_Product $product, array $items)` | Thuộc tính biến thể của SP cha theo thứ tự hiển thị của Woo: [{key,label,options:[{value,label}]}]. Chỉ giữ giá trị có ở biến thể đang hiện ($items); biến thể "bất kỳ" ('') thì… |
+| `child_theme_anc_buy_item(WC_Product $item)` | Một dòng mua được (SP đơn hoặc 1 biến thể): trạng thái, chữ, giá, ảnh, link. |
+| `child_theme_anc_buy_payload(WC_Product $product)` | Dữ liệu mua của 1 card — dùng chung cho HTML render sẵn và AJAX anc_stock (một nguồn). soldout = mọi dòng mua đều Hết hàng (hoặc SP biến thể không còn biến thể công khai). |
+| `child_theme_anc_product_is_soldout(WC_Product $product)` | Hết sạch? Dùng cho soldout_last. Site không bật mua tại chỗ thì theo cờ còn hàng của Woo. |
+| `child_theme_anc_buy_block_html(array $payload, bool $show_price)` | Khối mua: chọn thuộc tính → trạng thái → giá → nút. JS (an-new-chapter.js) đọc payload JSON kèm theo. |
+| `child_theme_anc_cart_fab_shortcode()` | Nút giỏ nổi cho landing trang trắng (không có header). Số lượng do JS điền từ AJAX anc_stock. |
+| `child_theme_anc_stock_ajax()` | AJAX chỉ đọc (khách + đăng nhập): ?action=anc_stock&ids=1,2 → payload mới của từng card + số món trong giỏ. Trang landing bị cache, nên JS gọi lúc tải trang và sau khi thêm giỏ.… |
 
 ### `shortcodes/shortcode-certifications.php`
 
