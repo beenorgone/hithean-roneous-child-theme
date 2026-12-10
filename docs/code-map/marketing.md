@@ -4,7 +4,7 @@
 
 > Marketing: popup, thanh menu đáy + "Ưu đãi của tôi", vòng quay may mắn, CRO landing agent (chạy theo lịch).
 
-6 file · ~1.700 dòng · 108 hàm (20% có docblock)
+6 file · ~1.800 dòng · 111 hàm (22% có docblock)
 
 [← Mục lục bản đồ code](README.md)
 
@@ -113,6 +113,9 @@ Hithean CRO Landing Agent.
 | `thean_lw_normalize_reward(array $reward)` | — |
 | `thean_lw_rewards()` | — |
 | `thean_lw_active_rewards()` | — |
+| `thean_lw_build_reward_coupon(array $reward, string $code_prefix, int $ttl)` | Dựng coupon (chưa lưu) đúng cấu hình phần thưởng — nguồn duy nhất cho mã khách nhận (ui.php) và mã test (admin), để mã test luôn hành xử y hệt mã thật. Nơi gọi thêm liên hệ / đị… |
+| `thean_lw_create_test_coupon(string $reward_id)` | Tạo mã test cho một phần thưởng (kể cả phần thưởng đang tắt / tần suất 0). Dùng 1 lần, hết hạn sau THEAN_LW_TEST_TTL. Không gắn liên hệ / định danh khách → không hiện ở "Ưu đãi… |
+| `thean_lw_test_coupons(int $limit = 20)` | — |
 | `thean_lw_capped_percent_override($coupon)` | Trần giảm (max_value) cho mã vòng quay loại percent. WooCommerce không có "giảm tối đa", nên khi phần trăm × giá trị giỏ vượt trần thì coupon được tính như fixed_cart = trần (đú… |
 | `thean_lw_filter_capped_percent_type($type, $coupon)` | — |
 | `thean_lw_filter_capped_percent_amount($amount, $coupon)` | — |

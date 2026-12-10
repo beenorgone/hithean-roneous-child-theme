@@ -4,7 +4,7 @@
 
 > Vòng quay may mắn: cài đặt, widget, dọn mã.
 
-3 file · ~2.000 dòng · 79 hàm (3% có docblock)
+3 file · ~2.000 dòng · 81 hàm (2% có docblock)
 
 [← Mục lục bản đồ code](README.md)
 
@@ -20,6 +20,8 @@
 | AJAX công khai | `thean_lw_claim` | ui.php |
 | AJAX công khai | `thean_lw_spin` | ui.php |
 | AJAX công khai | `thean_lw_status` | ui.php |
+| admin-post | `thean_lw_create_test_coupon` | admin.php |
+| admin-post | `thean_lw_delete_test_coupon` | admin.php |
 | admin-post | `thean_lw_manual_cleanup` | admin.php |
 | admin-post | `thean_lw_manual_truncate_log` | admin.php |
 | admin-post | `thean_lw_view_log` | admin.php |
@@ -42,6 +44,8 @@
 | `thean_lw_handle_manual_cleanup()` | — |
 | `thean_lw_handle_manual_truncate_log()` | — |
 | `thean_lw_handle_view_log()` | — |
+| `thean_lw_handle_create_test_coupon()` | — |
+| `thean_lw_handle_delete_test_coupon()` | — |
 | `thean_lw_render_admin_page()` | — |
 
 ### `marketing/lucky-wheel/cleanup.php`

@@ -1280,25 +1280,16 @@ function thean_lw_create_coupon(array $reward, array $contact, array $claim_iden
         return new WP_Error('missing_wc', 'WooCommerce chưa sẵn sàng để tạo coupon.');
     }
 
-    $code = 'LW-' . strtoupper(wp_generate_password(8, false, false));
-    $coupon = new WC_Coupon();
-    $coupon->set_code($code);
+    $coupon = thean_lw_build_reward_coupon($reward, 'LW-', thean_lw_coupon_ttl());
+    $code = $coupon->get_code();
     $coupon->set_description(sprintf(
         'Lucky Wheel - %s: %s - IP: %s',
         $contact['type'] === 'email' ? 'email' : 'phone',
         $contact['value'],
         thean_lw_client_ip()
     ));
-    $coupon->set_usage_limit(1);
-    $coupon->set_usage_limit_per_user(1);
-    $coupon->set_individual_use(false);
-    $coupon->set_date_expires((new WC_DateTime())->setTimestamp(time() + thean_lw_coupon_ttl()));
-    $coupon->update_meta_data('_thean_lw_reward_id', $reward['id']);
-    $coupon->update_meta_data('_thean_lw_reward_type', $reward['type']);
-    $coupon->update_meta_data('_thean_lw_reward_config', wp_json_encode($reward, JSON_UNESCAPED_UNICODE));
     $coupon->update_meta_data('_thean_lw_contact_type', $contact['type']);
     $coupon->update_meta_data('_thean_lw_contact_value', $contact['value']);
-    $coupon->update_meta_data('_thean_lw_claimed_at', time());
 
     $user_id = get_current_user_id();
     if ($user_id > 0) {
@@ -1309,38 +1300,8 @@ function thean_lw_create_coupon(array $reward, array $contact, array $claim_iden
         $coupon->add_meta_data('_thean_lw_identity_hash', (string) $identity['hash'], false);
     }
 
-    if ((float) $reward['min_cart'] > 0) {
-        $coupon->set_minimum_amount((string) $reward['min_cart']);
-    }
-
     if ($contact['type'] === 'email') {
         $coupon->set_email_restrictions([$contact['value']]);
-    }
-
-    if (!empty($reward['product_ids'])) {
-        $coupon->set_product_ids(array_map('absint', (array) $reward['product_ids']));
-    }
-
-    switch ($reward['type']) {
-        case 'percent':
-            $coupon->set_discount_type('percent');
-            $coupon->set_amount((string) $reward['amount']);
-            break;
-        case 'fixed_cart':
-            $coupon->set_discount_type('fixed_cart');
-            $coupon->set_amount((string) $reward['amount']);
-            break;
-        case 'free_shipping':
-            $coupon->set_discount_type('fixed_cart');
-            $coupon->set_amount('0');
-            $coupon->set_free_shipping(true);
-            break;
-        case 'shipping_cap':
-        case 'buy_x_get_y':
-        case 'taxonomy_quantity_discount':
-            $coupon->set_discount_type('fixed_cart');
-            $coupon->set_amount('0');
-            break;
     }
 
     $coupon_id = $coupon->save();

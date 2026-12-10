@@ -23,9 +23,15 @@ class WC_Coupon {
     function get_amount($context = 'view') { $v = $this->props['amount']; return $context === 'view' ? self::f('woocommerce_coupon_get_amount', $v, $this) : $v; }
     function get_product_ids($context = 'view') { return $this->props['product_ids']; }
     function get_meta($key, $single = true) { return $this->meta[$key] ?? ''; }
+    public array $set = [];
+    function __call($name, $args) { if (str_starts_with($name, 'set_')) { $this->set[substr($name, 4)] = $args[0]; } }
+    function update_meta_data($k, $v) { $this->meta[$k] = $v; }
+    function get_code() { return $this->set['code'] ?? ''; }
     static function f($hook, $v, $coupon) { foreach ($GLOBALS['filters'][$hook] ?? [] as $cb) { $v = $cb($v, $coupon); } return $v; }
 }
 $GLOBALS['cart_items'] = [];
+class WC_DateTime { public int $ts = 0; function setTimestamp($t) { $this->ts = $t; return $this; } }
+function wp_generate_password($n) { return str_repeat('a', $n); }
 function WC() { return (object) ['cart' => new class { function get_cart() { return $GLOBALS['cart_items']; } }]; }
 
 require dirname(__DIR__) . '/custom-functions/marketing/lucky-wheel.php';
@@ -69,6 +75,14 @@ $check($plain->get_discount_type() === 'percent' && $plain->get_amount() === '20
 $c = $coupon($p20, ['product_ids' => [7]]);
 $cart([[7, 300000], [8, 2000000]]);
 $check($c->get_discount_type() === 'percent', 'percent + product_ids: chỉ tính dòng sản phẩm áp dụng');
+
+// Hàm dựng coupon dùng chung (mã khách + mã test): đủ luật của phần thưởng.
+$built = thean_lw_build_reward_coupon($matcha, THEAN_LW_TEST_PREFIX, 3600);
+$check(str_starts_with($built->get_code(), 'LW-TEST-'), 'mã test có tiền tố LW-TEST-');
+$check($built->set['product_ids'] === [6238] && $built->set['minimum_amount'] === '1250000' && $built->set['discount_type'] === 'fixed_cart' && $built->set['amount'] === '450000', 'coupon mang đủ product_ids / đơn tối thiểu / loại / số tiền');
+$check($built->set['usage_limit'] === 1 && json_decode($built->meta['_thean_lw_reward_config'], true)['id'] === 'matcha' && isset($built->meta['_thean_lw_claimed_at']), 'dùng 1 lần, chụp cấu hình, có claimed_at để cron dọn');
+$built = thean_lw_build_reward_coupon($p20, 'LW-', 3600);
+$check($built->set['discount_type'] === 'percent' && json_decode($built->meta['_thean_lw_reward_config'], true)['max_value'] == 100000, 'mã % chụp max_value để áp trần');
 
 if ($fail) { fwrite(STDERR, "$fail check(s) failed\n"); exit(1); }
 echo "PASS lucky-wheel-rewards\n";

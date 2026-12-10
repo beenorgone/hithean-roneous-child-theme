@@ -148,6 +148,48 @@ function thean_lw_handle_view_log(): void
 }
 add_action('admin_post_thean_lw_view_log', 'thean_lw_handle_view_log');
 
+function thean_lw_handle_create_test_coupon(): void
+{
+    if (!thean_lw_can_manage()) {
+        wp_die(esc_html__('Bạn không có quyền thực hiện thao tác này.', 'theanmarket'));
+    }
+
+    check_admin_referer('thean_lw_create_test_coupon');
+
+    $reward_id = sanitize_key(wp_unslash((string) ($_POST['reward_id'] ?? '')));
+    $result = thean_lw_create_test_coupon($reward_id);
+    $args = ['page' => 'thean-lucky-wheel'];
+    if (is_wp_error($result)) {
+        error_log('[thean_lw] tạo mã test lỗi: ' . $result->get_error_message());
+        $args['thean_lw_test_error'] = rawurlencode($result->get_error_message());
+    } else {
+        $args['thean_lw_test_code'] = $result['code'];
+    }
+
+    wp_safe_redirect(add_query_arg($args, admin_url('admin.php')) . '#thean-lw-test');
+    exit;
+}
+add_action('admin_post_thean_lw_create_test_coupon', 'thean_lw_handle_create_test_coupon');
+
+function thean_lw_handle_delete_test_coupon(): void
+{
+    if (!thean_lw_can_manage()) {
+        wp_die(esc_html__('Bạn không có quyền thực hiện thao tác này.', 'theanmarket'));
+    }
+
+    $coupon_id = absint($_GET['coupon_id'] ?? 0);
+    check_admin_referer('thean_lw_delete_test_coupon_' . $coupon_id);
+
+    // Chỉ xóa đúng mã test — không bao giờ xóa mã khách nhận qua đường này.
+    if ($coupon_id > 0 && get_post_type($coupon_id) === 'shop_coupon' && get_post_meta($coupon_id, '_thean_lw_test', true) !== '') {
+        wp_delete_post($coupon_id, true);
+    }
+
+    wp_safe_redirect(admin_url('admin.php?page=thean-lucky-wheel#thean-lw-test'));
+    exit;
+}
+add_action('admin_post_thean_lw_delete_test_coupon', 'thean_lw_handle_delete_test_coupon');
+
 function thean_lw_render_admin_page(): void
 {
     if (!thean_lw_can_manage()) {
@@ -206,6 +248,56 @@ function thean_lw_render_admin_page(): void
                 <p>Đã truncate log — xóa <strong><?php echo esc_html((string) absint($_GET['thean_lw_truncate_result'])); ?></strong> dòng log cũ hơn <?php echo esc_html((string) THEAN_LW_LOG_TRUNCATE_DAYS); ?> ngày.</p>
             </div>
         <?php endif; ?>
+
+        <div class="postbox" id="thean-lw-test" style="padding: 12px 16px; margin-bottom: 20px;">
+            <h2>Mã test</h2>
+            <p class="description">
+                Tạo mã thử một phần thưởng trên website thật (giỏ hàng, thanh toán, tạo đơn hộ) mà không cần quay.
+                Mã <code><?php echo esc_html(THEAN_LW_TEST_PREFIX); ?>…</code> dùng chung cấu hình và luật với mã khách nhận, dùng 1 lần,
+                hết hạn sau <?php echo esc_html((string) (THEAN_LW_TEST_TTL / HOUR_IN_SECONDS)); ?> giờ. Đơn đặt bằng mã test là đơn thật — hủy sau khi thử.
+            </p>
+            <?php if (!empty($_GET['thean_lw_test_code'])) : ?>
+                <?php $test_code = strtoupper(sanitize_text_field(wp_unslash((string) $_GET['thean_lw_test_code']))); ?>
+                <div class="notice notice-success inline"><p>Đã tạo mã test: <code style="font-size:15px"><?php echo esc_html($test_code); ?></code>
+                    — dán vào ô mã giảm giá ở <a href="<?php echo esc_url(function_exists('wc_get_cart_url') ? wc_get_cart_url() : home_url('/')); ?>" target="_blank" rel="noopener">giỏ hàng ↗</a>.</p></div>
+            <?php elseif (!empty($_GET['thean_lw_test_error'])) : ?>
+                <div class="notice notice-error inline"><p><?php echo esc_html(rawurldecode(sanitize_text_field(wp_unslash((string) $_GET['thean_lw_test_error'])))); ?></p></div>
+            <?php endif; ?>
+            <form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>" style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
+                <input type="hidden" name="action" value="thean_lw_create_test_coupon">
+                <?php wp_nonce_field('thean_lw_create_test_coupon'); ?>
+                <label for="thean-lw-test-reward" class="screen-reader-text">Phần thưởng</label>
+                <select id="thean-lw-test-reward" name="reward_id" required>
+                    <?php foreach (thean_lw_rewards() as $reward) : ?>
+                        <?php $on_wheel = !empty($reward['active']) && (int) $reward['frequency'] > 0; ?>
+                        <option value="<?php echo esc_attr($reward['id']); ?>"><?php echo esc_html($reward['label'] . ($on_wheel ? '' : ' (không có trên vòng)')); ?></option>
+                    <?php endforeach; ?>
+                </select>
+                <button type="submit" class="button button-primary">Tạo mã test</button>
+            </form>
+            <?php $test_coupons = thean_lw_test_coupons(); ?>
+            <?php if ($test_coupons) : ?>
+                <table class="widefat striped" style="margin-top:12px">
+                    <thead><tr><th>Mã</th><th>Phần thưởng</th><th>Hết hạn</th><th>Đã dùng</th><th></th></tr></thead>
+                    <tbody>
+                    <?php foreach ($test_coupons as $test_coupon) : ?>
+                        <?php
+                        $config = json_decode((string) $test_coupon->get_meta('_thean_lw_reward_config', true), true);
+                        $expires = $test_coupon->get_date_expires();
+                        $expired = $expires && $expires->getTimestamp() < time();
+                        ?>
+                        <tr>
+                            <td><code><?php echo esc_html(strtoupper($test_coupon->get_code())); ?></code></td>
+                            <td><?php echo esc_html(is_array($config) ? (string) ($config['label'] ?? '') : ''); ?></td>
+                            <td><?php echo esc_html($expires ? wp_date('H:i d/m/Y', $expires->getTimestamp()) : '—'); ?><?php echo $expired ? ' <em>(đã hết hạn)</em>' : ''; ?></td>
+                            <td><?php echo esc_html((string) $test_coupon->get_usage_count()); ?></td>
+                            <td><a href="<?php echo esc_url(wp_nonce_url(admin_url('admin-post.php?action=thean_lw_delete_test_coupon&coupon_id=' . $test_coupon->get_id()), 'thean_lw_delete_test_coupon_' . $test_coupon->get_id())); ?>">Xóa</a></td>
+                        </tr>
+                    <?php endforeach; ?>
+                    </tbody>
+                </table>
+            <?php endif; ?>
+        </div>
 
         <div class="postbox" style="padding: 12px 16px; margin-bottom: 20px;">
             <h2>Bảo trì coupon hết hạn</h2>

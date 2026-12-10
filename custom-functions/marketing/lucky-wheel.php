@@ -471,6 +471,118 @@ function thean_lw_active_rewards(): array
 }
 
 /**
+ * Dựng coupon (chưa lưu) đúng cấu hình phần thưởng — nguồn duy nhất cho mã khách nhận (ui.php) và mã test (admin),
+ * để mã test luôn hành xử y hệt mã thật. Nơi gọi thêm liên hệ / định danh / mô tả rồi save().
+ */
+function thean_lw_build_reward_coupon(array $reward, string $code_prefix, int $ttl): WC_Coupon
+{
+    $coupon = new WC_Coupon();
+    $coupon->set_code($code_prefix . strtoupper(wp_generate_password(8, false, false)));
+    $coupon->set_usage_limit(1);
+    $coupon->set_usage_limit_per_user(1);
+    $coupon->set_individual_use(false);
+    $coupon->set_date_expires((new WC_DateTime())->setTimestamp(time() + $ttl));
+    $coupon->update_meta_data('_thean_lw_reward_id', $reward['id']);
+    $coupon->update_meta_data('_thean_lw_reward_type', $reward['type']);
+    $coupon->update_meta_data('_thean_lw_reward_config', wp_json_encode($reward, JSON_UNESCAPED_UNICODE));
+    // Dọn mã hết hạn (cleanup.php) quét theo meta này — mã test cũng được dọn.
+    $coupon->update_meta_data('_thean_lw_claimed_at', time());
+
+    if ((float) $reward['min_cart'] > 0) {
+        $coupon->set_minimum_amount((string) $reward['min_cart']);
+    }
+
+    if (!empty($reward['product_ids'])) {
+        $coupon->set_product_ids(array_map('absint', (array) $reward['product_ids']));
+    }
+
+    switch ($reward['type']) {
+        case 'percent':
+            $coupon->set_discount_type('percent');
+            $coupon->set_amount((string) $reward['amount']);
+            break;
+        case 'fixed_cart':
+            $coupon->set_discount_type('fixed_cart');
+            $coupon->set_amount((string) $reward['amount']);
+            break;
+        case 'free_shipping':
+            $coupon->set_discount_type('fixed_cart');
+            $coupon->set_amount('0');
+            $coupon->set_free_shipping(true);
+            break;
+        case 'shipping_cap':
+        case 'buy_x_get_y':
+        case 'taxonomy_quantity_discount':
+            $coupon->set_discount_type('fixed_cart');
+            $coupon->set_amount('0');
+            break;
+    }
+
+    return $coupon;
+}
+
+/** Mã test: quản trị viên tạo từ trang cài đặt để thử một phần thưởng trên site thật. */
+define('THEAN_LW_TEST_PREFIX', 'LW-TEST-');
+define('THEAN_LW_TEST_TTL', 2 * HOUR_IN_SECONDS);
+
+/**
+ * Tạo mã test cho một phần thưởng (kể cả phần thưởng đang tắt / tần suất 0). Dùng 1 lần, hết hạn sau THEAN_LW_TEST_TTL.
+ * Không gắn liên hệ / định danh khách → không hiện ở "Ưu đãi của tôi", tạo đơn hộ, Google Sheets.
+ *
+ * @return array{id:int,code:string}|WP_Error
+ */
+function thean_lw_create_test_coupon(string $reward_id)
+{
+    if (!class_exists('WC_Coupon')) {
+        return new WP_Error('missing_wc', 'WooCommerce chưa sẵn sàng để tạo coupon.');
+    }
+
+    $reward = null;
+    foreach (thean_lw_rewards() as $candidate) {
+        if ((string) $candidate['id'] === $reward_id) {
+            $reward = $candidate;
+            break;
+        }
+    }
+    if ($reward === null) {
+        return new WP_Error('unknown_reward', 'Không tìm thấy phần thưởng "' . $reward_id . '" trong cấu hình.');
+    }
+
+    $user = wp_get_current_user();
+    $coupon = thean_lw_build_reward_coupon($reward, THEAN_LW_TEST_PREFIX, THEAN_LW_TEST_TTL);
+    $coupon->set_description(sprintf('Lucky Wheel - MÃ TEST: %s - tạo bởi %s', $reward['label'], $user->user_login ?: 'không rõ'));
+    $coupon->update_meta_data('_thean_lw_test', (string) get_current_user_id());
+
+    $coupon_id = $coupon->save();
+    if (!$coupon_id) {
+        return new WP_Error('coupon_failed', 'Không thể lưu mã test.');
+    }
+
+    return ['id' => (int) $coupon_id, 'code' => $coupon->get_code()];
+}
+
+/** @return WC_Coupon[] Mã test còn lưu, mới nhất trước. */
+function thean_lw_test_coupons(int $limit = 20): array
+{
+    if (!class_exists('WC_Coupon')) {
+        return [];
+    }
+
+    $ids = get_posts([
+        'post_type' => 'shop_coupon',
+        'post_status' => 'publish',
+        'fields' => 'ids',
+        'posts_per_page' => $limit,
+        'orderby' => 'date',
+        'order' => 'DESC',
+        'no_found_rows' => true,
+        'meta_query' => [['key' => '_thean_lw_test', 'compare' => 'EXISTS']],
+    ]);
+
+    return array_map(static fn ($id) => new WC_Coupon((int) $id), $ids);
+}
+
+/**
  * Trần giảm (max_value) cho mã vòng quay loại percent. WooCommerce không có "giảm tối đa", nên khi
  * phần trăm × giá trị giỏ vượt trần thì coupon được tính như fixed_cart = trần (đúng số tròn, không lệch
  * do làm tròn từng dòng). Chỉ đọc cấu hình đã chụp vào coupon lúc nhận mã (_thean_lw_reward_config).

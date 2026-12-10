@@ -12,6 +12,9 @@
   Phần thưởng (Rewards JSON): `max_value` với `percent` = giảm tối đa — khi % × giỏ vượt trần, coupon tính như
   `fixed_cart` = trần (`thean_lw_capped_percent_override`, file gốc `lucky-wheel.php`, chạy cả khi tạo đơn hộ).
   `product_ids` (percent/fixed_cart) = mã chỉ áp cho sản phẩm đó. Test: `php tests/lucky-wheel-rewards.php`.
+  **Mã test** (trang Lucky Wheel → khung "Mã test"): chọn phần thưởng (kể cả đang tắt) → mã `LW-TEST-…` dựng bằng
+  `thean_lw_build_reward_coupon()` — cùng hàm với mã khách nhận, dùng 1 lần, hết hạn 2 giờ, meta `_thean_lw_test`;
+  không gắn liên hệ nên không hiện ở Ưu đãi của tôi / tạo đơn hộ / Sheets. Đơn đặt bằng mã test là đơn thật — hủy sau khi thử.
 
 - `marketing/site-footer-menu.php` (module `site_footer_menu`, điều kiện `tpc_cond_site_footer_menu()`): Trang chủ · Sản phẩm ·
   **Giỏ hàng (giữa, mở popup giỏ add-to-cart-popup)** · Nhận ưu đãi · Ưu đãi của tôi. "Nhận ưu đãi" mở popup "Ưu đãi tiêu biểu"
