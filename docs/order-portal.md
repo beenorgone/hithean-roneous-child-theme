@@ -6,6 +6,10 @@ workspace; Hithean retains its own metadata and action adapters.
 
 ## 📝 Nhật ký tab
 
+- The portal stylesheet sizes the log iframe to the full panel width and viewport
+  height (minimum 480px). Its heading and actions wrap on narrow screens so the
+  form does not fall back to the browser default 300 × 150px frame.
+
 - `quick-log/boot.php` (required by `order-ops-step.php`, every request): settings
   (Cài đặt ERP → Xử lý đơn → 📝 Ghi nhật ký, **on by default**), the tab panel and
   the `quick_log_ai` AI feature. Visible to `manage_woocommerce` only.

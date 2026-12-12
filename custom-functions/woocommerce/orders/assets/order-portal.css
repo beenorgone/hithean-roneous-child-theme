@@ -95,3 +95,11 @@ body.thean-order-portal{margin:0;background:#f3f6fa;color:#1e293b;font:14px/1.5 
 .thean-order-portal #thean-ous-returns-panel{margin-top:12px}
 .thean-order-portal #thean-ous-returns-panel iframe{display:block;width:100%;height:calc(100dvh - 120px);min-height:560px;margin-top:8px;border:1px solid #e5e7eb;border-radius:10px;background:#fff}
 .thean-order-portal #thean-ous-returns-panel[hidden]{display:none!important}
+
+/* Nhật ký: iframe cần kích thước tường minh, tránh khung mặc định 300 × 150 px.
+   GIỐNG HỆT theanmarket ↔ hithean; bản gốc: theanmarket order-portal.css. */
+.thean-order-portal #thean-ous-log-panel{min-width:0;padding:12px;background:#fff;border-radius:12px}
+.thean-order-portal #thean-ous-log-panel .thean-portal-tool-head{flex-wrap:wrap}
+.thean-order-portal #thean-ous-log-panel h2{flex:1 1 180px;min-width:0;font-size:18px;margin:0}
+.thean-order-portal #thean-ous-log-panel iframe{display:block;width:100%;max-width:100%;height:calc(100vh - 190px);height:calc(100dvh - 190px);min-height:480px;margin-top:8px;border:0;border-radius:10px;background:#fff}
+@media(max-width:782px){.thean-order-portal #thean-ous-log-panel{padding:8px}.thean-order-portal #thean-ous-log-panel iframe{height:calc(100vh - 200px);height:calc(100dvh - 200px)}}
