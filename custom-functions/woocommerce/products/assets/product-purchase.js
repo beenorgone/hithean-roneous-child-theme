@@ -15,7 +15,25 @@
         // Nutrition dialog events are delegated; moving its launcher is safe.
         var nutritionAction = summary.querySelector('.product-nutrition-label');
         var chatActions = summary.querySelector('.b-single-product-ctas');
-        var chatAction = chatActions && chatActions.querySelector('a[href*="m.me/"]');
+        var chatAction = chatActions && chatActions.querySelector('.hithean-chat-trigger');
+        // Đưa popup ra body để không bị khuất bởi khung mua hàng / sticky.
+        var chatDialog = document.getElementById('hithean-chat-dialog');
+        if (chatAction && chatDialog) {
+            document.body.appendChild(chatDialog);
+            chatAction.addEventListener('click', function () {
+                if (!chatDialog.open) chatDialog.showModal();
+                chatAction.setAttribute('aria-expanded', 'true');
+            });
+            chatDialog.querySelector('[data-chat-close]').addEventListener('click', function () { chatDialog.close(); });
+            chatDialog.addEventListener('click', function (event) {
+                var rect = chatDialog.getBoundingClientRect();
+                if (event.target === chatDialog && (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom)) chatDialog.close();
+            });
+            chatDialog.addEventListener('close', function () {
+                chatAction.setAttribute('aria-expanded', 'false');
+                chatAction.focus({ preventScroll: true });
+            });
+        }
         var shopeeAction = summary.querySelector('.ecom-buy-trigger');
         var shopeeModal = shopeeAction && summary.querySelector('.ecom-buy-modal');
         if (shopeeModal && shopeeModal.parentNode !== document.body) document.body.appendChild(shopeeModal);

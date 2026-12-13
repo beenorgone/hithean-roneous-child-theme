@@ -287,3 +287,15 @@ body.hithean-product-purchase .sticky-atc-bar .hsn-discontinued > span { font-si
     body.hithean-product-purchase [data-stock-notify-bar] .sticky-atc-bar__btn > small { font-size: 13px; font-weight: 400; line-height: 1.4; color: inherit; }
     body.hithean-product-purchase [data-stock-notify-bar] button:focus-visible { outline: 2px solid #0047ba; outline-offset: 3px; }
 }
+
+/* Chọn kênh liên hệ: cùng khung popup ưu đãi, logo không tải ảnh ngoài. */
+.hithean-chat-logos { display: inline-flex; align-items: center; gap: 5px; margin-right: 8px; }
+.hithean-chat-logo { display: inline-flex; flex: 0 0 28px; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 7px; background: #0866ff; color: #fff; line-height: 1; text-transform: none; letter-spacing: normal; }
+.hithean-chat-logo--facebook { font: bold 27px Arial, sans-serif; padding-top: 5px; overflow: hidden; }
+.hithean-chat-logo--zalo { font: bold 10px Arial, sans-serif; background: #0068ff; }
+.hithean-chat-dialog:not([open]) { display: none; }
+.hithean-chat-channels { display: grid; gap: 12px; padding: 20px 24px 24px; }
+.hithean-chat-channels a { display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 12px 16px; border: 1px solid #3b22222b; border-radius: 12px; color: inherit; background: #fff; font-size: 16px; font-weight: 600; text-decoration: none; }
+.hithean-chat-channels a:hover { background: var(--ho-cream, #f7f6f2); border-color: #214f3c; }
+.hithean-chat-channels a:focus-visible, .hithean-chat-trigger:focus-visible { outline: 2px solid #214f3c; outline-offset: 3px; }
+.hithean-chat-arrow { margin-left: auto; }
