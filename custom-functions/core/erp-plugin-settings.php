@@ -17,13 +17,18 @@ function erp_plugin_settings_entries(): array
     if (!current_user_can('manage_options')) return $entries;
     // Registry is supplied by each active plugin; screen renderers remain lazily loaded.
     $pages = erp_settings_pages();
+    if (isset($pages['storage-link'])) {
+        $entries['STL'] = ['label' => 'Storage Link', 'links' => []];
+    }
     $links = [
         'EIM' => ['eim-satellite' => 'Cấu hình site vệ tinh'],
         'CDH' => ['cdh' => 'Kết nối và đồng bộ', 'cdh-source' => 'Cấu hình nguồn dữ liệu'],
         'OPS' => ['opsn-settings' => 'Cấu hình cổng SMS', 'opsn-site' => 'Kết nối hub', 'opsn-notify' => 'Thông báo vận hành'],
+        'STL' => ['storage-link' => 'Tài khoản kho và hàng đợi', 'ivar-storage-groups' => 'Thư mục theo nhóm PO'],
         'MKH' => ['mkh-source' => 'Cấu hình Messaging Hub', 'mkh' => 'Cấu hình marketing hub'],
     ];
     foreach ($links as $code => $screens) {
+        if (!isset($entries[$code])) continue;
         foreach ($screens as $page => $label) {
             if (isset($pages[$page]) && current_user_can($pages[$page]['capability'])) {
                 $args = ['erp_settings' => '1', 'page' => $page];
@@ -40,7 +45,7 @@ function erp_plugin_settings_entries(): array
     return $entries;
 }
 
-/** Hiển thị điểm cấu hình EIM, CDH, OPS và MKH bằng renderer/lưu trữ gốc của plugin. */
+/** Hiển thị điểm cấu hình plugin bằng renderer/lưu trữ gốc của plugin. */
 function erp_render_plugin_settings_tab(): void
 {
     if (!current_user_can('manage_options')) return;

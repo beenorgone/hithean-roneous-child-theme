@@ -170,7 +170,7 @@ Browser-local navigation toggle for standard WordPress backend screens.
 | Hàm | Mô tả |
 |---|---|
 | `erp_plugin_settings_entries()` | Các trang cấu hình công khai đang có, theo chế độ và quyền của plugin tuỳ chọn. |
-| `erp_render_plugin_settings_tab()` | Hiển thị điểm cấu hình EIM, CDH, OPS và MKH bằng renderer/lưu trữ gốc của plugin. |
+| `erp_render_plugin_settings_tab()` | Hiển thị điểm cấu hình plugin bằng renderer/lưu trữ gốc của plugin. |
 
 ### `core/frontend-settings.php`
 
