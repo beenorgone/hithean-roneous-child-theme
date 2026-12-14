@@ -727,6 +727,7 @@ function thean_order_ops_settings_section(): void
     thean_status_change_settings_section();
     thean_flow_note_templates_settings_section(); // order-flow-notes.php
     quick_log_ecom_settings_section(); // quick-log/boot.php
+    thean_archive_settings_section(); // order-image-archive.php
     if (function_exists('thean_expiry_settings_section')) {
         thean_expiry_settings_section(); // order-expiry-guard.php
     }

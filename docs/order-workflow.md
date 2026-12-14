@@ -99,6 +99,20 @@ Xử lý đơn → "Khóa đơn cũ" (option `thean_order_age_lock_relax`). Boar
 
 Tab COD theo dõi song song với bước vận hành: đơn COD đã tới bước giao hàng (chờ giao VC / đang giao / đã giao / hoàn thành) chưa xác nhận thanh toán trong phạm vi bộ lọc board (giữ mốc khóa đơn cũ, ngày tạo, luồng đơn nội bộ và loại đơn gộp Shopee). Meta `_thean_ops_cod` lưu nhóm `cod_fast` (COD chưa xác nhận thanh toán, đồng thời có trạng thái Đang giao nhanh / Đã giao / Hoàn thành — trừ GHTK/Viettel đã giao / hoàn thành; trống đơn vị giao hoặc nhãn giao nhanh không tự đủ điều kiện) và `cod_delivered` (GHTK / Viettel đã giao / hoàn thành, nằm dưới nhóm giao nhanh). GHTK / Viettel chưa giao xong bị loại khỏi tab COD. Hoàn thành không tự coi là xác nhận thu COD; vẫn đọc audit thanh toán / ngày nhận + tài khoản nhận tiền và trạng thái thanh toán. Hủy / Thất bại / Hoàn tiền / đơn kế toán không vào hàng đợi thu. Loại đơn còn chờ xác nhận, lấy hàng hoặc kiểm tra xuất kho; nhãn giao nhanh / chọn đơn vị giao không đủ để vào tab. Version bước 14 tính lại cả COD hoàn thành trong mốc khóa, không giới hạn theo tuổi chứng từ xuất kho. Test: `php tests/order-workflow-routing.php`, `python3 tests/order-universal-search-ranges.py`, `node tests/order-universal-search-row-updates.cjs`.
 
+## ☁️ Dời ảnh đơn cũ sang Drive (`woocommerce/orders/order-image-archive.php`, dùng chung 2 site)
+
+- Ảnh chứng từ đơn (tiền tố `order-export-image-`, `xuat-kho-lo-`, `order-return-`, `spx-`; danh mục ở
+  `THEAN_ARCHIVE_KINDS`) cũ hơn N ngày (mặc định 30) → plugin Storage Link chép lên
+  `<thư mục>/<site>/<loại>/<YYYY-MM>/<mã đơn>_<tên>`. Cron `thean_image_archive_tick` (lịch `thean_10min`), **chỉ 0h–6h**,
+  ≤ 20 ảnh / lượt; tải lên, thử lại, so checksum do hàng đợi của plugin lo.
+- Xong việc: so lại SHA-256 → ghi meta attachment (`_thean_archive_state`, `_thean_archive`, `_thean_archive_bytes`) →
+  đổi URL trong `warehouse_export_images` / `issue_report_images` / `issue_result_images` sang `/?thean_archived_image=<id>`
+  → xoá file gốc. Checksum lệch / việc lỗi hẳn → `failed`, giữ file, hiện ở màn cài đặt.
+- Xem ảnh đã dời: `wp_get_attachment_url()` trả URL proxy; chỉ người có `manage_woocommerce`, lấy từ Drive (bản tạm 24 giờ).
+  AI kiểm ảnh xuất kho đọc file trên đĩa nên bỏ qua ảnh đã dời (chỉ đơn cũ hơn N ngày).
+- **Mặc định tắt.** Cài đặt ERP → Xử lý đơn → ☁️ Dời ảnh đơn cũ sang Drive: bật, tài khoản, thư mục, số ngày, Chạy thử 5 ảnh,
+  Thử lại ảnh lỗi, số ảnh / dung lượng đã giải phóng. Test: `php tests/order-image-archive.php` (giữ byte 2 site).
+
 ## Sự cố đơn hàng dùng chung
 
 `woocommerce/orders/order-issues.php` + `assets/order-issues.{js,css}` **GIỐNG HỆT Hithean ↔ Theanmarket**; nạp mọi request qua general loader (AJAX `thean_order_issues`, cron, guard). Một sự cố mới/một meta `_thean_issue_{id}`, không thêm bảng; sự cố giao hàng dùng adapter nguồn cũ. Registry trong code mở rộng loại phát hiện/cảnh báo/chặn; bộ lọc Sự cố dùng chỉ mục meta có thể dựng lại. Đơn gần nhau ≤24h cùng tài khoản/SĐT/email cần kiểm tra từng đơn trước thao tác thực hiện đơn; chứng từ kế toán, hủy/thất bại/hoàn tiền và đơn gộp Shopee bị loại. Hai cảnh báo "7 ngày chưa giao xong" và "7 ngày GHTK chưa giao xong" chỉ cảnh báo; GHTK tính từ ngày bắt đầu Đang giao đã lưu, không đoán từ ngày tạo vận đơn. Tab Sự cố chia nhóm theo sự cố chính, ưu tiên đang chặn; mỗi đơn hiện một lần. Đọc [docs/order-incidents.md](order-incidents.md) trước khi đổi quy tắc. Test: `php tests/order-issues.php`, `node tests/order-issues-ui.cjs`, `php tests/run.php`.

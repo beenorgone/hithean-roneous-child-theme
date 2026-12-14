@@ -4,7 +4,7 @@
 
 > Đơn hàng: trạng thái, số đơn, khóa đơn cũ, bước vận hành + board "Cần xử lý", bảng điều phối, tìm đơn, /quan-ly-don, HPOS, VAT, xuất kho + Lark.
 
-48 file · ~14.100 dòng · 564 hàm (68% có docblock)
+49 file · ~14.600 dòng · 587 hàm (69% có docblock)
 
 [← Mục lục bản đồ code](README.md)
 
@@ -43,6 +43,7 @@
 | cron | `quick_log_cleanup_pending` | settings.php |
 | cron | `thean_expiry_digest` | order-expiry-guard.php |
 | cron | `thean_expiry_order_check` | order-expiry-guard.php |
+| cron | `thean_image_archive_tick` | order-image-archive.php |
 | cron | `thean_ops_step_backfill` | order-ops-step.php |
 | cron | `thean_ops_step_sweep` | order-ops-step.php |
 | cron | `thean_order_issues_changed` | order-issues.php |
@@ -70,7 +71,7 @@ Module khác móc vào đây để thêm hành vi — đổi tên là gãy im l�
 
 ## Hook khu này lắng nghe
 
-`acp/column/value` · `acp/storage_model/meta` · `add_meta_boxes` · `added_post_meta` · `admin_body_class` ×2 · `admin_enqueue_scripts` ×4 · `admin_footer` ×10 · `admin_head` ×2 · `admin_init` ×4 · `admin_menu` · `admin_notices` · `admin_print_footer_scripts` · `child_theme_lark_settings_fields` · `child_theme_lark_settings_save` · `cron_schedules` · `current_screen` · `deleted_post_meta` ×2 · `devvn_ghtk_create_order_products` ×2 · `disable_months_dropdown` · `edit_form_top` · `eim_is_internal_order` · `get_post_metadata` · `hithean_export_ai_check_async` · `hithean_export_ai_check_completed` · `hithean_export_lark_alert_async` · `hithean_export_lark_batch_async` · `hithean_export_lark_notify_async` · `hithean_export_lark_remind_async` · `hithean_warehouse_export_confirmed` · `init` ×5 · `manage_posts_extra_tablenav` · `mkh_order_is_internal` · `order_edit_form_top` · `post_class` · `posts_pre_query` · `quick_log_cleanup_pending` · `redirect_post_location` · `request` · `rwmb_field_meta` · `rwmb_meta_boxes` · `rwmb_warehouse_export_images_value` · `save_post_shop_order` · `shutdown` ×3 · `template_redirect` ×3 · `thean_expiry_digest` · `thean_expiry_order_check` · `thean_ops_step_backfill` · `thean_ops_step_sweep` · `thean_order_issues_changed` · `thean_order_issues_scan` · `theme_ai_feature_registry` ×2 · `updated_post_meta` · `wc_order_statuses` · `woocommerce_admin_order_actions` ×4 · `woocommerce_admin_order_actions_end` · `woocommerce_admin_order_actions_start` · `woocommerce_after_order_object_save` ×3 · `woocommerce_before_order_itemmeta` · `woocommerce_before_order_object_save` ×4 · `woocommerce_hpos_pre_query` · `woocommerce_new_order` · `woocommerce_order_list_table_extra_tablenav` · `woocommerce_order_list_table_prepare_items_query_args` · `woocommerce_order_number` · `woocommerce_order_status_changed` ×3 · `woocommerce_order_status_failed` · `woocommerce_order_status_on-hold` · `woocommerce_order_status_packaging` · `woocommerce_order_status_processing` · `woocommerce_order_status_received-payment` · `woocommerce_order_status_shipping` · `woocommerce_order_statuses_that_restore_stock` · `woocommerce_process_shop_order_meta` · `woocommerce_thankyou` · `woocommerce_update_order` · `wp_enqueue_scripts` · `wp_footer` ×3 · `⟨$hook⟩` · `⟨$thean_hpc_hook⟩` · `⟨$thean_lms_hook⟩` · `⟨$thean_ops_hook⟩` ×2 · `⟨'wp_ajax_' . $action⟩`
+`acp/column/value` · `acp/storage_model/meta` · `add_meta_boxes` · `added_post_meta` · `admin_body_class` ×2 · `admin_enqueue_scripts` ×4 · `admin_footer` ×10 · `admin_head` ×2 · `admin_init` ×4 · `admin_menu` · `admin_notices` · `admin_print_footer_scripts` · `child_theme_lark_settings_fields` · `child_theme_lark_settings_save` · `cron_schedules` · `current_screen` · `deleted_post_meta` ×2 · `devvn_ghtk_create_order_products` ×2 · `disable_months_dropdown` · `edit_form_top` · `eim_is_internal_order` · `get_post_metadata` · `hithean_export_ai_check_async` · `hithean_export_ai_check_completed` · `hithean_export_lark_alert_async` · `hithean_export_lark_batch_async` · `hithean_export_lark_notify_async` · `hithean_export_lark_remind_async` · `hithean_warehouse_export_confirmed` · `init` ×7 · `manage_posts_extra_tablenav` · `mkh_order_is_internal` · `order_edit_form_top` · `post_class` · `posts_pre_query` · `quick_log_cleanup_pending` · `redirect_post_location` · `request` · `rwmb_field_meta` · `rwmb_meta_boxes` · `rwmb_warehouse_export_images_value` · `save_post_shop_order` · `shutdown` ×3 · `stl_job_done` · `stl_job_failed` · `template_redirect` ×3 · `thean_expiry_digest` · `thean_expiry_order_check` · `thean_image_archive_tick` · `thean_ops_step_backfill` · `thean_ops_step_sweep` · `thean_order_issues_changed` · `thean_order_issues_scan` · `theme_ai_feature_registry` ×2 · `updated_post_meta` · `wc_order_statuses` · `woocommerce_admin_order_actions` ×4 · `woocommerce_admin_order_actions_end` · `woocommerce_admin_order_actions_start` · `woocommerce_after_order_object_save` ×3 · `woocommerce_before_order_itemmeta` · `woocommerce_before_order_object_save` ×4 · `woocommerce_hpos_pre_query` · `woocommerce_new_order` · `woocommerce_order_list_table_extra_tablenav` · `woocommerce_order_list_table_prepare_items_query_args` · `woocommerce_order_number` · `woocommerce_order_status_changed` ×3 · `woocommerce_order_status_failed` · `woocommerce_order_status_on-hold` · `woocommerce_order_status_packaging` · `woocommerce_order_status_processing` · `woocommerce_order_status_received-payment` · `woocommerce_order_status_shipping` · `woocommerce_order_statuses_that_restore_stock` · `woocommerce_process_shop_order_meta` · `woocommerce_thankyou` · `woocommerce_update_order` · `wp_enqueue_scripts` · `wp_footer` ×3 · `wp_get_attachment_url` · `⟨$hook⟩` · `⟨$thean_hpc_hook⟩` · `⟨$thean_lms_hook⟩` · `⟨$thean_ops_hook⟩` ×2 · `⟨'wp_ajax_' . $action⟩`
 
 ## File
 
@@ -259,6 +260,36 @@ HPOS: helper + đọc meta đơn từ HPOS. Dùng chung theanmarket + hithean (f
 | `thean_hpos_read_key(string $key, array $private_keys)` | Có đọc key này từ HPOS không? Hàm thuần. |
 | `thean_hpos_order_metabox_keys()` | ID các ô Meta Box gắn lên đơn. Meta Box lưu bằng update_post_meta → chỉ vào posts; hook dưới chép sang HPOS bằng hàm của order-legacy-meta-sync.php. Thiếu bước này: filter đọc t… |
 | `thean_hpos_mirror_metabox_meta(int $post_id, string $key)` | Ghi post meta một ô Meta Box của đơn → chép nguyên tập giá trị sang HPOS. |
+
+### `woocommerce/orders/order-image-archive.php`
+
+☁️ Dời ảnh đơn cũ sang Google Drive (plugin Storage Link) — GIỐNG HỆT theanmarket ↔ hithean (sửa cả 2, test tests/order-image-archive.php giữ byte). Plan: ivarvietnam plans/file…
+
+| Hàm | Mô tả |
+|---|---|
+| `thean_archive_kind(string $basename)` | Loại ảnh theo tên file ('' = không thuộc phạm vi). |
+| `thean_archive_clean_path(string $path)` | Chuẩn hoá đường dẫn thư mục tương đối ('' nếu có `..` hoặc ký tự điều khiển). |
+| `thean_archive_sanitize_settings(array $raw, string $default_site)` | Cài đặt đã chuẩn hoá. `$default_site` = nhãn site khi chưa đặt (host của site, không viết cứng). |
+| `thean_archive_in_window(int $hour)` | Đang trong khung giờ được xếp việc. |
+| `thean_archive_location(array $settings, string $kind, string $post_date, string $order_number, string $basename)` | Nơi lưu trên Drive: ['rel_path' => …, 'name' => …]. `$post_date` dạng 'Y-m-d H:i:s'. |
+| `thean_archive_replace_url(string $raw, string $rel_file, string $proxy)` | Thay mọi dòng URL trỏ tới file `$rel_file` (đường dẫn trong uploads, vd 2026/10/a.jpg) bằng `$proxy`. So theo đuôi đường dẫn nên khớp cả http/https, domain cũ, query cache. Giữ… |
+| `thean_archive_settings()` | — |
+| `thean_archive_account_ready(array $settings)` | Plugin Storage Link có mặt và tài khoản đã chọn đang dùng được. |
+| `thean_archive_state(int $attachment_id)` | — |
+| `thean_archive_proxy_url(int $attachment_id)` | — |
+| `thean_archive_mark(int $attachment_id, string $state, array $data = [])` | Ghi trạng thái + chi tiết (gộp vào chi tiết cũ). |
+| `thean_archive_candidate_sql(int $days)` | Điều kiện SQL chung của ảnh đủ điều kiện dời: [mệnh đề FROM … WHERE, tham số]. |
+| `thean_archive_candidates(int $days, int $limit)` | Id ảnh đủ điều kiện (cũ nhất trước), chưa có trạng thái. |
+| `thean_archive_backlog(int $days)` | Số ảnh còn chờ dời (chỉ màn cài đặt gọi). |
+| `thean_archive_enqueue(int $limit, bool $force = false)` | Xếp việc tải lên cho tối đa `$limit` ảnh. `$force` = bỏ qua công tắc bật + khung giờ (nút Chạy thử). Trả ['queued' => n, 'skipped' => n, 'error' => '']. |
+| `thean_archive_on_done(array $job, array $result)` | Việc tải lên xong: kiểm checksum → ghi → đổi URL meta đơn → xoá file gốc. |
+| `thean_archive_rewrite_order_urls(int $id)` | Đổi URL ảnh trong meta đơn (cả HPOS lẫn post meta) sang proxy. |
+| `thean_archive_on_failed(array $job, string $message)` | — |
+| `thean_archive_serve()` | — |
+| `thean_archive_stats()` | Số ảnh theo trạng thái + dung lượng đã giải phóng (byte). |
+| `thean_archive_retry_failed()` | Bỏ trạng thái `failed` (tối đa 500 ảnh) để lượt sau chọn lại. Trả số ảnh. |
+| `thean_archive_recent_failures()` | Lỗi gần nhất (tối đa 10) để hiện ở màn cài đặt. |
+| `thean_archive_settings_section()` | Mục "☁️ Dời ảnh đơn cũ sang Drive" (gọi từ thean_order_ops_settings_section()). |
 
 ### `woocommerce/orders/order-internal-flow.php`
 
