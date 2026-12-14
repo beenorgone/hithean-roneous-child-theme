@@ -27,6 +27,11 @@ function wc_get_order($id) { return $GLOBALS['orders'][$id] ?? false; }
 function thean_order_meta_set($id, $k, $v) { $GLOBALS['order_meta_set'][$id][$k] = $v; }
 function wp_get_upload_dir() { return ['basedir' => sys_get_temp_dir()]; }
 function wp_delete_file_from_directory($file, $dir) { $GLOBALS['deleted'][] = $file; return @unlink($file); }
+function absint($v) { return abs((int) $v); }
+function attachment_url_to_postid($url) { return $url === 'https://shop.test/wp-content/uploads/2026/10/b.jpg' ? 12 : 0; }
+function is_wp_error($v) { return $v instanceof WP_Error; }
+class WP_Error { public function __construct(public $c = '', public $m = '') {} public function get_error_message() { return $this->m; } }
+function stl_local_copy($acc, $remote) { return $GLOBALS['drive'][$acc . '|' . $remote] ?? new WP_Error('x', 'Drive lỗi'); }
 class WC_Order {
     public function __construct(public array $meta = []) {}
     public function get_meta($k) { return $this->meta[$k] ?? ''; }
@@ -106,6 +111,30 @@ $f = $GLOBALS['filters']['wp_get_attachment_url'][0];
 ok($f('https://shop.test/u/a.jpg', 10) === $proxy && $f('https://shop.test/u/c.jpg', 11) === 'https://shop.test/u/c.jpg', 'filter URL ảnh');
 foreach (['init', 'stl_job_done', 'stl_job_failed', THEAN_ARCHIVE_CRON] as $hook) {
     ok(!empty($GLOBALS['filters'][$hook]), 'có hook ' . $hook);
+}
+
+// AI đọc ảnh: URL proxy → id; ảnh đã dời → bản tạm từ Drive (kiểm SHA-256); ảnh thường → file gốc.
+ok(thean_archive_url_to_id($proxy) === 10, 'URL proxy → id ảnh đã dời');
+ok(thean_archive_url_to_id('https://shop.test/?' . THEAN_ARCHIVE_QUERY_VAR . '=11') === 0, 'URL proxy của ảnh chưa dời → 0');
+ok(thean_archive_url_to_id('https://shop.test/wp-content/uploads/2026/10/b.jpg') === 12, 'URL thường → attachment_url_to_postid');
+$copy = tempnam(sys_get_temp_dir(), 'copy');
+file_put_contents($copy, 'img-bytes');
+$GLOBALS['drive']['3|R1'] = $copy;
+ok(thean_archive_local_path(10) === $copy, 'ảnh đã dời → bản tạm từ Drive');
+file_put_contents($copy, 'khac');
+ok(thean_archive_local_path(10) === '', 'bản trên Drive khác checksum → không dùng');
+unset($GLOBALS['drive']['3|R1']);
+ok(thean_archive_local_path(10) === '', 'Drive lỗi → rỗng, không fatal');
+@unlink($copy);
+$plain = tempnam(sys_get_temp_dir(), 'plain');
+$GLOBALS['files'][13] = $plain;
+ok(thean_archive_local_path(13) === $plain && thean_archive_local_path(14) === '', 'ảnh chưa dời → file gốc / thiếu file → rỗng');
+@unlink($plain);
+foreach (['custom-functions/woocommerce/shipping/shortcode-order-export-confirm.php', 'custom-functions/shortcodes/shortcode-order-export-confirm.php', 'custom-functions/woocommerce/shipping/shopee-export/ai-recognize.php'] as $file) {
+    if (is_file(dirname(__DIR__) . '/' . $file)) {
+        $src = file_get_contents(dirname(__DIR__) . '/' . $file);
+        ok(str_contains($src, 'thean_archive_local_path($attachment_id)'), 'AI đọc ảnh qua thean_archive_local_path: ' . $file);
+    }
 }
 
 // Parity 2 site + loader + Cài đặt ERP.

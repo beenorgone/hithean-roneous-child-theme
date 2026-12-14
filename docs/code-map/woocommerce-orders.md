@@ -4,7 +4,7 @@
 
 > Đơn hàng: trạng thái, số đơn, khóa đơn cũ, bước vận hành + board "Cần xử lý", bảng điều phối, tìm đơn, /quan-ly-don, HPOS, VAT, xuất kho + Lark.
 
-49 file · ~14.600 dòng · 587 hàm (69% có docblock)
+49 file · ~14.600 dòng · 589 hàm (69% có docblock)
 
 [← Mục lục bản đồ code](README.md)
 
@@ -285,6 +285,8 @@ HPOS: helper + đọc meta đơn từ HPOS. Dùng chung theanmarket + hithean (f
 | `thean_archive_on_done(array $job, array $result)` | Việc tải lên xong: kiểm checksum → ghi → đổi URL meta đơn → xoá file gốc. |
 | `thean_archive_rewrite_order_urls(int $id)` | Đổi URL ảnh trong meta đơn (cả HPOS lẫn post meta) sang proxy. |
 | `thean_archive_on_failed(array $job, string $message)` | — |
+| `thean_archive_url_to_id(string $url)` | Id attachment từ URL ảnh — nhận cả URL proxy của ảnh đã dời (attachment_url_to_postid() không biết). 0 = không thấy. |
+| `thean_archive_local_path(int $attachment_id)` | Đường dẫn đọc được của ảnh: file gốc trên server, hoặc — ảnh đã dời — bản tạm tải từ Drive (stl_local_copy, giữ 24 giờ, kiểm SHA-256 với bản đã dời). '' = không có (plugin tắt,… |
 | `thean_archive_serve()` | — |
 | `thean_archive_stats()` | Số ảnh theo trạng thái + dung lượng đã giải phóng (byte). |
 | `thean_archive_retry_failed()` | Bỏ trạng thái `failed` (tối đa 500 ảnh) để lượt sau chọn lại. Trả số ảnh. |

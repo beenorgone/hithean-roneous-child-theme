@@ -109,7 +109,8 @@ Tab COD theo dõi song song với bước vận hành: đơn COD đã tới bư�
   đổi URL trong `warehouse_export_images` / `issue_report_images` / `issue_result_images` sang `/?thean_archived_image=<id>`
   → xoá file gốc. Checksum lệch / việc lỗi hẳn → `failed`, giữ file, hiện ở màn cài đặt.
 - Xem ảnh đã dời: `wp_get_attachment_url()` trả URL proxy; chỉ người có `manage_woocommerce`, lấy từ Drive (bản tạm 24 giờ).
-  AI kiểm ảnh xuất kho đọc file trên đĩa nên bỏ qua ảnh đã dời (chỉ đơn cũ hơn N ngày).
+  AI kiểm ảnh (xuất kho, Shopee) đọc ảnh qua `thean_archive_local_path()` / `thean_archive_url_to_id()`: ảnh đã dời →
+  bản tạm tải từ Drive (24 giờ, kiểm SHA-256), nên vẫn kiểm được đơn cũ.
 - **Mặc định tắt.** Cài đặt ERP → Xử lý đơn → ☁️ Dời ảnh đơn cũ sang Drive: bật, tài khoản, thư mục, số ngày, Chạy thử 5 ảnh,
   Thử lại ảnh lỗi, số ảnh / dung lượng đã giải phóng. Test: `php tests/order-image-archive.php` (giữ byte 2 site).
 

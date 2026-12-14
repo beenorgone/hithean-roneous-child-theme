@@ -212,7 +212,7 @@ function hithean_export_ai_documents(int $order_id, array $urls)
     $documents = [];
     $attachment_ids = [];
     foreach ($urls as $url) {
-        $attachment_id = attachment_url_to_postid($url);
+        $attachment_id = thean_archive_url_to_id($url); // hiểu cả URL proxy ảnh đã dời sang Drive
         if (!$attachment_id || (int) get_post_field('post_parent', $attachment_id) !== $order_id) {
             return new WP_Error('hithean_export_ai_unmatched_image', 'Có ảnh xuất kho không khớp với tệp đính kèm của đơn. AI dừng để tránh kiểm tra nhầm ảnh cũ.');
         }
@@ -228,10 +228,10 @@ function hithean_export_ai_documents(int $order_id, array $urls)
         ]);
     }
     foreach (array_slice(array_unique(array_map('intval', $attachment_ids)), 0, 10) as $attachment_id) {
-        $path = get_attached_file($attachment_id);
+        $path = thean_archive_local_path($attachment_id); // ảnh đã dời → bản tạm từ Drive (order-image-archive.php)
         $mime = get_post_mime_type($attachment_id);
-        if (!$path || !is_readable($path) || strpos((string) $mime, 'image/') !== 0 || filesize($path) > 6 * MB_IN_BYTES) continue;
-        $documents[] = ['path' => $path, 'mime_type' => $mime, 'title' => basename($path), 'source_url' => wp_get_attachment_url($attachment_id)];
+        if ($path === '' || strpos((string) $mime, 'image/') !== 0 || filesize($path) > 6 * MB_IN_BYTES) continue;
+        $documents[] = ['path' => $path, 'mime_type' => $mime, 'title' => wp_basename((string) get_attached_file($attachment_id)), 'source_url' => wp_get_attachment_url($attachment_id)];
     }
     return $documents ?: new WP_Error('hithean_export_ai_no_images', 'Không tìm được ảnh xuất kho hợp lệ để AI kiểm tra.');
 }

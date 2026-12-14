@@ -14,7 +14,8 @@
  *   vào file đã mất. Lệch checksum / việc lỗi hẳn → `failed` + error_log, KHÔNG xoá; số lỗi hiện ở màn cài đặt.
  * - Xem lại: wp_get_attachment_url() của ảnh đã dời → `/?thean_archived_image=<id>`: chỉ người có manage_woocommerce;
  *   lấy từ Drive qua stl_send_file() (bản tạm trên server 24 giờ + cache trình duyệt 24 giờ). _wp_attached_file giữ
- *   nguyên (bộ khôi phục chứng từ XK đọc tên file). Code đọc file trên đĩa (AI kiểm ảnh XK) bỏ qua ảnh đã dời.
+ *   nguyên (bộ khôi phục chứng từ XK đọc tên file). Code cần file trên đĩa (AI kiểm ảnh XK, AI Shopee) đọc qua
+ *   thean_archive_local_path() (ảnh đã dời → bản tạm tải từ Drive) và thean_archive_url_to_id() (hiểu URL proxy).
  * - Dữ liệu (meta của attachment, xoá cùng attachment): `_thean_archive_state` queued|archived|failed|skip,
  *   `_thean_archive` [account, remote_id, rel_path, name, sha256, size, job, at, error], `_thean_archive_bytes` (chỉ
  *   ảnh đã dời — tổng dung lượng giải phóng = SUM). Ảnh đã có state không bị chọn lại; "Thử lại lỗi" xoá state failed.
@@ -319,6 +320,46 @@ function thean_archive_on_failed(array $job, string $message): void
         thean_archive_mark($id, 'failed', ['error' => $message]);
         error_log('thean_image_archive: tải lên lỗi hẳn, attachment ' . $id . ' — ' . $message);
     }
+}
+
+/* ───────────── Đọc ảnh cho AI / code cần file trên đĩa ───────────── */
+
+/** Id attachment từ URL ảnh — nhận cả URL proxy của ảnh đã dời (attachment_url_to_postid() không biết). 0 = không thấy. */
+function thean_archive_url_to_id(string $url): int
+{
+    $query = (string) parse_url($url, PHP_URL_QUERY);
+    parse_str($query, $q);
+    if (!empty($q[THEAN_ARCHIVE_QUERY_VAR])) {
+        $id = absint($q[THEAN_ARCHIVE_QUERY_VAR]);
+        return $id > 0 && thean_archive_state($id) === 'archived' ? $id : 0;
+    }
+    return (int) attachment_url_to_postid($url);
+}
+
+/**
+ * Đường dẫn đọc được của ảnh: file gốc trên server, hoặc — ảnh đã dời — bản tạm tải từ Drive (stl_local_copy, giữ 24 giờ,
+ * kiểm SHA-256 với bản đã dời). '' = không có (plugin tắt, Drive lỗi, checksum lệch → error_log).
+ */
+function thean_archive_local_path(int $attachment_id): string
+{
+    $data = thean_archive_state($attachment_id) === 'archived' ? get_post_meta($attachment_id, '_thean_archive', true) : null;
+    if (!is_array($data)) {
+        $path = (string) get_attached_file($attachment_id);
+        return $path !== '' && is_readable($path) ? $path : '';
+    }
+    if (!function_exists('stl_local_copy')) {
+        return '';
+    }
+    $path = stl_local_copy((int) $data['account'], (string) $data['remote_id']);
+    if (is_wp_error($path)) {
+        error_log('thean_image_archive: không tải được bản tạm từ Drive, attachment ' . $attachment_id . ' — ' . $path->get_error_message());
+        return '';
+    }
+    if (!empty($data['sha256']) && !hash_equals((string) $data['sha256'], (string) hash_file('sha256', $path))) {
+        error_log('thean_image_archive: bản trên Drive khác bản đã dời, attachment ' . $attachment_id);
+        return '';
+    }
+    return (string) $path;
 }
 
 /* ───────────── Proxy xem ảnh ───────────── */
