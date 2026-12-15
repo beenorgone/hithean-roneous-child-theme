@@ -945,7 +945,7 @@ function thean_ous_render_actions(WC_Order $order, bool $compact): string
     $buttons = array_fill_keys(array_keys(thean_ous_action_groups()), []);
 
     if ($compact) {
-        $buttons['view'][] = '<button type="button" class="thean-ous-btn thean-ous-btn--primary" data-thean-ous-preview="' . esc_attr($id) . '"><span class="thean-ous-btn__icon" aria-hidden="true">👁</span> Xem nhanh</button>';
+        $buttons['view'][] = '<button type="button" class="thean-ous-btn thean-ous-btn--primary" data-thean-ous-preview="' . esc_attr($id) . '"><span class="thean-ous-btn__icon" aria-hidden="true">👁</span> Xem nhanh &amp; Thao tác</button>';
     }
     $buttons['view'][] = thean_ous_button('view', 'Chi tiết', $order->get_edit_order_url(), '', true, '📄');
     $invoice = thean_ous_invoice_url($order);
