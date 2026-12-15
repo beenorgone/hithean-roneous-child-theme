@@ -720,22 +720,32 @@ add_action(THEAN_OPS_CRON, function () {
 });
 
 /**
- * Các mục của luồng vận hành trong Cài đặt ERP → tab Xử lý đơn (gọi từ core/ai-settings.php của mỗi theme):
- * "Đơn nội bộ" + "Quyền đổi trạng thái tùy ý" + "Mẫu ghi chú thao tác" + "Cảnh báo HSD trong đơn" + "Khóa đơn cũ" (tạm nới).
+ * Render only the selected order settings section using its existing write handler.
+ * Canonical dispatcher: Theanmarket; sync using tools/settings-workspace-sync.php there.
  */
-function thean_order_ops_settings_section(): void
+function thean_order_ops_settings_section(array $extra_tabs = []): void
 {
-    thean_internal_domains_settings_section();
-    thean_status_change_settings_section();
-    thean_flow_note_templates_settings_section(); // order-flow-notes.php
-    quick_log_ecom_settings_section(); // quick-log/boot.php
-    thean_archive_settings_section(); // order-image-archive.php
-    if (function_exists('thean_expiry_settings_section')) {
-        thean_expiry_settings_section(); // order-expiry-guard.php
+    $sections = [
+        'internal' => ['Đơn nội bộ', 'thean_internal_domains_settings_section'],
+        'permissions' => ['Quyền trạng thái', 'thean_status_change_settings_section'],
+        'notes' => ['Mẫu ghi chú', 'thean_flow_note_templates_settings_section'],
+        'ecommerce' => ['Sàn thương mại', 'quick_log_ecom_settings_section'],
+        'archive' => ['Lưu trữ ảnh', 'thean_archive_settings_section'],
+    ];
+    // These modules are optional; do not advertise a control that cannot render.
+    foreach (['expiry' => ['Hạn sử dụng', 'thean_expiry_settings_section'], 'age-lock' => ['Khóa đơn cũ', 'thean_order_age_lock_settings_section']] as $key => $section) {
+        if (function_exists($section[1])) $sections[$key] = $section;
     }
-    if (function_exists('thean_order_age_lock_settings_section')) {
-        thean_order_age_lock_settings_section(); // order-age-lock.php
+    $tabs = array_map(static fn($section) => $section[0], $sections) + $extra_tabs;
+    $selected = sanitize_key((string) ($_GET['subtab'] ?? 'internal'));
+    if (!isset($tabs[$selected])) $selected = 'internal';
+    echo '<nav class="nav-tab-wrapper erp-order-subtabs" aria-label="Cài đặt xử lý đơn">';
+    foreach ($tabs as $slug => $title) {
+        $url = add_query_arg(['tab' => 'xu-ly-don', 'subtab' => $slug]);
+        echo '<a class="nav-tab' . ($selected === $slug ? ' nav-tab-active' : '') . '" href="' . esc_url($url) . '"' . ($selected === $slug ? ' aria-current="page"' : '') . '>' . esc_html($title) . '</a>';
     }
+    echo '</nav>';
+    if (isset($sections[$selected])) call_user_func($sections[$selected][1]);
 }
 
 /** Mục "Quyền đổi trạng thái tùy ý": danh sách user (email / tên đăng nhập / ID) → option thean_status_change_users. */

@@ -1,7 +1,7 @@
 ---
 audience: dev
 owner: người phụ trách kỹ thuật theme
-reviewed: 2026-12-08
+reviewed: 2026-12-15
 applies_to: [custom-functions/bootstrap.php, functions.php, custom-functions/core/module-loader.php, custom-functions/core/admin.php, custom-functions/core/template-router.php]
 ---
 
@@ -110,3 +110,13 @@ Viết tay, máy kiểm (`docs-sync --check`): mọi `paths` / `tpc_loader_path_
 
 Luật chung: nonce + capability cho mọi `admin_post_*` / `wp_ajax_*`; sanitize vào, escape ra; meta đơn hàng dùng API
 HPOS (`$order->get_meta`, `wc_get_orders`); không sửa `custom-functions/vendor/`.
+
+## Tab cài đặt ERP
+
+`core/ai-settings.php` đánh dấu vùng `data-erp-settings-workspace`; `core/settings-workspace.js` tải các tab bằng fetch GET cùng origin, qua chính route và renderer có kiểm quyền hiện có. Chỉ vùng cài đặt được thay; URL hỗ trợ liên kết trực tiếp và Back/Forward. Không thêm endpoint ghi: form giữ handler, nonce và quyền cũ. Bản DOM của tab đã mở được giữ trong bộ nhớ của trang để bảo toàn form chưa lưu; không lưu HTML cấu hình vào localStorage hoặc cache HTTP. Gửi form xóa bộ nhớ tab. Lỗi tải giữ nội dung hiện tại và có nút thử lại; hết phiên cần đăng nhập lại.
+
+Xử lý đơn dùng `subtab`: `internal`, `permissions`, `notes`, `ecommerce`, `archive`, `expiry`, `age-lock`. Chỉ renderer đang chọn chạy; mục tùy chọn chỉ xuất hiện khi module có sẵn. Theanmarket thêm `shopee`; Hithean thêm `checklist`. Không đổi option hay luật nghiệp vụ. Các tab cài đặt còn lại cũng chuyển AJAX; script và stylesheet cần thiết được nạp khi mở tab lần đầu.
+
+Nguồn chung cho script điều hướng và dispatcher là Theanmarket; chạy `php tools/settings-workspace-sync.php` tại repo đó để đồng bộ Hithean, hoặc thêm `--check` để đối chiếu. Kiểm thử hành vi: `php tests/settings-navigation.php`, `node tests/settings-navigation-ui.cjs`; cả hai thuộc `php tests/run.php`. Kiểm tra trình duyệt cục bộ không thay cho xác nhận site thật sau triển khai.
+
+WooCommerce tại Hithean tách `stock` (hết hàng & thông báo) và `navigation` (điều hướng sản phẩm); chỉ dựng form đang mở.

@@ -146,6 +146,6 @@ foreach (['custom-functions/woocommerce/orders/order-image-archive.php', 'tests/
     }
 }
 ok(str_contains(file_get_contents($root . '/custom-functions/core/module-loader.php'), "woocommerce/orders/order-image-archive.php'"), 'general loader nạp module');
-ok(str_contains(file_get_contents($root . '/custom-functions/woocommerce/orders/order-ops-step.php'), 'thean_archive_settings_section()'), 'Cài đặt ERP → Xử lý đơn có mục dời ảnh');
+ok(str_contains(file_get_contents($root . '/custom-functions/woocommerce/orders/order-ops-step.php'), "'thean_archive_settings_section'"), 'Cài đặt ERP → Xử lý đơn có mục dời ảnh');
 ok(str_contains(file_get_contents($root . '/custom-functions/woocommerce/orders/order-ops-step.php'), "'thean_10min'"), 'lịch thean_10min có ở site');
 echo "OK ($n checks)\n";

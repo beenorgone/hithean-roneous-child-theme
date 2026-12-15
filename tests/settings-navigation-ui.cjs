@@ -1,0 +1,42 @@
+/* Regression: AJAX tabs retain live form nodes and initialize fetched controls exactly once. */
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const {JSDOM} = require('jsdom');
+const source = fs.readFileSync(__dirname + '/../custom-functions/core/settings-workspace.js', 'utf8');
+const html = tab => `<!doctype html><meta charset="utf-8"><div data-erp-settings-workspace><h1>${tab}</h1><nav class="nav-tab-wrapper"><a href="?page=theme-erp-settings&tab=ai">AI</a><a href="?page=theme-erp-settings&tab=orders">Orders</a><a href="?page=theme-erp-settings&tab=error">Error</a><a href="?page=theme-erp-settings&tab=slow">Slow</a></nav><form method="post"><input name="draft" value="${tab}"></form><script>window.inits = window.inits || {}; window.inits['${tab}'] = (window.inits['${tab}'] || 0) + 1;</script></div>`;
+const dom = new JSDOM(html('ai'), {url: 'https://example.test/?page=theme-erp-settings&tab=ai', runScripts: 'dangerously'});
+const w = dom.window, d = w.document, requests = [];
+const tick = () => new Promise(resolve => setTimeout(resolve, 20));
+w.fetch = async (url, options) => {
+    const tab = new URL(url).searchParams.get('tab'); requests.push(tab);
+    assert.equal(options.credentials, 'same-origin'); assert.equal(options.cache, 'no-store');
+    if (tab === 'slow') await new Promise(resolve => setTimeout(resolve, 70));
+    return {ok: tab !== 'error', text: async () => html(tab)};
+};
+w.eval(source);
+const click = label => [...d.querySelectorAll('a')].find(a => a.textContent === label).click();
+(async () => {
+    await tick();
+    const original = d.querySelector('input'); original.value = 'Unsaved draft';
+    click('Orders'); await tick();
+    assert.equal(d.querySelector('h1').textContent, 'orders');
+    assert.equal(w.inits.ai, 1); assert.equal(w.inits.orders, 1);
+    assert.equal(new URL(d.querySelector('form').action).searchParams.get('tab'), 'orders');
+    w.history.back(); await tick(); await tick();
+    assert.equal(d.querySelector('input'), original);
+    assert.equal(original.value, 'Unsaved draft');
+    w.history.forward(); await tick(); await tick();
+    assert.equal(d.querySelector('h1').textContent, 'orders');
+    assert.equal(requests.filter(tab => tab === 'orders').length, 1);
+    click('Error'); await tick();
+    assert.equal(d.querySelector('h1').textContent, 'orders');
+    assert.equal(new URL(w.location.href).searchParams.get('tab'), 'orders');
+    assert.ok(d.querySelector('[role=status]').textContent.includes('Không tải được'));
+    assert.ok(d.querySelector('[role=status] button'));
+    click('Slow'); click('AI'); await new Promise(resolve => setTimeout(resolve, 110));
+    assert.equal(d.querySelector('input'), original, 'late response cannot replace the newer selection');
+    assert.equal(w.inits.slow, undefined);
+    assert.equal(w.inits.orders, 1, 'restoring cached DOM must not duplicate initialization');
+    dom.window.close();
+    console.log('PASS: AJAX loading, draft retention, form destinations, scripts, history, retry and stale response guard.');
+})().catch(error => { console.error(error); dom.window.close(); process.exitCode = 1; });

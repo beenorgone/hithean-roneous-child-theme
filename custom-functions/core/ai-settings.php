@@ -351,7 +351,7 @@ function theme_erp_settings_render_page(): void
         $key_status[$label] = (defined($const) && constant($const)) || getenv($const);
     }
     ?>
-    <div class="wrap">
+    <div class="wrap" data-erp-settings-workspace>
         <h1>Cài đặt ERP</h1>
         <?php if ($saved): ?>
             <div class="notice notice-success is-dismissible"><p>✅ Đã lưu cài đặt.</p></div>
@@ -361,11 +361,13 @@ function theme_erp_settings_render_page(): void
                 <a href="<?php echo esc_url($page_url . '&tab=' . $group['tabs'][0]); ?>" class="nav-tab <?php echo $active_group === $group_slug ? 'nav-tab-active' : ''; ?>"><?php echo esc_html($group['label']); ?></a>
             <?php endforeach; ?>
         </nav>
+        <?php if (count($tab_groups[$active_group]['tabs']) > 1): ?>
         <nav class="nav-tab-wrapper" aria-label="Nhóm cài đặt <?php echo esc_attr($tab_groups[$active_group]['label']); ?>" style="margin-bottom:20px;border-bottom:1px solid #c3c4c7;">
             <?php foreach ($tab_groups[$active_group]['tabs'] as $slug): ?>
                 <a href="<?php echo esc_url($page_url . '&tab=' . $slug); ?>" class="nav-tab <?php echo $active_tab === $slug ? 'nav-tab-active' : ''; ?>"><?php echo esc_html($tabs[$slug]); ?></a>
             <?php endforeach; ?>
         </nav>
+        <?php endif; ?>
 
         <?php if ($active_tab === 'plugins') erp_render_plugin_settings_tab(); ?>
         <?php if ($active_tab === 'ai'): ?>
@@ -423,7 +425,8 @@ function theme_erp_settings_render_page(): void
         <?php endif; ?>
 
         <?php if ($active_tab === 'xu-ly-don'): ?>
-            <?php if (function_exists('thean_order_ops_settings_section')) thean_order_ops_settings_section(); // order-ops-step.php: đơn nội bộ + quyền đổi trạng thái ?>
+            <?php if (function_exists('thean_order_ops_settings_section')) thean_order_ops_settings_section(['checklist' => 'Checklist xuất kho']); // order-ops-step.php: đơn nội bộ + quyền đổi trạng thái ?>
+            <?php if (($_GET['subtab'] ?? '') === 'checklist'): ?>
             <form method="post">
                 <?php wp_nonce_field('theme_erp_settings_save_xu-ly-don'); ?>
                 <table class="form-table" role="presentation">
@@ -455,6 +458,7 @@ function theme_erp_settings_render_page(): void
                 </table>
                 <?php submit_button('Lưu cài đặt'); ?>
             </form>
+        <?php endif; ?>
         <?php endif; ?>
 
         <?php if ($active_tab === 'nut-ecom'): ?>
@@ -548,13 +552,27 @@ function theme_erp_settings_render_page(): void
         <?php endif; ?>
 
         <?php if ($active_tab === 'woocommerce'): ?>
-            <?php if (function_exists('hithean_oos_loop_render_settings')) { hithean_oos_loop_render_settings(); } ?>
-            <?php hithean_pcn_render_settings_tab(); ?>
+            <?php
+            $woo_sections = ['navigation' => 'Điều hướng sản phẩm'];
+            if (function_exists('hithean_oos_loop_render_settings')) {
+                $woo_sections = ['stock' => 'Hết hàng & thông báo'] + $woo_sections;
+            }
+            $woo_section = sanitize_key((string) ($_GET['subtab'] ?? array_key_first($woo_sections)));
+            if (!isset($woo_sections[$woo_section])) $woo_section = array_key_first($woo_sections);
+            ?>
+            <nav class="nav-tab-wrapper" aria-label="Cài đặt WooCommerce">
+                <?php foreach ($woo_sections as $slug => $title): ?>
+                    <a class="nav-tab<?php echo $woo_section === $slug ? ' nav-tab-active' : ''; ?>" href="<?php echo esc_url(add_query_arg(['tab' => 'woocommerce', 'subtab' => $slug], $page_url)); ?>"><?php echo esc_html($title); ?></a>
+                <?php endforeach; ?>
+            </nav>
+            <?php if ($woo_section === 'stock') hithean_oos_loop_render_settings(); ?>
+            <?php if ($woo_section === 'navigation') hithean_pcn_render_settings_tab(); ?>
         <?php endif; ?>
 
         <?php if ($active_tab === 'company-info'): ?>
             <?php hithean_company_info_render_settings_tab(); ?>
         <?php endif; ?>
     </div>
+    <script src="<?php echo esc_url(get_stylesheet_directory_uri() . '/custom-functions/core/settings-workspace.js?ver=' . filemtime(__DIR__ . '/settings-workspace.js')); ?>" data-no-optimize="1" data-no-defer="1"></script>
     <?php
 }

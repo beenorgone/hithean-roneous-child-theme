@@ -527,7 +527,7 @@ Canonical bridge for the warehouse workflow's legacy post-meta confirmation.
 | `thean_ops_step_open_sql(array $t)` | FROM … WHERE chung: đơn mở + đơn đóng còn hoàn hàng + đơn đã giao / xong trong THEAN_OPS_PROOF_DAYS ngày (soát chứng từ XK); bỏ đơn cũ (trước mốc khóa đơn cũ). |
 | `thean_ops_step_unsynced_ids(int $limit)` | Đơn mở chưa được tính bước theo logic hiện tại (THEAN_OPS_STEP_VERSION), mới nhất trước. @return int[] |
 | `thean_ops_step_sweep_ids(int $limit = THEAN_OPS_SWEEP)` | Đơn mở cần (tính lại) bước — cho cron. Đơn chưa tính trước, rồi xoay vòng theo con trỏ ID giảm dần. |
-| `thean_order_ops_settings_section()` | Các mục của luồng vận hành trong Cài đặt ERP → tab Xử lý đơn (gọi từ core/ai-settings.php của mỗi theme): "Đơn nội bộ" + "Quyền đổi trạng thái tùy ý" + "Mẫu ghi chú thao tác" +… |
+| `thean_order_ops_settings_section(array $extra_tabs = [])` | Render only the selected order settings section using its existing write handler. Canonical dispatcher: Theanmarket; sync using tools/settings-workspace-sync.php there. |
 | `thean_status_change_settings_section()` | Mục "Quyền đổi trạng thái tùy ý": danh sách user (email / tên đăng nhập / ID) → option thean_status_change_users. |
 | `thean_internal_domains_settings_section()` | Mục "Đơn nội bộ" (domain email nội bộ). |
 

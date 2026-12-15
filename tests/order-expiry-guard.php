@@ -111,6 +111,6 @@ foreach (['order-expiry-guard.php', 'assets/order-expiry-guard.js', 'assets/orde
     }
 }
 ok(str_contains(file_get_contents($root . '/custom-functions/woocommerce/orders/order-workspace.php'), 'thean_expiry_workspace_box($order)'), 'bảng điều phối in khung HSD');
-ok(str_contains(file_get_contents($root . '/custom-functions/woocommerce/orders/order-ops-step.php'), 'thean_expiry_settings_section()'), 'Cài đặt ERP → Xử lý đơn có mục HSD');
+ok(str_contains(file_get_contents($root . '/custom-functions/woocommerce/orders/order-ops-step.php'), "'thean_expiry_settings_section'"), 'Cài đặt ERP → Xử lý đơn có mục HSD');
 ok(str_contains(file_get_contents($root . '/custom-functions/core/module-loader.php'), "woocommerce/orders/order-expiry-guard.php'"), 'general loader nạp module');
 echo "OK ($n checks)\n";
