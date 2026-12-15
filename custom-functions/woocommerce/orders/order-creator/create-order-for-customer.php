@@ -2627,37 +2627,9 @@ function order_creator_ai_convert_flag(): bool
  */
 function order_creator_ai_uploaded_images(string $field, int $max)
 {
-    if (empty($_FILES[$field]['tmp_name'])) {
-        return [];
-    }
-    $files = $_FILES[$field];
-    $count = is_array($files['tmp_name']) ? count($files['tmp_name']) : 1;
-    if ($count > $max) {
-        return new WP_Error('oc_ai_too_many_images', sprintf('Tối đa %d ảnh mỗi lần bóc tách.', $max));
-    }
-
-    $images = [];
-    for ($i = 0; $i < $count; $i++) {
-        $tmp   = is_array($files['tmp_name']) ? (string) $files['tmp_name'][$i] : (string) $files['tmp_name'];
-        $error = is_array($files['error']) ? (int) $files['error'][$i] : (int) $files['error'];
-        $size  = is_array($files['size']) ? (int) $files['size'][$i] : (int) $files['size'];
-        if ($tmp === '' || !is_uploaded_file($tmp)) {
-            continue;
-        }
-        if ($error) {
-            return new WP_Error('oc_ai_upload', 'Tải ảnh lên thất bại.');
-        }
-        if ($size > 5 * MB_IN_BYTES) {
-            return new WP_Error('oc_ai_upload', 'Ảnh vượt quá 5MB.');
-        }
-        $mime = function_exists('mime_content_type') ? (string) mime_content_type($tmp) : '';
-        if (!in_array($mime, ['image/jpeg', 'image/png', 'image/webp', 'image/gif'], true)) {
-            return new WP_Error('oc_ai_upload', 'Chỉ hỗ trợ ảnh JPG/PNG/WebP/GIF.');
-        }
-        $images[] = ['path' => $tmp, 'mime_type' => $mime];
-    }
-
-    return $images;
+    // Kiểm ảnh dùng chung với trợ lý hướng dẫn (core/ai-providers.php — một chỗ cho giới hạn số ảnh / 5MB / MIME).
+    require_once dirname(__DIR__, 3) . '/core/ai-providers.php';
+    return theme_ai_uploaded_images($field, $max, 'bóc tách');
 }
 
 /** Google Search chỉ bật với Gemini và khi cần quy đổi địa chỉ cũ. */

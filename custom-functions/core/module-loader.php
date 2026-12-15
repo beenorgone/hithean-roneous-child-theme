@@ -167,6 +167,7 @@ $general_includes = [
 
     /* Site */
     'custom-functions/core/site-guards.php', // CSP cho hub nhúng /tien-ich-admin
+    'custom-functions/staff-assistant/notify.php', // kênh / chủ đề huong_dan + cron báo câu trợ lý chưa trả lời được / bị báo sai
 ];
 
 foreach ($general_includes as $include) {
@@ -582,6 +583,15 @@ function tpc_loader_modules()
             'id' => 'order_workspace',
             'file' => 'custom-functions/woocommerce/orders/order-workspace.php',
             'ajax_actions' => ['thean_order_workspace'],
+        ],
+        [
+            // 🧭 Trợ lý hướng dẫn nhân sự (AI chat): nút nổi ở /tien-ich-admin, /tao-don; tab 🤖 ở /quan-ly-don.
+            // Dùng chung với theanmarket (docs/staff-assistant.md).
+            'id'           => 'staff_assistant',
+            'file'         => 'custom-functions/staff-assistant/staff-assistant.php',
+            'paths'        => ['/quan-ly-don', '/tao-don'],
+            'path_groups'  => ['tools'],
+            'ajax_actions' => ['thean_staff_assistant_ask', 'thean_staff_assistant_feedback', 'thean_staff_assistant_inbox', 'thean_staff_assistant_resolve', 'thean_staff_assistant_library'],
         ],
         [
             'id' => 'order_portal',

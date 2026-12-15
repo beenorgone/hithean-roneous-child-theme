@@ -395,6 +395,48 @@ function theme_ai_call_claude(string $api_key, string $model, string $system, ar
 }
 
 /**
+ * Ảnh người dùng tải lên cho AI (multipart): nhận cả field đơn (`image`) lẫn mảng (`images[]`). Một chỗ kiểm cho mọi
+ * tính năng AI nhận ảnh (Tạo đơn, trợ lý hướng dẫn nhân sự…): ≤ $max ảnh, ≤ 5MB/ảnh, chỉ JPG/PNG/WebP/GIF (đọc MIME thật).
+ * Kết quả đưa thẳng vào theme_ai_call_provider_with_documents(). $action = chữ trong câu báo vượt số ảnh.
+ *
+ * @return array<int,array{path:string,mime_type:string}>|WP_Error
+ */
+function theme_ai_uploaded_images(string $field, int $max, string $action = 'gửi AI')
+{
+    if (empty($_FILES[$field]['tmp_name'])) {
+        return [];
+    }
+    $files = $_FILES[$field];
+    $count = is_array($files['tmp_name']) ? count($files['tmp_name']) : 1;
+    if ($count > $max) {
+        return new WP_Error('theme_ai_too_many_images', sprintf('Tối đa %d ảnh mỗi lần %s.', $max, $action));
+    }
+
+    $images = [];
+    for ($i = 0; $i < $count; $i++) {
+        $tmp   = is_array($files['tmp_name']) ? (string) $files['tmp_name'][$i] : (string) $files['tmp_name'];
+        $error = is_array($files['error']) ? (int) $files['error'][$i] : (int) $files['error'];
+        $size  = is_array($files['size']) ? (int) $files['size'][$i] : (int) $files['size'];
+        if ($tmp === '' || !is_uploaded_file($tmp)) {
+            continue;
+        }
+        if ($error) {
+            return new WP_Error('theme_ai_upload', 'Tải ảnh lên thất bại.');
+        }
+        if ($size > 5 * MB_IN_BYTES) {
+            return new WP_Error('theme_ai_upload', 'Ảnh vượt quá 5MB.');
+        }
+        $mime = function_exists('mime_content_type') ? (string) mime_content_type($tmp) : '';
+        if (!in_array($mime, ['image/jpeg', 'image/png', 'image/webp', 'image/gif'], true)) {
+            return new WP_Error('theme_ai_upload', 'Chỉ hỗ trợ ảnh JPG/PNG/WebP/GIF.');
+        }
+        $images[] = ['path' => $tmp, 'mime_type' => $mime];
+    }
+
+    return $images;
+}
+
+/**
  * Entry point cho extraction từ tập tin (ảnh / PDF): tự chọn provider như
  * theme_ai_call_provider nhưng gửi kèm documents.
  *

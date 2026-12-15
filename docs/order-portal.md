@@ -4,6 +4,13 @@
 and export tools, plus **Tạo đơn** and **📝 Nhật ký** tabs. Theanmarket also retains its Shopee
 workspace; Hithean retains its own metadata and action adapters.
 
+## 🤖 Trợ lý AI tab
+
+- Icon-only tab immediately left of **📋 Đơn hàng** (label "Trợ lý AI" is visually hidden but read by screen
+  readers and shown in the mobile ☰ menu). It hosts the staff assistant chat inline instead of the floating button; the
+  red badge counts open 📥 items + 📚 drafts for managers. Open directly with `?thean_workspace=assistant`.
+  Details: [staff assistant](staff-assistant.md).
+
 ## 📝 Nhật ký tab
 
 - The portal stylesheet sizes the log iframe to the full panel width and viewport

@@ -342,6 +342,11 @@ body.thean-ous-open { overflow:hidden; }
 .thean-workspace-tabs button, .thean-workspace-foot button { min-height:40px; padding:8px 14px; border:1px solid #b9cdf0; border-radius:8px; background:#fff; color:#0047ba; font:inherit; font-weight:600; cursor:pointer; }
 .thean-workspace-tabs button[aria-selected="true"], .thean-workspace-foot button[aria-pressed="true"] { background:#0047ba; border-color:#0047ba; color:#fff; }
 .thean-workspace-tabs button:focus-visible, .thean-workspace-foot button:focus-visible { outline:2px solid #0047ba; outline-offset:2px; }
+/* 🤖 Trợ lý AI (staff-assistant.php): chỉ icon trên hàng tab; nhãn chữ để đọc màn hình + menu di động (textContent). */
+.thean-workspace-tabs .thean-sa-tab { position:relative; padding-inline:10px; font-size:17px; line-height:1; }
+.thean-sa-tab__label { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
+.thean-sa-tab__badge { position:absolute; top:-6px; right:-6px; min-width:18px; padding:1px 5px; border-radius:999px; background:#d92d20; color:#fff; font-size:11px; line-height:16px; }
+.thean-sa-tab__badge[hidden] { display:none; }
 .thean-ous-bar > .thean-workspace-tabs { border-radius:10px 10px 0 0; padding:6px 10px; background:#f3f7ff; border:1px solid #b9cdf0; }
 .thean-ous-bar.is-tools .thean-ous-bar__row { display:none; }
 .thean-ous-products { padding:14px 16px; border:1px solid #b9cdf0; border-radius:12px; background:#fff; }

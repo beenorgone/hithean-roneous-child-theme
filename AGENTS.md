@@ -25,6 +25,7 @@ WordPress child theme cho hithean.com, dùng theme cha `roneous`. Hi The An bán
 | Bố cục trang quản lý đơn, tải board hoặc sự cố đơn | [Trang quản lý đơn](docs/order-portal.md), [hiệu năng board](docs/order-board-performance.md), [sự cố đơn hàng](docs/order-incidents.md) |
 | Thanh menu đáy, ưu đãi, trạng thái hàng, hồ sơ khoa học hoặc Lark | [Công cụ storefront](docs/storefront-tools.md) |
 | Tab sản phẩm, thư viện hoặc AI tư vấn | [Công cụ tư vấn](docs/product-consultation.md) |
+| Trợ lý AI hướng dẫn nhân sự (tab 🤖 ở /quan-ly-don, 🧭 Hỏi cách dùng), thư viện câu trả lời, báo câu chưa đúng | [Trợ lý hướng dẫn nhân sự](docs/staff-assistant.md) — code dùng chung với The An Market |
 | Quản lý tài liệu và các lệnh kiểm tra | [Mục lục](docs/README.md), [kiểm thử theo module](docs/theme-modules.md#test) |
 
 ## Kiểm tra và đồng bộ

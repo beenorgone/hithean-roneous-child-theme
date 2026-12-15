@@ -4,7 +4,7 @@
 
 > Hạ tầng theme: module loader (what-loads-when), nạp theo màn admin, template router, enqueue, guard upload/file/CSP, AI settings/providers, địa chỉ VN, thông tin công ty, admin chrome.
 
-23 file · ~5.000 dòng · 158 hàm (44% có docblock)
+23 file · ~5.000 dòng · 159 hàm (44% có docblock)
 
 [← Mục lục bản đồ code](README.md)
 
@@ -84,6 +84,7 @@ Browser-local navigation toggle for standard WordPress backend screens.
 | `theme_ai_call_gemini(string $api_key, string $model, string $system, array $messages, int $max_tokens = 2000,…)` | — |
 | `theme_ai_call_openai(string $api_key, string $model, string $system, array $messages, int $max_tokens = 2000)` | — |
 | `theme_ai_call_claude(string $api_key, string $model, string $system, array $messages, int $max_tokens = 2000)` | — |
+| `theme_ai_uploaded_images(string $field, int $max, string $action = 'gửi AI')` | Ảnh người dùng tải lên cho AI (multipart): nhận cả field đơn (`image`) lẫn mảng (`images[]`). Một chỗ kiểm cho mọi tính năng AI nhận ảnh (Tạo đơn, trợ lý hướng dẫn nhân sự…): ≤… |
 | `theme_ai_call_provider_with_documents(string $provider, string $system, string $prompt, array $documents, int $max_tokens = 200…)` | Entry point cho extraction từ tập tin (ảnh / PDF): tự chọn provider như theme_ai_call_provider nhưng gửi kèm documents. |
 | `theme_ai_read_document(array $document, string $provider)` | — |
 | `theme_ai_call_claude_with_documents(string $api_key, string $model, string $system, string $prompt, array $documents, int $ma…)` | — |

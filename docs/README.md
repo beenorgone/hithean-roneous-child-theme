@@ -14,6 +14,7 @@ Mỗi tài liệu viết cho **một** loại người đọc. Tìm theo việc 
 | [`order-portal.md`](order-portal.md), [`order-board-performance.md`](order-board-performance.md) | `/quan-ly-don/`, hiệu năng board "Cần xử lý" |
 | [`order-workflow.md`](order-workflow.md) | Tìm đơn, board, COD, HSD, Sepay, chứng từ xuất kho, hoàn hàng và AI tạo đơn |
 | [`storefront-tools.md`](storefront-tools.md) | Thanh menu đáy, ưu đãi, trạng thái hàng, hồ sơ khoa học và Lark |
+| [`staff-assistant.md`](staff-assistant.md) | Trợ lý AI hướng dẫn nhân sự: tab 🤖, thư viện câu trả lời, báo quản lý — dùng chung với The An Market |
 | [`product-consultation.md`](product-consultation.md) | Tab sản phẩm, thư viện và AI tư vấn |
 
 ---

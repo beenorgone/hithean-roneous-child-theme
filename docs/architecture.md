@@ -84,6 +84,7 @@ Viết tay, máy kiểm (`docs-sync --check`): mọi `paths` / `tpc_loader_path_
 | `integrations/` | 5 | ~200 |
 | `marketing/` | 24 | ~6.200 |
 | `shortcodes/` | 27 | ~17.100 |
+| `staff-assistant/` | 7 | ~1.800 |
 | `woocommerce/checkout/` | 7 | ~2.600 |
 | `woocommerce/orders/` | 52 | ~19.900 |
 | `woocommerce/products/` | 26 | ~11.200 |
@@ -94,6 +95,7 @@ Viết tay, máy kiểm (`docs-sync --check`): mọi `paths` / `tpc_loader_path_
 <!-- AUTO:modules -->
 - [`marketing/lucky-wheel/`](code-map/marketing-lucky-wheel.md) — Vòng quay may mắn: cài đặt, widget, dọn mã.
 - [`marketing/offers/`](code-map/marketing-offers.md) — Trang ưu đãi /uu-dai/: lưu trữ, bóc tách AI, thẻ ưu đãi, structured data, worker nền.
+- [`staff-assistant/`](code-map/staff-assistant.md) — Trợ lý hướng dẫn nhân sự (tab 🤖 /quan-ly-don, 🧭 Hỏi cách dùng): chat AI theo vai trò, thư viện câu trả lời, báo quản lý — dùng chung với th…
 - [`woocommerce/orders/order-creator/`](code-map/woocommerce-orders-order-creator.md) — Trang Tạo đơn hộ khách /tao-don/.
 <!-- /AUTO:modules -->
 

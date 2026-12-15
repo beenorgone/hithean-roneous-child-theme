@@ -52,6 +52,28 @@ const THEAN_OPS_PROOF_DAYS = 60;    // tab Thiếu / chưa xác nhận ảnh xu�
 const THEAN_OPS_CRON      = 'thean_ops_step_sweep';
 const THEAN_OPS_SWEEP     = 50;
 
+/**
+ * Hướng dẫn từng tab board — một nguồn cho modal 📖 Quy trình (thean_ous_render_workflow_guide) và trợ lý hướng dẫn
+ * nhân sự (staff-assistant/sources.php). Văn bản thuần, không HTML. Thêm tab → thêm dòng ở đây.
+ *
+ * @return array<string,string> tab => hướng dẫn
+ */
+function thean_ops_step_guide(): array
+{
+    return [
+        'confirm' => 'Đơn chờ xác nhận: gọi hoặc nhắn khách, ghi nhận đã đồng ý / chờ phản hồi / cần hủy. Đơn chờ thanh toán trước: kiểm tra tiền thực nhận, sau đó xác nhận thanh toán. Hai nhóm có thao tác riêng; khách đồng ý không có nghĩa đã thanh toán.',
+        'picking' => 'Soạn đúng sản phẩm và số lượng, in phiếu, chụp rồi tải ảnh xuất kho. Đơn giao nhanh chưa có ảnh và chưa bàn giao cũng ở đây. Tải ảnh xong chuyển sang bước kiểm tra ảnh.',
+        'export' => 'Kiểm tra ảnh, mã đơn, sản phẩm và số lượng rồi xác nhận xuất kho. AI chỉ hỗ trợ đọc ảnh; AI báo khớp và việc tải ảnh không thay cho người xác nhận.',
+        'delivery' => 'Đã có ảnh và xác nhận xuất kho: chọn đơn vị vận chuyển, nhập mã vận đơn và ghi nhận bàn giao. Khách tự lấy thì bàn giao khi khách đến.',
+        'shipping' => 'Theo dõi giao hàng; chỉ chuyển Đã giao khi có căn cứ khách đã nhận. Theo dõi đơn giao một phần và xử lý yêu cầu hoàn nếu có. Giao không được (không liên lạc được khách, sai địa chỉ, khách từ chối…) → bấm ⚠️ Báo sự cố (bắt buộc ghi chú) để đơn sang tab Sự cố giao hàng.',
+        'issue' => 'Các đơn có sự cố chưa xử lý, chia nhóm theo sự cố chính (ưu tiên đang chặn). Đơn giữ nguyên bước vận hành; mọi sự cố đều hiện trong popup. Sự cố giao hàng cũ: đơn chờ giao / đang giao bị gắn cờ sự cố (kèm ghi chú). Liên hệ khách / ĐVVC xử lý, cập nhật ghi chú khi có tiến triển; xong thì bấm ✅ Xử lý xong sự cố để đơn quay lại luồng giao hàng, hoặc tạo yêu cầu hoàn. Đơn chuyển Đã giao / Hoàn thành / Hủy thì cờ tự gỡ.',
+        'cod' => 'Đơn COD từ bước giao hàng trở đi chưa xác nhận thanh toán, theo dõi song song với bước xử lý. Đơn còn chờ xác nhận, lấy hàng hoặc kiểm tra xuất kho chưa vào tab này. Nhóm 1: COD chưa xác nhận thanh toán và có trạng thái Đang giao nhanh / Đã giao / Hoàn thành. Nhóm 2: GHTK / Viettel đã giao / hoàn thành (tách khỏi nhóm 1). GHTK / Viettel chưa giao xong không thuộc tab này. Chỉ xác nhận khi thực nhận tiền; hoàn thành đơn không phải xác nhận thu COD.',
+        'proof' => 'Danh sách ngoại lệ: đơn đã giao đi (đang giao, đã giao, giao một phần, hoàn thành…) còn thiếu ảnh hoặc thiếu người xác nhận xuất kho. Bổ sung ảnh / kiểm tra và xác nhận. Một đơn có thể đồng thời ở tab theo dõi giao, COD hoặc hoàn hàng. Đơn giao nhanh chỉ mang nhãn Giao nhanh chưa được coi là đã bàn giao.',
+        'return' => 'Theo dõi yêu cầu hoàn, tiếp nhận hàng thực tế, kiểm tra ảnh và số lượng rồi ghi nhận kết quả theo quyền được cấp.',
+        'preorder' => 'Giữ đơn đến lịch hẹn; khi tiếp tục, liên hệ khách xác nhận giao lại trước khi xử lý các bước tiếp theo.',
+    ];
+}
+
 /** Tab board "Cần xử lý": khóa => nhãn, theo thứ tự luồng. */
 function thean_ops_step_tabs(): array
 {

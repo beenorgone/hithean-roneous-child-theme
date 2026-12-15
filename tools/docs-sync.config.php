@@ -29,10 +29,11 @@ return [
         'woocommerce/orders'   => 'Đơn hàng: trạng thái, số đơn, khóa đơn cũ, bước vận hành + board "Cần xử lý", bảng điều phối, tìm đơn, /quan-ly-don, HPOS, VAT, xuất kho + Lark.',
         'woocommerce/orders/order-creator' => 'Trang Tạo đơn hộ khách /tao-don/.',
         'woocommerce/products' => 'Sản phẩm: trang SP, mua hàng, lượt bán, tab, taxonomy, nhãn dinh dưỡng, popup giỏ hàng, nhúng hồ sơ IVAR.',
+        'staff-assistant'      => 'Trợ lý hướng dẫn nhân sự (tab 🤖 /quan-ly-don, 🧭 Hỏi cách dùng): chat AI theo vai trò, thư viện câu trả lời, báo quản lý — dùng chung với theanmarket.',
         'woocommerce/checkout' => 'Checkout: TK nhận tiền (BACS + eim), trang thanh toán, trang cảm ơn, xác nhận chuyển khoản / chờ thanh toán.',
     ],
 
-    'module_tree' => ['marketing/offers', 'marketing/lucky-wheel', 'woocommerce/orders/order-creator'],
+    'module_tree' => ['marketing/offers', 'marketing/lucky-wheel', 'woocommerce/orders/order-creator', 'staff-assistant'],
 
     // Route frontend phải có dòng trong bảng <!-- ROUTES --> của docs/architecture.md.
     // define('…ROUTE…', 'slug') ở bất kỳ file nào được engine tự quét thêm.

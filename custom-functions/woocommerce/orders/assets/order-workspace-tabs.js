@@ -11,6 +11,7 @@
     var sepay = document.getElementById('thean-ous-sepay-panel');
     var ship = document.getElementById('thean-ous-ship-panel'); // 🚚 Đối soát vận chuyển (tab con: hub Tiêu chuẩn / Ahamove + Shopee nội bộ)
     var shopee = document.getElementById('thean-spx-embed'); // theanmarket: khối Xuất kho Shopee (admin-embed.php) = khu riêng
+    var assistant = document.getElementById('thean-ous-assistant-panel'); // 🤖 Trợ lý AI (staff-assistant.php): khung chat gắn sẵn, không iframe
     var foot = document.getElementById('thean-workspace-foot');
     if (!bar || !board || !orders || !products || !foot) return;
     bar.parentNode.insertBefore(orders, bar.nextSibling);
@@ -22,6 +23,7 @@
     if (sepay) (exports || products).parentNode.insertBefore(sepay, (exports || products).nextSibling);
     if (ship) (sepay || exports || products).parentNode.insertBefore(ship, (sepay || exports || products).nextSibling);
     if (shopee) orders.parentNode.insertBefore(shopee, orders.nextSibling);
+    if (assistant) orders.parentNode.insertBefore(assistant, orders);
     foot.hidden = false;
     var current = 'orders', sepayDirty = false;
     var tools = {
@@ -31,7 +33,8 @@
         exports: { panel: exports, key: 'export_review', param: 'thean_export_tool' },
         sepay: { panel: sepay, key: 'queue', param: 'thean_sepay_tool' },
         ship: { panel: ship, key: (ship && ship.dataset.defaultTool) || 'std', param: 'thean_ship_tool' }, // std · ahamove (hub) · shopee (chỉ site có module)
-        shopee: { panel: shopee, plain: true } // không có iframe công cụ: chỉ ẩn / hiện khối
+        shopee: { panel: shopee, plain: true }, // không có iframe công cụ: chỉ ẩn / hiện khối
+        assistant: { panel: assistant, plain: true }
     };
     function updateUrl() {
         var url = new URL(location.href);

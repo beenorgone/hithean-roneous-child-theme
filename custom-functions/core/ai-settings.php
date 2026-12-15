@@ -41,6 +41,10 @@ function theme_ai_feature_registry(): array
             'label'       => 'AI tư vấn sản phẩm',
             'description' => 'Tab Sản phẩm - Tư vấn ở /quan-ly-don: soạn tin nhắn trả lời khách từ dữ liệu SP (theo SKU) và kịch bản tư vấn.',
         ],
+        'staff_assistant_ai' => [
+            'label'       => 'Trợ lý hướng dẫn nhân sự',
+            'description' => 'Tab 🤖 ở /quan-ly-don, nút "🧭 Hỏi cách dùng" ở /tien-ich-admin, /tao-don: AI hướng dẫn CSKH / giao hàng & kho vận / xử lý đơn dùng tính năng, chỉ dựa trên HDSD nội bộ + thư viện câu trả lời. Ghi đè provider: THEAN_SA_AI_PROVIDER / _MODEL.',
+        ],
         'research_summary_ai' => [
             'label'       => 'Hồ sơ khoa học — AI tóm tắt VI/EN',
             'description' => 'Sản phẩm → Hồ sơ khoa học: AI soạn bản nháp tóm tắt tiếng Việt + English từ abstract / transcript / PDF đã bóc. Chỉ là bản nháp, quản lý duyệt rồi mới đăng.',

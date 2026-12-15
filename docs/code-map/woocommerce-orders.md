@@ -4,7 +4,7 @@
 
 > Đơn hàng: trạng thái, số đơn, khóa đơn cũ, bước vận hành + board "Cần xử lý", bảng điều phối, tìm đơn, /quan-ly-don, HPOS, VAT, xuất kho + Lark.
 
-50 file · ~15.300 dòng · 624 hàm (69% có docblock)
+50 file · ~15.300 dòng · 625 hàm (69% có docblock)
 
 [← Mục lục bản đồ code](README.md)
 
@@ -488,6 +488,7 @@ Canonical bridge for the warehouse workflow's legacy post-meta confirmation.
 
 | Hàm | Mô tả |
 |---|---|
+| `thean_ops_step_guide()` | Hướng dẫn từng tab board — một nguồn cho modal 📖 Quy trình (thean_ous_render_workflow_guide) và trợ lý hướng dẫn nhân sự (staff-assistant/sources.php). Văn bản thuần, không HTML… |
 | `thean_ops_step_tabs()` | Tab board "Cần xử lý": khóa => nhãn, theo thứ tự luồng. |
 | `thean_ops_step_flow()` | Thứ tự vận hành của board — nguồn duy nhất cho tab (đánh số + mũi tên), select mobile và sơ đồ ở 📖 Quy trình. 'main' = luồng chính, đơn đi lần lượt từ trái sang phải; 'side' = h… |
 | `thean_ops_step_position(string $tab)` | Vị trí tab trong luồng: ['lane' => main\|side, 'no' => số thứ tự 1.. trong lane]. |

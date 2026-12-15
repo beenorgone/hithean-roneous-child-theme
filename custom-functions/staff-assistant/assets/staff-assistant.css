@@ -1,0 +1,110 @@
+/* 🧭 Trợ lý hướng dẫn nhân sự — staff-assistant.js. Màu chính ERP #0047ba (docs/erp-design.md). */
+.thean-sa{--sa-primary:#0047ba;--sa-ink:#1f2933;--sa-muted:#52606d;--sa-line:#d9e0e6;position:fixed;right:16px;bottom:16px;z-index:99990;font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;color:var(--sa-ink)}
+.thean-sa *{box-sizing:border-box}
+.thean-sa__fab{display:block;margin-left:auto;padding:10px 16px;border:0;border-radius:999px;background:var(--sa-primary);color:#fff;font-family:inherit;font-size:14px;font-weight:600;line-height:1.2;box-shadow:0 6px 18px rgba(0,40,110,.3);cursor:pointer}
+.thean-sa__fab:hover,.thean-sa__fab:focus-visible{background:#003a99;outline:2px solid #9cc0ff;outline-offset:2px}
+.thean-sa.is-open .thean-sa__fab{display:none}
+.thean-sa__panel{display:flex;flex-direction:column;width:min(420px,calc(100vw - 24px));height:min(640px,calc(100vh - 32px));background:#fff;border:1px solid var(--sa-line);border-radius:12px;box-shadow:0 12px 40px rgba(15,23,42,.25);overflow:hidden}
+.thean-sa__panel[hidden]{display:none}
+.thean-sa__head{display:flex;align-items:center;gap:6px;padding:10px 12px;background:var(--sa-primary);color:#fff}
+.thean-sa__head strong{flex:1;font-size:15px}
+.thean-sa__icon{width:30px;height:30px;border:0;border-radius:6px;background:transparent;color:#fff;font-size:18px;line-height:1;cursor:pointer}
+.thean-sa__icon:hover,.thean-sa__icon:focus-visible{background:rgba(255,255,255,.18);outline:none}
+.thean-sa__roles{display:flex;flex-wrap:wrap;gap:6px;padding:10px 12px 0}
+.thean-sa__role{padding:4px 10px;border:1px solid var(--sa-line);border-radius:999px;background:#f8fafc;color:var(--sa-ink);font:inherit;font-size:13px;cursor:pointer}
+.thean-sa__role.is-on{border-color:var(--sa-primary);background:#e8f0ff;color:var(--sa-primary);font-weight:600}
+.thean-sa__desc{margin:6px 12px 8px;color:var(--sa-muted);font-size:12px}
+.thean-sa__log{flex:1;overflow-y:auto;padding:8px 12px;border-top:1px solid var(--sa-line);background:#f8fafc}
+.thean-sa__hello{margin:4px 0 8px;color:var(--sa-muted)}
+.thean-sa__msg{max-width:92%;margin:8px 0;padding:8px 11px;border-radius:10px;word-wrap:break-word}
+.thean-sa__msg p{margin:0 0 6px}
+.thean-sa__msg p:last-child{margin-bottom:0}
+.thean-sa__msg ol,.thean-sa__msg ul{margin:4px 0 6px 20px;padding:0}
+.thean-sa__msg li{margin:2px 0}
+.thean-sa__msg--user{margin-left:auto;background:var(--sa-primary);color:#fff;white-space:pre-wrap}
+.thean-sa__msg--bot{background:#fff;border:1px solid var(--sa-line)}
+.thean-sa__msg.is-wait{color:var(--sa-muted);font-style:italic}
+.thean-sa__msg.is-error{border-color:#f5c2c0;background:#fff4f4;color:#9b1c1c}
+.thean-sa__warn{margin-top:6px!important;padding:6px 8px;border-radius:6px;background:#fff8e6;color:#7a4f00;font-size:12px}
+.thean-sa__src{margin-top:6px;font-size:12px;color:var(--sa-muted)}
+.thean-sa__src summary{cursor:pointer}
+.thean-sa__src a{color:var(--sa-primary)}
+.thean-sa__chips{display:flex;flex-direction:column;align-items:flex-start;gap:6px;margin:6px 0}
+.thean-sa__chip{max-width:100%;padding:6px 10px;border:1px solid #b8cdf5;border-radius:8px;background:#fff;color:var(--sa-primary);font:inherit;font-size:13px;text-align:left;cursor:pointer}
+.thean-sa__chip:hover,.thean-sa__chip:focus-visible{background:#e8f0ff;outline:none}
+.thean-sa__form{display:flex;gap:6px;padding:8px 12px;border-top:1px solid var(--sa-line)}
+.thean-sa__form textarea{flex:1;min-height:40px;max-height:120px;padding:8px;border:1px solid var(--sa-line);border-radius:8px;font:inherit;resize:vertical}
+.thean-sa__form textarea:focus{border-color:var(--sa-primary);outline:none;box-shadow:0 0 0 2px #cfe0ff}
+.thean-sa__send{padding:0 14px;border:0;border-radius:8px;background:var(--sa-primary);color:#fff;font-family:inherit;font-size:14px;font-weight:600;cursor:pointer}
+.thean-sa__send:disabled{opacity:.55;cursor:wait}
+.thean-sa__foot{margin:0;padding:0 12px 8px;color:var(--sa-muted);font-size:11px}
+/* Ảnh gửi kèm */
+.thean-sa__attach{width:40px;border:1px solid var(--sa-line);border-radius:8px;background:#fff;font-size:18px;cursor:pointer}
+.thean-sa__attach:hover,.thean-sa__attach:focus-visible{border-color:var(--sa-primary);outline:none}
+.thean-sa__attach:disabled{opacity:.5;cursor:wait}
+.thean-sa__thumbs{display:flex;gap:6px;padding:8px 12px 0;border-top:1px solid var(--sa-line)}
+.thean-sa__thumbs[hidden]{display:none}
+.thean-sa__thumb{position:relative;margin:0;width:56px;height:56px;border:1px solid var(--sa-line);border-radius:6px;overflow:hidden;background:#f1f5f9}
+.thean-sa__thumb img{width:100%;height:100%;object-fit:cover}
+.thean-sa__thumb button{position:absolute;top:2px;right:2px;width:20px;height:20px;padding:0;border:0;border-radius:50%;background:rgba(15,23,42,.7);color:#fff;font-size:14px;line-height:20px;cursor:pointer}
+.thean-sa__imgtag{display:block;margin-top:4px;font-size:12px;opacity:.85}
+.thean-sa__panel.is-drop{outline:3px dashed var(--sa-primary);outline-offset:-6px}
+/* Báo sai + 📥 */
+.thean-sa__fb{display:flex;flex-wrap:wrap;gap:6px;align-items:flex-start;margin-top:6px}
+.thean-sa__fb textarea{flex:1 1 100%;min-height:44px;padding:6px;border:1px solid var(--sa-line);border-radius:6px;font:inherit;font-size:13px}
+.thean-sa__fb-btn{padding:3px 8px;border:1px solid var(--sa-line);border-radius:6px;background:#fff;color:var(--sa-muted);font:inherit;font-size:12px;cursor:pointer}
+.thean-sa__fb-btn:hover,.thean-sa__fb-btn:focus-visible{border-color:#b42318;color:#b42318;outline:none}
+.thean-sa__fb-send{padding:4px 10px;border:0;border-radius:6px;background:var(--sa-primary);color:#fff;font:inherit;font-size:12px;font-weight:600;cursor:pointer}
+.thean-sa__fb-send:disabled{opacity:.55;cursor:wait}
+.thean-sa__ok{margin:6px 0 0!important;color:#05603a;font-size:12px}
+.thean-sa__inbox{flex:1;display:flex;flex-direction:column;min-height:0}
+.thean-sa__inbox[hidden]{display:none}
+.thean-sa__inbox-list{flex:1;overflow-y:auto;padding:8px 12px;border-top:1px solid var(--sa-line);background:#f8fafc}
+.thean-sa__card{margin:0 0 10px;padding:8px 10px;border:1px solid var(--sa-line);border-left:4px solid #f79009;border-radius:8px;background:#fff}
+.thean-sa__card--wrong{border-left-color:#d92d20}
+.thean-sa__card p{margin:0 0 4px}
+.thean-sa__card-meta{color:var(--sa-muted);font-size:11px}
+.thean-sa__card-q{font-weight:600;white-space:pre-wrap}
+.thean-sa__card-note{color:#7a4f00;white-space:pre-wrap}
+/* 📚 Thư viện */
+.thean-sa__hints{max-height:40%;overflow-y:auto;padding:6px 12px;border-top:1px solid var(--sa-line);background:#fffbea}
+.thean-sa__hints[hidden]{display:none}
+.thean-sa__similar{margin-top:8px;padding-top:6px;border-top:1px dashed var(--sa-line)}
+.thean-sa__similar-title{margin:0 0 4px!important;color:var(--sa-muted);font-size:12px;font-weight:600}
+.thean-sa__similar details{margin:2px 0;padding:4px 8px;border:1px solid var(--sa-line);border-radius:6px;background:#fff}
+.thean-sa__similar summary{cursor:pointer;font-weight:600}
+.thean-sa__libtag{margin:0 0 6px!important;color:#05603a;font-size:12px;font-weight:600}
+.thean-sa__card--lib{border-left-color:#12b76a}
+.thean-sa__card--lib.is-draft{border-left-color:#f79009}
+.thean-sa__card textarea,.thean-sa__card select{display:block;width:100%;margin:0 0 6px;padding:6px;border:1px solid var(--sa-line);border-radius:6px;font:inherit;font-size:13px}
+.thean-sa__card-a ol,.thean-sa__card-a ul{margin:4px 0 6px 20px;padding:0}
+.thean-sa__lib-search{margin:8px 12px;padding:6px 8px;border:1px solid var(--sa-line);border-radius:6px;font:inherit}
+/* Gắn trong tab 🤖 của /quan-ly-don */
+.thean-sa--tab{position:static;z-index:auto;max-width:960px;margin:12px auto}
+.thean-sa--tab .thean-sa__panel{width:100%;height:calc(100vh - 170px);min-height:480px;box-shadow:0 2px 10px rgba(15,23,42,.08)}
+.thean-sa--tab .thean-sa__msg{max-width:80%}
+/* Mobile: khung phủ đúng vùng nhìn thấy (visualViewport — JS ghi --sa-vh / --sa-top), không tính phần bàn phím che.
+   Ô nhập 16px để iOS không tự phóng to khi chạm. Đang gõ (.is-typing): ẩn vai trò / mô tả / chân, khung gọn, không nhảy. */
+@media (max-width:782px){
+.thean-sa:not(.thean-sa--tab){right:10px;bottom:72px}
+.thean-sa.is-open:not(.thean-sa--tab),.thean-sa--tab.is-typing{position:fixed;left:0;right:0;top:var(--sa-top,0px);bottom:auto;z-index:100000}
+.thean-sa.is-open:not(.thean-sa--tab) .thean-sa__panel,.thean-sa--tab.is-typing .thean-sa__panel{width:100vw;height:var(--sa-vh,100dvh);max-height:none;min-height:0;border:0;border-radius:0;box-shadow:none}
+.thean-sa--tab{margin:0}
+.thean-sa--tab .thean-sa__panel{height:calc(var(--sa-vh,100dvh) - 110px);min-height:360px;border-radius:0}
+.thean-sa__head{padding:6px 10px}
+.thean-sa__icon{width:36px;height:36px}
+.thean-sa__roles{flex-wrap:nowrap;overflow-x:auto;padding:6px 10px 0;scrollbar-width:none}
+.thean-sa__roles::-webkit-scrollbar{display:none}
+.thean-sa__role{flex:0 0 auto}
+.thean-sa__desc{display:none}
+.thean-sa__log{padding:6px 10px;overscroll-behavior:contain}
+.thean-sa__msg,.thean-sa--tab .thean-sa__msg{max-width:94%}
+.thean-sa__form{padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px))}
+.thean-sa__form textarea,.thean-sa__fb textarea,.thean-sa__card textarea,.thean-sa__card select,.thean-sa__lib-search{font-size:16px}
+.thean-sa__form textarea{min-height:42px;max-height:96px;resize:none}
+.thean-sa__foot{display:none}
+.thean-sa__hints{max-height:30%}
+.thean-sa.is-typing .thean-sa__roles,.thean-sa.is-typing .thean-sa__thumbs:empty{display:none}
+}
+@media print{.thean-sa{display:none}}
+html.thean-sa-lock,html.thean-sa-lock body{overflow:hidden}
