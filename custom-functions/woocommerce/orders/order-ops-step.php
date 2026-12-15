@@ -2,6 +2,7 @@
 if (!defined('ABSPATH')) exit;
 require_once __DIR__ . '/order-export-review.php';
 require_once __DIR__ . '/quick-log/boot.php'; // 📝 Ghi nhật ký: cấu hình + tab /quan-ly-don + mục cài đặt (logic ở quick-log/quick-log.php)
+require_once __DIR__ . '/order-customer-segment.php'; // khách B2B / bán lẻ (nguồn duy nhất)
 require_once __DIR__ . '/order-flow-notes.php'; // mẫu ghi chú thao tác + sự cố giao hàng + tạo ghi chú đơn
 require_once __DIR__ . '/order-internal-flow.php'; // luồng Đơn nội bộ: nút "Không phải nội bộ" + cờ override
 
