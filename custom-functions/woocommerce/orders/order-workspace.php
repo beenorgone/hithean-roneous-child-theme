@@ -1322,6 +1322,10 @@ function thean_ow_box_return(WC_Order $order, string $return_status, string $ret
         </div>
         <?php
     }
+    if (function_exists('thean_anxu_fee_button') && ($fee = thean_anxu_fee_button($order, 'button')) !== '') {
+        // 💸 Phí phát sinh đơn hủy / thu hồi → phải thu (order-anxu-fee.php) — như /quan-ly-don.
+        echo '<div class="tow-btns">' . $fee . '</div>';
+    }
     thean_ow_box_close();
 }
 

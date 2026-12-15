@@ -164,6 +164,19 @@ Khung `[order_return_management]` (shortcodes/shortcode-order-return-manager.php
 `thean_order_portal_render_returns_panel()` (order-portal.php, giống hệt bản theanmarket), iframe công cụ `?thean_order_tool=returns`
 (`thean_order_return_tools()` ở order-product-tools.php); chỉ `manage_woocommerce`, iframe tải lần đầu mở tab; xử lý hoàn trong khung → board tự Làm mới.
 
+## 💸 Phí phát sinh đơn hủy / thu hồi → phải thu khách
+
+`woocommerce/orders/order-anxu-fee.php` + `assets/order-anxu-fee.js` + `tests/order-anxu-fee.php` — **GIỐNG HỆT theanmarket** (sửa thì chép
+cả 2 site; tài liệu đầy đủ ở `docs/order-workflow.md` của theanmarket). Hithean không có Anxu (`thean_anxu_fee_enabled()` = false) nên chỉ
+ghi phải thu: đơn hoàn do khách hủy / thu hồi / không nhận (`return_status` Cần thu hồi / Chờ hoàn (Thu hồi | Hủy | Không giao được), hoặc
+đã nhận hàng hoàn mà đơn Hủy / Thất bại) + có SĐT hoặc email → nút **💸 Ghi phí phát sinh** ở `/quan-ly-don` (Thao tác tiếp theo, Xem
+nhanh nhóm Hoàn) và box ↩️ Hoàn hàng. Nhập số tiền + lý do → đơn gốc lưu `_thean_anxu_due` (đ) + khóa SĐT `_thean_anxu_due_phone`
+(0xxxxxxxxx) / email `_thean_anxu_due_email`; không cần tài khoản. Đơn tiếp theo trùng SĐT HOẶC email (checkout / Trang Tạo đơn) tự có
+dòng phí "Phí phát sinh chưa thu — đơn #…"; lưu đơn (không phải nháp) → gắn `_thean_anxu_due_order`; đơn sau đã thanh toán
+(`thean_ow_payment_state`) hoặc Hoàn thành → tất toán, loại khỏi phải thu. Đơn sau Hủy / Thất bại / Hoàn tiền / xóa hoặc gỡ dòng phí → mở
+lại. Trang Tạo đơn (`order-creator/create-order-for-customer.php`): `state['editing_order_id']`, SĐT / email người đặt vào `WC()->customer`,
+dòng phí khi sửa đơn bắn `woocommerce_checkout_create_order_fee_item`. AJAX `thean_anxu_fee` (nạp mọi request). Test: `php tests/order-anxu-fee.php`.
+
 ## Đơn chưa upload ảnh trong form xuất kho
 
 `[upload_export_images_form]` có danh sách **Đơn chưa upload ảnh**, mặc định **30 ngày qua** theo ngày tạo;

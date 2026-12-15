@@ -149,6 +149,7 @@ $general_includes = [
     'custom-functions/woocommerce/orders/order-expiry-guard.php', // hàng cận date / thiếu HSD: khung + khóa GHTK/in vận đơn ở bảng điều phối, báo Lark kênh han_dung
     'custom-functions/woocommerce/orders/order-image-archive.php', // ☁️ dời ảnh đơn cũ sang Drive (Storage Link): cron đêm, proxy xem ảnh, mặc định tắt
     'custom-functions/woocommerce/orders/order-vat-request.php', // nhập thông tin xuất VAT (ảnh tin nhắn khách + AI) → eim / VAT chờ khớp
+    'custom-functions/woocommerce/orders/order-anxu-fee.php', // 💸 phí phát sinh đơn hủy / thu hồi → phải thu, cộng vào đơn sau cùng SĐT / email (AJAX thean_anxu_fee)
     'custom-functions/woocommerce/checkout/thank-you-page.php', // order admin page, thank you page, and emails can use this
     'custom-functions/auth/firebase-sms-login.php',
     'custom-functions/auth/email-issue.php',

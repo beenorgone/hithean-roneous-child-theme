@@ -42,6 +42,7 @@ Module khác móc vào đây để thêm hành vi — đổi tên là gãy im l�
 | `order_creator_bank_accounts` | create-order-for-customer.php |
 | `order_creator_customer_custom_field_defs` | create-order-for-customer.php |
 | `order_creator_customer_info_field_defs` | create-order-for-customer.php |
+| `woocommerce_checkout_create_order_fee_item` | create-order-for-customer.php |
 | `woocommerce_checkout_create_order_line_item` | create-order-for-customer.php |
 | `woocommerce_order_statuses_that_restore_stock` | create-order-for-customer.php |
 

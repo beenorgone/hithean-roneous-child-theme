@@ -913,6 +913,9 @@ function thean_ous_next_actions(WC_Order $order, string $step, bool $proof = fal
         $labels = function_exists('thean_ops_step_labels') ? thean_ops_step_labels() : [];
         $buttons[] = thean_ous_button('view', 'Mở bước ' . ($labels[$step] ?? $step) . ' ↗', $order->get_edit_order_url() . '#step-' . $tab, '', true, '➡');
     }
+    if (function_exists('thean_anxu_fee_button') && ($fee = thean_anxu_fee_button($order)) !== '') {
+        $buttons[] = $fee; // 💸 Phí phát sinh đơn hủy / thu hồi → phải thu (order-anxu-fee.php)
+    }
     if (function_exists('thean_not_internal_button') && thean_order_is_internal($order)) {
         // Luồng ngoại lệ Đơn nội bộ: đơn nhận nhầm là nội bộ → popup bỏ email nội bộ / gắn tài khoản khách (order-internal-flow.php).
         $buttons[] = thean_not_internal_button($order);
@@ -972,6 +975,9 @@ function thean_ous_render_actions(WC_Order $order, bool $compact): string
     }
 
     $buttons['flow'] = array_merge(thean_ous_flow_buttons($order), $buttons['flow']);
+    if (function_exists('thean_anxu_fee_button') && ($fee = thean_anxu_fee_button($order)) !== '') {
+        $buttons['hoan'][] = $fee; // 💸 Phí phát sinh đơn hủy / thu hồi → phải thu (order-anxu-fee.php)
+    }
     if (function_exists('thean_order_note_button') && ($note = thean_order_note_button($order)) !== '') {
         $buttons['flow'][] = $note; // 📝 Ghi chú (nội bộ / gửi khách, có mẫu gợi ý) — order-flow-notes.php
     }

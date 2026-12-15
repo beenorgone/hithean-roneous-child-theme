@@ -40,7 +40,7 @@ if (!defined('ORDER_CREATOR_CAP')) {
 
 function &order_creator_state(): array
 {
-    static $state = ['active' => false, 'fees' => [], 'is_admin' => false, 'manual_shipping' => false, 'shipping_cost' => null, 'source_prices' => [], 'coupon_results' => [], 'editing_order_coupons' => [], 'editing_order_customer_id' => 0, 'operator_id' => 0, 'customer_id' => 0];
+    static $state = ['active' => false, 'fees' => [], 'is_admin' => false, 'manual_shipping' => false, 'shipping_cost' => null, 'source_prices' => [], 'coupon_results' => [], 'editing_order_coupons' => [], 'editing_order_customer_id' => 0, 'editing_order_id' => 0, 'operator_id' => 0, 'customer_id' => 0];
     return $state;
 }
 
@@ -419,6 +419,7 @@ function order_creator_with_customer_context(int $user_id, callable $fn)
         $state['coupon_results'] = [];
         $state['editing_order_coupons'] = [];
         $state['editing_order_customer_id'] = 0;
+        $state['editing_order_id'] = 0;
         $state['operator_id'] = 0;
         $state['customer_id'] = 0;
 
@@ -549,6 +550,7 @@ function order_creator_populate_cart(array $payload): void
     $state['editing_order_coupons'] = [];
     $state['editing_order_customer_id'] = 0;
     $edit_order_id = absint($payload['order_id'] ?? 0);
+    $state['editing_order_id'] = $edit_order_id; // đơn đang sửa — phí giỏ của module khác (VD phải thu — order-anxu-fee.php) giữ đúng dòng của đơn này
     if ($edit_order_id > 0) {
         $edit_order = wc_get_order($edit_order_id);
         if ($edit_order instanceof WC_Order) {
@@ -572,6 +574,9 @@ function order_creator_populate_cart(array $payload): void
 
     if (WC()->customer) {
         WC()->customer->set_billing_country($billing['country'] ?? 'VN');
+        // SĐT / email người đặt: module khác tính phí theo khách (VD phải thu theo SĐT / email — order-anxu-fee.php).
+        WC()->customer->set_billing_phone(sanitize_text_field($billing['phone'] ?? ''));
+        WC()->customer->set_billing_email(sanitize_email($billing['email'] ?? ''));
         WC()->customer->set_shipping_country($ship_for_calc['country'] ?? 'VN');
         WC()->customer->set_shipping_state($ship_for_calc['state'] ?? '');
         WC()->customer->set_shipping_city($ship_for_calc['city'] ?? '');
@@ -1258,6 +1263,8 @@ function order_creator_sync_order_from_cart(WC_Order $order, array $payload): vo
         if (!order_creator_cart_fee_is_manual($fee)) {
             $item->add_meta_data('_oc_auto_fee', '1', true); // WDR giảm giỏ dạng phí: nạp lại đơn không đưa vào phí tay
         }
+        // Như checkout thật (giống dòng sản phẩm phía trên): plugin / module lưu meta dòng phí (VD phải thu — order-anxu-fee.php).
+        do_action('woocommerce_checkout_create_order_fee_item', $item, $fee->id ?? '', $fee, $order);
         $order->add_item($item);
     }
 

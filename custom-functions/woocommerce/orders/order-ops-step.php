@@ -588,6 +588,7 @@ function thean_flow_popup_enqueue(bool $reload): void
         'templates' => thean_flow_note_templates(), // mẫu ghi chú gợi ý theo kind (Cài đặt ERP → Xử lý đơn)
         'sms'       => ['enabled' => function_exists('thean_order_sms_site_enabled') && thean_order_sms_site_enabled()], // 📱 lựa chọn SMS ở popup ghi chú
     ]) . ';', 'before');
+    if (function_exists('thean_anxu_fee_enqueue')) thean_anxu_fee_enqueue($reload); // 💸 Phí phát sinh → phải thu (order-anxu-fee.php)
 }
 
 /** Meta ảnh hưởng bước vận hành (cả tên theanmarket lẫn tên "order_*" của hithean). */

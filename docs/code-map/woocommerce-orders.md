@@ -4,7 +4,7 @@
 
 > Đơn hàng: trạng thái, số đơn, khóa đơn cũ, bước vận hành + board "Cần xử lý", bảng điều phối, tìm đơn, /quan-ly-don, HPOS, VAT, xuất kho + Lark.
 
-49 file · ~14.600 dòng · 589 hàm (69% có docblock)
+50 file · ~15.200 dòng · 620 hàm (69% có docblock)
 
 [← Mục lục bản đồ code](README.md)
 
@@ -16,6 +16,7 @@
 | AJAX | `child_theme_hub_sepay_url` | payment-hub-link.php |
 | AJAX | `child_theme_hub_ship_url` | payment-hub-link.php |
 | AJAX | `inhoadon_ghtk` | order-expiry-guard.php |
+| AJAX | `thean_anxu_fee` | order-anxu-fee.php |
 | AJAX | `thean_customer_note_templates` | customer-note-templates.php |
 | AJAX | `thean_expiry_guard` | order-expiry-guard.php |
 | AJAX | `thean_export_missing_images` | order-export-missing-images.php |
@@ -71,7 +72,7 @@ Module khác móc vào đây để thêm hành vi — đổi tên là gãy im l�
 
 ## Hook khu này lắng nghe
 
-`acp/column/value` · `acp/storage_model/meta` · `add_meta_boxes` · `added_post_meta` · `admin_body_class` ×2 · `admin_enqueue_scripts` ×4 · `admin_footer` ×10 · `admin_head` ×2 · `admin_init` ×4 · `admin_menu` · `admin_notices` · `admin_print_footer_scripts` · `child_theme_lark_settings_fields` · `child_theme_lark_settings_save` · `cron_schedules` · `current_screen` · `deleted_post_meta` ×2 · `devvn_ghtk_create_order_products` ×2 · `disable_months_dropdown` · `edit_form_top` · `eim_is_internal_order` · `get_post_metadata` · `hithean_export_ai_check_async` · `hithean_export_ai_check_completed` · `hithean_export_lark_alert_async` · `hithean_export_lark_batch_async` · `hithean_export_lark_notify_async` · `hithean_export_lark_remind_async` · `hithean_warehouse_export_confirmed` · `init` ×7 · `manage_posts_extra_tablenav` · `mkh_order_is_internal` · `order_edit_form_top` · `post_class` · `posts_pre_query` · `quick_log_cleanup_pending` · `redirect_post_location` · `request` · `rwmb_field_meta` · `rwmb_meta_boxes` · `rwmb_warehouse_export_images_value` · `save_post_shop_order` · `shutdown` ×3 · `stl_job_done` · `stl_job_failed` · `template_redirect` ×3 · `thean_expiry_digest` · `thean_expiry_order_check` · `thean_image_archive_tick` · `thean_ops_step_backfill` · `thean_ops_step_sweep` · `thean_order_issues_changed` · `thean_order_issues_scan` · `theme_ai_feature_registry` ×2 · `updated_post_meta` · `wc_order_statuses` · `woocommerce_admin_order_actions` ×4 · `woocommerce_admin_order_actions_end` · `woocommerce_admin_order_actions_start` · `woocommerce_after_order_object_save` ×3 · `woocommerce_before_order_itemmeta` · `woocommerce_before_order_object_save` ×4 · `woocommerce_hpos_pre_query` · `woocommerce_new_order` · `woocommerce_order_list_table_extra_tablenav` · `woocommerce_order_list_table_prepare_items_query_args` · `woocommerce_order_number` · `woocommerce_order_status_changed` ×3 · `woocommerce_order_status_failed` · `woocommerce_order_status_on-hold` · `woocommerce_order_status_packaging` · `woocommerce_order_status_processing` · `woocommerce_order_status_received-payment` · `woocommerce_order_status_shipping` · `woocommerce_order_statuses_that_restore_stock` · `woocommerce_process_shop_order_meta` · `woocommerce_thankyou` · `woocommerce_update_order` · `wp_enqueue_scripts` · `wp_footer` ×3 · `wp_get_attachment_url` · `⟨$hook⟩` · `⟨$thean_hpc_hook⟩` · `⟨$thean_lms_hook⟩` · `⟨$thean_ops_hook⟩` ×2 · `⟨'wp_ajax_' . $action⟩`
+`acp/column/value` · `acp/storage_model/meta` · `add_meta_boxes` · `added_post_meta` · `admin_body_class` ×2 · `admin_enqueue_scripts` ×4 · `admin_footer` ×10 · `admin_head` ×2 · `admin_init` ×4 · `admin_menu` · `admin_notices` · `admin_print_footer_scripts` · `child_theme_lark_settings_fields` · `child_theme_lark_settings_save` · `cron_schedules` · `current_screen` · `deleted_post_meta` ×2 · `devvn_ghtk_create_order_products` ×2 · `disable_months_dropdown` · `edit_form_top` · `eim_is_internal_order` · `get_post_metadata` · `hithean_export_ai_check_async` · `hithean_export_ai_check_completed` · `hithean_export_lark_alert_async` · `hithean_export_lark_batch_async` · `hithean_export_lark_notify_async` · `hithean_export_lark_remind_async` · `hithean_warehouse_export_confirmed` · `init` ×7 · `manage_posts_extra_tablenav` · `mkh_order_is_internal` · `order_edit_form_top` · `post_class` · `posts_pre_query` · `quick_log_cleanup_pending` · `redirect_post_location` · `request` · `rwmb_field_meta` · `rwmb_meta_boxes` · `rwmb_warehouse_export_images_value` · `save_post_shop_order` · `shutdown` ×4 · `stl_job_done` · `stl_job_failed` · `template_redirect` ×3 · `thean_expiry_digest` · `thean_expiry_order_check` · `thean_image_archive_tick` · `thean_ops_step_backfill` · `thean_ops_step_sweep` · `thean_order_issues_changed` · `thean_order_issues_scan` · `theme_ai_feature_registry` ×2 · `updated_post_meta` · `wc_order_statuses` · `woocommerce_admin_order_actions` ×4 · `woocommerce_admin_order_actions_end` · `woocommerce_admin_order_actions_start` · `woocommerce_after_order_object_save` ×4 · `woocommerce_before_delete_order` · `woocommerce_before_delete_order_item` · `woocommerce_before_order_itemmeta` · `woocommerce_before_order_object_save` ×4 · `woocommerce_cart_calculate_fees` · `woocommerce_checkout_create_order_fee_item` · `woocommerce_hpos_pre_query` · `woocommerce_new_order` · `woocommerce_order_list_table_extra_tablenav` · `woocommerce_order_list_table_prepare_items_query_args` · `woocommerce_order_number` · `woocommerce_order_status_changed` ×4 · `woocommerce_order_status_failed` · `woocommerce_order_status_on-hold` · `woocommerce_order_status_packaging` · `woocommerce_order_status_processing` · `woocommerce_order_status_received-payment` · `woocommerce_order_status_shipping` · `woocommerce_order_statuses_that_restore_stock` · `woocommerce_process_shop_order_meta` · `woocommerce_thankyou` · `woocommerce_trash_order` · `woocommerce_update_order` · `wp_enqueue_scripts` · `wp_footer` ×4 · `wp_get_attachment_url` · `⟨$hook⟩` · `⟨$thean_hpc_hook⟩` · `⟨$thean_lms_hook⟩` · `⟨$thean_ops_hook⟩` ×2 · `⟨'wp_ajax_' . $action⟩`
 
 ## File
 
@@ -141,6 +142,42 @@ Cột "Thao tác" ở danh sách đơn admin: [nút bước tiếp theo] [✏ S�
 | `thean_order_change_source()` | Request hiện tại là tiến trình tự động (không phải người thao tác tay)? Trả nguồn ('' = người dùng). |
 | `thean_order_status_is_locked($order)` | Đơn bị khóa đổi trạng thái trong request này? Đơn cũ + (tiến trình tự động, hoặc người dùng không phải admin). Các màn hình gọi hàm này để ẩn / chặn nút đổi trạng thái. |
 | `thean_order_age_lock_settings_section()` | Mục "Khóa đơn cũ" trong Cài đặt ERP → Xử lý đơn (gọi từ thean_order_ops_settings_section, order-ops-step.php): tạm nới khóa có thời hạn / khóa lại ngay. |
+
+### `woocommerce/orders/order-anxu-fee.php`
+
+| Hàm | Mô tả |
+|---|---|
+| `thean_anxu_fee_return_statuses()` | Trạng thái hoàn hàng do khách hủy / thu hồi / không nhận — được trừ phí vào Anxu. |
+| `thean_anxu_fee_points(int $amount, int $rate)` | Số Anxu cần trừ cho $amount đồng (làm tròn lên). Hàm thuần. |
+| `thean_anxu_fee_plan(int $amount, int $rate, int $balance)` | Kế hoạch trừ theo số dư: need / take / short (Anxu) + due (đ phải thu = phí − phần Anxu trừ được). Hàm thuần. |
+| `thean_anxu_fee_due(int $amount, int $rate, int $need, int $take)` | Số đ còn phải thu sau khi trừ $take Anxu. Trừ đủ → 0 (kể cả phần lẻ do làm tròn lên). Hàm thuần. |
+| `thean_anxu_fee_record(WC_Order $order)` | Lần trừ đã ghi trên đơn (mảng) hoặc null. |
+| `thean_anxu_fee_block_reason(string $return_status, string $status, bool $has_contact)` | Lý do đơn KHÔNG được trừ phí ('' = được). Đơn đã trừ vẫn trả '' để còn hoàn lại. $return_status / $status / $has_contact (đơn có SĐT hoặc email) tách riêng để test không cần WC_… |
+| `thean_anxu_fee_order_block_reason(WC_Order $order)` | — |
+| `thean_anxu_fee_enabled()` | Site có Anxu? (The An Market: có; Hithean: không — không có file lifecycle). |
+| `thean_anxu_fee_load_lifecycle()` | — |
+| `thean_anxu_fee_button(WC_Order $order, string $class = 'thean-ous-btn thean-ous-btn--hoan')` | Nút ở /quan-ly-don + bảng điều phối. '' khi đơn không thuộc diện. |
+| `thean_anxu_fee_preview(WC_Order $order)` | — |
+| `thean_anxu_fee_with_lock(int $order_id, callable $fn, int $wait = 0)` | Khóa theo đơn: bấm 2 lần / 2 người cùng lúc không trừ 2 lần. |
+| `thean_anxu_fee_actor()` | — |
+| `thean_anxu_fee_apply(int $order_id, int $amount, string $reason)` | — |
+| `thean_anxu_fee_revert(int $order_id, string $reason)` | — |
+| `thean_anxu_fee_ajax()` | — |
+| `thean_anxu_fee_enqueue(bool $reload)` | Nạp popup — gọi từ thean_flow_popup_enqueue() (order-ops-step.php), cần window.theanFlow. |
+| `thean_anxu_due_void_statuses()` | Trạng thái đơn sau làm khoản phải thu mở lại (tiền chưa / không thu được). |
+| `thean_anxu_due_state(WC_Order $order)` | Trạng thái phải thu của 1 đơn gốc: amount (đ), order (ID đơn đã cộng, 0 = còn mở), order_number, settled (thời điểm). |
+| `thean_anxu_due_fee_source(string $fee_id)` | ID đơn gốc từ id phí giỏ hàng ('' / không đúng dạng → 0). Hàm thuần. |
+| `thean_anxu_due_order_paid(WC_Order $order)` | Đơn đã thanh toán / hoàn thành? Dùng chung luật của bảng điều phối (thean_ow_payment_state). |
+| `thean_anxu_due_for_cart(array $contact, int $editing_id = 0)` | Khoản phải thu cần cộng vào giỏ: [ID đơn gốc => đ]. Gồm khoản đang mở của khách + khoản đã cộng vào đơn đang sửa ($editing_id, Trang Tạo đơn) để lưu lại đơn không làm rơi dòng p… |
+| `thean_anxu_due_contact(string $phone, string $email)` | Khóa nhận diện khách: SĐT chuẩn 0xxxxxxxxx (thean_phone_variants — order-internal-flow.php) + email chữ thường. Không hợp lệ → ''. Hàm thuần (trừ thean_phone_variants cũng thuần). |
+| `thean_anxu_due_order_contact(WC_Order $order)` | — |
+| `thean_anxu_due_cart_contacts()` | Khóa nhận diện của giỏ đang tính: [phones[], emails[]]. Nguồn: form checkout đang gửi (billing_phone / billing_email, hoặc post_data của update_order_review) → WC()->customer (T… |
+| `thean_anxu_due_open(array $contact, bool $fresh = false)` | Khoản phải thu đang mở theo SĐT / email: [ID đơn gốc => đ]. $contact: ['phone' => '', 'email' => ''] (1 khách) hoặc ['phones' => [], 'emails' => []]. Cache trong request (giỏ tí… |
+| `thean_anxu_due_fee_name(int $source_id)` | — |
+| `thean_anxu_due_fee_items(WC_Order $order)` | [ID đơn gốc => item id] các dòng phải thu trên đơn. |
+| `thean_anxu_due_sync(WC_Order $order)` | Ghi nhận / tất toán khoản phải thu theo đơn sau $order. Chạy sau mỗi lần lưu đơn có dòng phải thu. |
+| `thean_anxu_due_release(int $order_id, string $why, bool $force = false, array $only = [])` | Mở lại các khoản đã cộng vào đơn $order_id (chưa tất toán; $force = cả đã tất toán — đơn sau bị hủy / hoàn tiền). |
+| `thean_anxu_due_check_removed()` | — |
 
 ### `woocommerce/orders/order-auto-tasks.php`
 
