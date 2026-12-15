@@ -25,7 +25,7 @@ function quick_log_panel_render(array $o): void
     $ai = !empty($o['ai']);
     $placeholder = (string) ($o['placeholder'] ?? '🔎 Tìm bản ghi…');
     ?>
-    <<?php echo $tag; ?> class="quick-log" data-quick-log>
+    <<?php echo $tag; ?> class="quick-log" data-quick-log<?php echo $tag === 'main' ? ' data-erp-modal-fit="780"' : ''; // popup co cao theo khung ?>>
         <?php if (!$types) : ?>
             <p class="quick-log__msg is-error">Chưa có loại bản ghi nào bật ghi nhật ký (hoặc loại được yêu cầu không có chỗ ghi chú).</p>
         <?php else : ?>

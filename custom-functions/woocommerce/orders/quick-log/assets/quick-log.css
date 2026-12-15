@@ -2,6 +2,8 @@
    GIỐNG HỆT ở 3 repo — sửa ở ivarvietnam erp/modules/quick-log/assets/, chạy php tools/quick-log-sync.php. */
 .quick-log { box-sizing: border-box; max-width: 760px; margin: 0 auto; padding: 12px; font-size: var(--erp-fs-md, 14px); color: var(--erp-color-text, #0f172a); }
 .quick-log *, .quick-log *::before, .quick-log *::after { box-sizing: inherit; }
+/* Class bố cục (grid/flex) đè `hidden` mặc định của trình duyệt → các bước / nút ẩn vẫn hiện chồng lên nhau. */
+.quick-log [hidden] { display: none !important; }
 .quick-log__step { display: grid; gap: 10px; }
 .quick-log__record { position: relative; }
 .quick-log__picked { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding: 8px 10px; border: 1px solid var(--erp-color-border, #dfe5ee); border-radius: var(--erp-radius-md, 6px); background: var(--erp-color-surface-muted, #f8fafc); }
@@ -40,5 +42,4 @@
 @media (max-width: 600px) {
     .quick-log { padding: 8px; }
     .quick-log__search { grid-template-columns: 1fr; }
-    .quick-log__foot .erp-btn { flex: 1 1 auto; }
 }
