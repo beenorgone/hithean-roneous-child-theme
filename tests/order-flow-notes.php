@@ -3,6 +3,7 @@
 define('ABSPATH', __DIR__);
 $GLOBALS['opt'] = [];
 function get_option($k, $d = false) { return array_key_exists($k, $GLOBALS['opt']) ? $GLOBALS['opt'][$k] : $d; }
+function update_option($k, $v, $a = null) { $GLOBALS['opt'][$k] = $v; return true; }
 function add_action(...$a) {}
 function add_filter(...$a) {}
 function get_userdata($id) { return null; }
@@ -21,9 +22,14 @@ ok(count(thean_flow_note_parse_lines(implode("\n", range(1, 30)))) === 20, 'tố
 $t = thean_flow_note_templates();
 ok(array_keys($t) === array_keys(thean_flow_note_kinds()), 'mọi kind đều có khóa');
 ok($t['issue'] === thean_flow_note_templates_defaults()['issue'], 'chưa lưu → mặc định');
+ok(in_array(THEAN_FLOW_NOTE_TPL_CANCEL_SHIPMENT, $t['note'], true), 'mặc định có mẫu hủy vận đơn');
+ok(thean_flow_note_parse_lines(THEAN_FLOW_NOTE_TPL_CANCEL_SHIPMENT) === [THEAN_FLOW_NOTE_TPL_CANCEL_SHIPMENT], 'mẫu dài không bị cắt');
 $GLOBALS['opt']['thean_flow_note_templates'] = ['issue' => [], 'note' => ['X']];
 $t = thean_flow_note_templates();
-ok($t['issue'] === [] && $t['note'] === ['X'], 'đã lưu (kể cả trống) → đúng giá trị lưu');
+ok($t['issue'] === [] && $t['note'] === ['X', THEAN_FLOW_NOTE_TPL_CANCEL_SHIPMENT], 'đã lưu (kể cả trống) → giữ giá trị lưu + chèn mẫu mới một lần');
+ok((int) $GLOBALS['opt']['thean_flow_note_templates_rev'] === 1, 'ghi rev sau khi chèn');
+$GLOBALS['opt']['thean_flow_note_templates']['note'] = ['X'];
+ok(thean_flow_note_templates()['note'] === ['X'], 'đã xóa mẫu sau rev → không chèn lại');
 ok($t['hold'] === thean_flow_note_templates_defaults()['hold'], 'kind chưa có trong option → mặc định');
 
 $o = new WC_Order();

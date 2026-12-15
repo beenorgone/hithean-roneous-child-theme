@@ -17,6 +17,7 @@ if (!defined('ABSPATH')) exit;
  */
 
 const THEAN_DELIVERY_ISSUE_META = '_thean_delivery_issue';
+const THEAN_FLOW_NOTE_MAX_LEN = 500; // ký tự / mẫu (mẫu gửi khách qua email có thể dài)
 
 /** Loại thao tác có ô ghi chú (khóa = kind của order-flow-popup.js) => nhãn ở trang cài đặt. */
 function thean_flow_note_kinds(): array
@@ -35,10 +36,46 @@ function thean_flow_note_kinds(): array
     ];
 }
 
+/** Mẫu gửi khách (email) khi The An hủy / ngừng giao vận đơn. */
+const THEAN_FLOW_NOTE_TPL_CANCEL_SHIPMENT = 'The An đã hủy đơn ngừng giao hàng với vận đơn của bạn. LƯU Ý: Với các đơn hàng phát sinh hoàn hủy không do lỗi của The An và đơn vị vận chuyển, phí giao hàng, hoàn hàng phát sinh sẽ tính thành khoản phải trả của khách hàng cho đơn tiếp theo.';
+
+/**
+ * Mẫu mặc định thêm sau khi site đã lưu option: rev => [kind => string[]].
+ * Option đã lưu thì không đọc mặc định nữa, nên mẫu mới được chèn MỘT LẦN vào option (rev lưu ở
+ * `thean_flow_note_templates_rev`). Sau đó người dùng xóa ở trang cài đặt thì mẫu không quay lại.
+ */
+function thean_flow_note_templates_additions(): array
+{
+    return [
+        1 => ['note' => [THEAN_FLOW_NOTE_TPL_CANCEL_SHIPMENT]],
+    ];
+}
+
+/** Chèn mẫu của các rev chưa áp vào giá trị đã lưu. Hàm thuần: trả [giá trị mới, rev mới]. */
+function thean_flow_note_templates_apply_additions(array $saved, int $rev): array
+{
+    $additions = thean_flow_note_templates_additions();
+    foreach ($additions as $r => $by_kind) {
+        if ($r <= $rev) {
+            continue;
+        }
+        foreach ($by_kind as $kind => $list) {
+            $cur = array_key_exists($kind, $saved) ? (array) $saved[$kind] : (thean_flow_note_templates_defaults()[$kind] ?? []);
+            foreach ($list as $text) {
+                if (!in_array($text, $cur, true)) {
+                    $cur[] = $text;
+                }
+            }
+            $saved[$kind] = array_slice(array_values($cur), 0, 20);
+        }
+    }
+    return [$saved, max($rev, ...array_keys($additions))];
+}
+
 function thean_flow_note_templates_defaults(): array
 {
     return [
-        'note'          => ['Đã gọi khách, chờ phản hồi.', 'Đã nhắn Zalo cho khách.', 'Cần theo dõi lại trong ca sau.', 'Khách yêu cầu giao giờ hành chính.'],
+        'note'          => ['Đã gọi khách, chờ phản hồi.', 'Đã nhắn Zalo cho khách.', 'Cần theo dõi lại trong ca sau.', 'Khách yêu cầu giao giờ hành chính.', THEAN_FLOW_NOTE_TPL_CANCEL_SHIPMENT],
         'note_sms'      => ['Shop da goi ban nhung chua lien lac duoc, vui long goi lai giup shop.', 'Don hang cua ban da duoc giao cho don vi van chuyen.', 'Shop can xac nhan lai dia chi giao hang, vui long goi lai giup shop.'],
         'issue'         => ['Không liên lạc được khách.', 'Khách hẹn giao lại.', 'Sai / thiếu địa chỉ giao.', 'Khách từ chối nhận hàng.', 'Hàng hư hỏng / móp khi giao.', 'ĐVVC giao chậm / thất lạc hàng.'],
         'issue_resolve' => ['Đã liên lạc được khách, giao lại.', 'Đã cập nhật địa chỉ, giao lại.', 'Khách đã nhận hàng.', 'Chuyển sang hoàn hàng.'],
@@ -51,14 +88,14 @@ function thean_flow_note_templates_defaults(): array
     ];
 }
 
-/** Tách mẫu: 1 mẫu / dòng, bỏ trùng + dòng trống, ≤ 20 mẫu, ≤ 200 ký tự. Hàm thuần. */
+/** Tách mẫu: 1 mẫu / dòng, bỏ trùng + dòng trống, ≤ 20 mẫu, ≤ THEAN_FLOW_NOTE_MAX_LEN ký tự. Hàm thuần. */
 function thean_flow_note_parse_lines(string $raw): array
 {
     $out = [];
     foreach (preg_split('/\r\n|\r|\n/', $raw) ?: [] as $line) {
         $line = trim(preg_replace('/\s+/u', ' ', $line));
         if ($line !== '') {
-            $out[] = function_exists('mb_substr') ? mb_substr($line, 0, 200) : substr($line, 0, 200);
+            $out[] = function_exists('mb_substr') ? mb_substr($line, 0, THEAN_FLOW_NOTE_MAX_LEN) : substr($line, 0, THEAN_FLOW_NOTE_MAX_LEN);
         }
     }
     return array_slice(array_values(array_unique($out)), 0, 20);
@@ -69,6 +106,15 @@ function thean_flow_note_templates(): array
 {
     $saved    = get_option('thean_flow_note_templates', null);
     $defaults = thean_flow_note_templates_defaults();
+    if (is_array($saved)) {
+        $rev = (int) get_option('thean_flow_note_templates_rev', 0);
+        [$merged, $new_rev] = thean_flow_note_templates_apply_additions($saved, $rev);
+        if ($new_rev !== $rev) {
+            update_option('thean_flow_note_templates', $merged, false);
+            update_option('thean_flow_note_templates_rev', $new_rev, false);
+            $saved = $merged;
+        }
+    }
     $out      = [];
     foreach (array_keys(thean_flow_note_kinds()) as $kind) {
         $list = is_array($saved) && array_key_exists($kind, $saved) ? (array) $saved[$kind] : ($defaults[$kind] ?? []);
@@ -96,6 +142,7 @@ function thean_flow_note_templates_settings_section(): void
         } else {
             update_option('thean_flow_note_templates', $value, false);
         }
+        update_option('thean_flow_note_templates_rev', max(array_keys(thean_flow_note_templates_additions())), false);
         $saved = true;
     }
     $templates = thean_flow_note_templates();
