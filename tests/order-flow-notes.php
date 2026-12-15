@@ -27,9 +27,23 @@ ok(thean_flow_note_parse_lines(THEAN_FLOW_NOTE_TPL_CANCEL_SHIPMENT) === [THEAN_F
 $GLOBALS['opt']['thean_flow_note_templates'] = ['issue' => [], 'note' => ['X']];
 $t = thean_flow_note_templates();
 ok($t['issue'] === [] && $t['note'] === ['X', THEAN_FLOW_NOTE_TPL_CANCEL_SHIPMENT], 'đã lưu (kể cả trống) → giữ giá trị lưu + chèn mẫu mới một lần');
-ok((int) $GLOBALS['opt']['thean_flow_note_templates_rev'] === 1, 'ghi rev sau khi chèn');
+ok((int) $GLOBALS['opt']['thean_flow_note_templates_rev'] === 2, 'ghi rev sau khi chèn');
 $GLOBALS['opt']['thean_flow_note_templates']['note'] = ['X'];
 ok(thean_flow_note_templates()['note'] === ['X'], 'đã xóa mẫu sau rev → không chèn lại');
+
+// Tiêu đề :: nội dung
+$sp = thean_flow_note_template_split(THEAN_FLOW_NOTE_TPL_CANCEL_SHIPMENT);
+ok($sp['label'] === 'Hủy vận đơn, phí hoàn tính đơn sau' && strpos($sp['text'], 'The An đã hủy đơn') === 0, 'tách tiêu đề / nội dung');
+ok(thean_flow_note_template_split('Ngắn gọn.') === ['label' => 'Ngắn gọn.', 'text' => 'Ngắn gọn.'], 'không tiêu đề, ngắn → label = nội dung');
+$long = str_repeat('a', 50);
+ok(thean_flow_note_template_split($long) === ['label' => str_repeat('a', 40) . '…', 'text' => $long], 'không tiêu đề, dài → label cắt 40 + …');
+ok(thean_flow_note_template_split('Chỉ tiêu đề ::') === ['label' => 'Chỉ tiêu đề', 'text' => 'Chỉ tiêu đề'], 'nội dung trống → dùng tiêu đề làm nội dung');
+// rev 2: site đã có bản rev 1 (chưa tiêu đề) → thay tại chỗ, không trùng
+$GLOBALS['opt']['thean_flow_note_templates'] = ['note' => ['X', $sp['text'], 'Y']];
+$GLOBALS['opt']['thean_flow_note_templates_rev'] = 1;
+ok(thean_flow_note_templates()['note'] === ['X', THEAN_FLOW_NOTE_TPL_CANCEL_SHIPMENT, 'Y'], 'rev 2 thêm tiêu đề tại chỗ');
+$pop = thean_flow_note_templates_for_popup();
+ok($pop['note'][1] === $sp && array_keys($pop) === array_keys(thean_flow_note_kinds()), 'cfg popup = [{label, text}] theo kind');
 ok($t['hold'] === thean_flow_note_templates_defaults()['hold'], 'kind chưa có trong option → mặc định');
 
 $o = new WC_Order();

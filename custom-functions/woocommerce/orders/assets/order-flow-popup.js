@@ -14,7 +14,8 @@
  *   Giờ yên lặng (hub báo quiet_hold): tin chờ tới sáng, trừ khi tick "🌙 Cho gửi ngay" (gửi night=1 → loại tin order_urgent).
  * - Không phải nội bộ (tab Đơn nội bộ): `[data-thean-flow="notinternal"]` → đọc tình trạng (task not_internal_preview) rồi
  *   chọn kịch bản: bỏ email nội bộ khỏi billing / tạo-gắn tài khoản khách → task not_internal (order-internal-flow.php).
- * - Mẫu ghi chú gợi ý: cfg.templates[kind] (Cài đặt ERP → Xử lý đơn → Mẫu ghi chú thao tác) — chip bấm để chèn vào ô ghi chú.
+ * - Mẫu ghi chú gợi ý: cfg.templates[kind] = [{label, text}] (Cài đặt ERP → Xử lý đơn → Mẫu ghi chú thao tác, dạng
+ *   "Tiêu đề :: Nội dung") — chip hiện label, bấm chèn text vào ô ghi chú. spec.templates nhận cả chuỗi (label = text).
  *   spec.key = kind lấy mẫu (KINDS tự có; popup tùy biến truyền spec.key hoặc spec.templates).
  * Xong: phát sự kiện `thean:order-updated` (board tự làm mới); trang sửa đơn (cfg.reload) thì tải lại.
  */
@@ -195,9 +196,10 @@
         box.setAttribute('aria-label', 'Mẫu ghi chú gợi ý');
         box.hidden = !tpls.length;
         tpls.forEach(function (t) {
-            var b = el('button', '', t);
+            var text = typeof t === 'string' ? t : t.text, b = el('button', '', typeof t === 'string' ? t : t.label);
             b.type = 'button';
-            b.setAttribute('data-tp-tpl', t);
+            b.title = text;
+            b.setAttribute('data-tp-tpl', text);
             box.appendChild(b);
         });
         return box;

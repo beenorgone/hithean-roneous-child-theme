@@ -4,7 +4,7 @@
 
 > Đơn hàng: trạng thái, số đơn, khóa đơn cũ, bước vận hành + board "Cần xử lý", bảng điều phối, tìm đơn, /quan-ly-don, HPOS, VAT, xuất kho + Lark.
 
-50 file · ~15.300 dòng · 622 hàm (69% có docblock)
+50 file · ~15.300 dòng · 624 hàm (69% có docblock)
 
 [← Mục lục bản đồ code](README.md)
 
@@ -270,6 +270,8 @@ Hàng cận date / thiếu HSD trong đơn — GIỐNG HỆT theanmarket ↔ hit
 | `thean_flow_note_templates_additions()` | Mẫu mặc định thêm sau khi site đã lưu option: rev => [kind => string[]]. Option đã lưu thì không đọc mặc định nữa, nên mẫu mới được chèn MỘT LẦN vào option (rev lưu ở `thean_flo… |
 | `thean_flow_note_templates_apply_additions(array $saved, int $rev)` | Chèn mẫu của các rev chưa áp vào giá trị đã lưu. Hàm thuần: trả [giá trị mới, rev mới]. |
 | `thean_flow_note_templates_defaults()` | — |
+| `thean_flow_note_template_split(string $line)` | Một dòng mẫu → ['label' => chữ trên chip, 'text' => nội dung chèn vào ô ghi chú]. Hàm thuần. "Tiêu đề :: Nội dung" → label = tiêu đề; không có "::" (hoặc một bên trống) → label… |
+| `thean_flow_note_templates_for_popup()` | Mẫu cho popup (theanFlowCfg.templates): [kind => [['label', 'text'], …]]. |
 | `thean_flow_note_parse_lines(string $raw)` | Tách mẫu: 1 mẫu / dòng, bỏ trùng + dòng trống, ≤ 20 mẫu, ≤ THEAN_FLOW_NOTE_MAX_LEN ký tự. Hàm thuần. |
 | `thean_flow_note_templates()` | — |
 | `thean_flow_note_templates_settings_section()` | Mục "Mẫu ghi chú thao tác" ở Cài đặt ERP → Xử lý đơn (gọi từ thean_order_ops_settings_section). |

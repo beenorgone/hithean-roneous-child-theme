@@ -6,6 +6,7 @@ if (!defined('ABSPATH')) exit;
  *
  * 1. Mẫu ghi chú gợi ý (bấm để chèn) cho popup thao tác luồng đơn (assets/order-flow-popup.js): option
  *    `thean_flow_note_templates` = [kind => string[]], sửa ở Cài đặt ERP → Xử lý đơn → "Mẫu ghi chú thao tác".
+ *    Mỗi mẫu 1 dòng, dạng "Tiêu đề :: Nội dung" (chip hiện tiêu đề, bấm chèn nội dung) hoặc chỉ "Nội dung" (chip hiện đoạn đầu).
  *    Option chưa có → mẫu mặc định; đã lưu (kể cả để trống 1 loại) → dùng đúng giá trị đã lưu.
  * 2. Sự cố giao hàng: cờ `_thean_delivery_issue` = '1' (+ _note / _at / _by). Đơn đang ở bước Chờ giao VC / Đang giao mà có cờ
  *    → bước 'issue' (tab "Sự cố", nhóm "Sự cố giao hàng", thean_ops_step_compute). Gắn cờ BẮT BUỘC ghi chú; gỡ cờ khi xử lý xong
@@ -36,8 +37,8 @@ function thean_flow_note_kinds(): array
     ];
 }
 
-/** Mẫu gửi khách (email) khi The An hủy / ngừng giao vận đơn. */
-const THEAN_FLOW_NOTE_TPL_CANCEL_SHIPMENT = 'The An đã hủy đơn ngừng giao hàng với vận đơn của bạn. LƯU Ý: Với các đơn hàng phát sinh hoàn hủy không do lỗi của The An và đơn vị vận chuyển, phí giao hàng, hoàn hàng phát sinh sẽ tính thành khoản phải trả của khách hàng cho đơn tiếp theo.';
+/** Mẫu gửi khách (email) khi The An hủy / ngừng giao vận đơn. Dạng "Tiêu đề :: Nội dung" (xem thean_flow_note_template_split). */
+const THEAN_FLOW_NOTE_TPL_CANCEL_SHIPMENT = 'Hủy vận đơn, phí hoàn tính đơn sau :: The An đã hủy đơn ngừng giao hàng với vận đơn của bạn. LƯU Ý: Với các đơn hàng phát sinh hoàn hủy không do lỗi của The An và đơn vị vận chuyển, phí giao hàng, hoàn hàng phát sinh sẽ tính thành khoản phải trả của khách hàng cho đơn tiếp theo.';
 
 /**
  * Mẫu mặc định thêm sau khi site đã lưu option: rev => [kind => string[]].
@@ -48,6 +49,7 @@ function thean_flow_note_templates_additions(): array
 {
     return [
         1 => ['note' => [THEAN_FLOW_NOTE_TPL_CANCEL_SHIPMENT]],
+        2 => ['note' => [THEAN_FLOW_NOTE_TPL_CANCEL_SHIPMENT]], // thêm tiêu đề cho mẫu rev 1 (thay tại chỗ theo nội dung)
     ];
 }
 
@@ -60,10 +62,21 @@ function thean_flow_note_templates_apply_additions(array $saved, int $rev): arra
             continue;
         }
         foreach ($by_kind as $kind => $list) {
-            $cur = array_key_exists($kind, $saved) ? (array) $saved[$kind] : (thean_flow_note_templates_defaults()[$kind] ?? []);
-            foreach ($list as $text) {
-                if (!in_array($text, $cur, true)) {
-                    $cur[] = $text;
+            $cur = array_values(array_key_exists($kind, $saved) ? (array) $saved[$kind] : (thean_flow_note_templates_defaults()[$kind] ?? []));
+            foreach ($list as $line) {
+                // Cùng nội dung (kể cả bản chưa có tiêu đề) → thay tại chỗ, không thêm bản trùng.
+                $body = thean_flow_note_template_split($line)['text'];
+                $at   = null;
+                foreach ($cur as $i => $old) {
+                    if (thean_flow_note_template_split((string) $old)['text'] === $body) {
+                        $at = $i;
+                        break;
+                    }
+                }
+                if ($at === null) {
+                    $cur[] = $line;
+                } else {
+                    $cur[$at] = $line;
                 }
             }
             $saved[$kind] = array_slice(array_values($cur), 0, 20);
@@ -86,6 +99,34 @@ function thean_flow_note_templates_defaults(): array
         'confirm'       => ['Đã gọi, khách nghe máy.', 'Đã nhắn Zalo, chờ khách trả lời.'],
         'skipproof'     => ['Đơn giao thẳng từ NCC.', 'Ảnh lưu ở nơi khác.'],
     ];
+}
+
+/**
+ * Một dòng mẫu → ['label' => chữ trên chip, 'text' => nội dung chèn vào ô ghi chú]. Hàm thuần.
+ * "Tiêu đề :: Nội dung" → label = tiêu đề; không có "::" (hoặc một bên trống) → label = đoạn đầu nội dung (≤ 40 ký tự + "…").
+ */
+function thean_flow_note_template_split(string $line): array
+{
+    $line  = trim($line);
+    $parts = explode('::', $line, 2);
+    $label = count($parts) === 2 ? trim($parts[0]) : '';
+    $text  = count($parts) === 2 ? trim($parts[1]) : $line;
+    if ($text === '') {
+        [$label, $text] = ['', $label !== '' ? $label : $line];
+    }
+    if ($label === '') {
+        $len   = function_exists('mb_strlen') ? mb_strlen($text) : strlen($text);
+        $label = $len > 40 ? rtrim(function_exists('mb_substr') ? mb_substr($text, 0, 40) : substr($text, 0, 40)) . '…' : $text;
+    }
+    return ['label' => $label, 'text' => $text];
+}
+
+/** Mẫu cho popup (theanFlowCfg.templates): [kind => [['label', 'text'], …]]. */
+function thean_flow_note_templates_for_popup(): array
+{
+    return array_map(static function (array $list): array {
+        return array_map('thean_flow_note_template_split', $list);
+    }, thean_flow_note_templates());
 }
 
 /** Tách mẫu: 1 mẫu / dòng, bỏ trùng + dòng trống, ≤ 20 mẫu, ≤ THEAN_FLOW_NOTE_MAX_LEN ký tự. Hàm thuần. */
@@ -152,7 +193,8 @@ function thean_flow_note_templates_settings_section(): void
         <?php wp_nonce_field('thean_flow_notes_save', 'thean_flow_notes_nonce'); ?>
         <h2>Mẫu ghi chú thao tác</h2>
         <p class="description">Nội dung gợi ý hiện dưới ô ghi chú của popup thao tác đơn (ô tìm đơn, board, /quan-ly-don, trang sửa đơn) — bấm để chèn,
-            sửa thêm được trước khi lưu. <strong>Mỗi dòng 1 mẫu</strong> (tối đa 20). Để trống = không gợi ý cho thao tác đó.</p>
+            sửa thêm được trước khi lưu. <strong>Mỗi dòng 1 mẫu</strong> (tối đa 20), dạng <code>Tiêu đề :: Nội dung</code> — chip chỉ hiện tiêu đề, bấm chèn nội dung;
+            không có <code>::</code> thì chip hiện đoạn đầu nội dung. Để trống = không gợi ý cho thao tác đó.</p>
         <table class="form-table" role="presentation"><tbody>
             <?php foreach (thean_flow_note_kinds() as $kind => $label) : ?>
                 <tr>
