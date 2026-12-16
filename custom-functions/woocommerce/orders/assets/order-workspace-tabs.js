@@ -9,6 +9,7 @@
     var qlog = document.getElementById('thean-ous-log-panel'); // 📝 Nhật ký (quick-log/boot.php): iframe trang khung ghi nhật ký
     var exports = document.getElementById('thean-ous-exports-panel');
     var sepay = document.getElementById('thean-ous-sepay-panel');
+    var b2b = document.getElementById('thean-ous-b2b-panel'); // 🤝 B2B: bảng giá đại lý IVAR (trang nhúng của hub, URL ký qua AJAX)
     var ship = document.getElementById('thean-ous-ship-panel'); // 🚚 Đối soát vận chuyển (tab con: hub Tiêu chuẩn / Ahamove + Shopee nội bộ)
     var shopee = document.getElementById('thean-spx-embed'); // theanmarket: khối Xuất kho Shopee (admin-embed.php) = khu riêng
     var assistant = document.getElementById('thean-ous-assistant-panel'); // 🤖 Trợ lý AI (staff-assistant.php): khung chat gắn sẵn, không iframe
@@ -22,6 +23,7 @@
     if (qlog) products.parentNode.insertBefore(qlog, products);
     if (sepay) (exports || products).parentNode.insertBefore(sepay, (exports || products).nextSibling);
     if (ship) (sepay || exports || products).parentNode.insertBefore(ship, (sepay || exports || products).nextSibling);
+    if (b2b) (ship || sepay || exports || products).parentNode.insertBefore(b2b, (ship || sepay || exports || products).nextSibling);
     if (shopee) orders.parentNode.insertBefore(shopee, orders.nextSibling);
     if (assistant) orders.parentNode.insertBefore(assistant, orders);
     foot.hidden = false;
@@ -33,6 +35,7 @@
         exports: { panel: exports, key: 'export_review', param: 'thean_export_tool' },
         sepay: { panel: sepay, key: 'queue', param: 'thean_sepay_tool' },
         ship: { panel: ship, key: (ship && ship.dataset.defaultTool) || 'std', param: 'thean_ship_tool' }, // std · ahamove (hub) · shopee (chỉ site có module)
+        b2b: { panel: b2b, key: 'price', param: 'thean_b2b_tool' },
         shopee: { panel: shopee, plain: true }, // không có iframe công cụ: chỉ ẩn / hiện khối
         assistant: { panel: assistant, plain: true }
     };

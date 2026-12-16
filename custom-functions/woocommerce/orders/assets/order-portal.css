@@ -80,10 +80,10 @@ body.thean-order-portal{margin:0;background:#f3f6fa;color:#1e293b;font:14px/1.5 
 .thean-order-portal #thean-ous-bar > .thean-workspace-tabs.has-menu > .thean-tabs-more{display:block;flex:0 1 auto;min-width:44px;max-width:calc(100% - 112px);min-height:44px;margin-left:auto;padding:8px 12px;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 }
 /* Tab 🏦 Sepay: hàng đợi Sepay của hub (iframe widget eim) */
-.thean-order-portal #thean-ous-sepay-panel{padding:12px;background:#fff;border-radius:12px}
-.thean-order-portal #thean-ous-sepay-panel h2{font-size:18px;margin:0}
-.thean-order-portal #thean-ous-sepay-panel iframe{display:block;width:100%;height:calc(100dvh - 190px);min-height:480px;margin-top:8px;border:1px solid #e5e7eb;border-radius:10px;background:#fff}
-@media(max-width:782px){.thean-order-portal #thean-ous-sepay-panel{padding:8px}.thean-order-portal #thean-ous-sepay-panel iframe{height:calc(100dvh - 200px)}}
+.thean-order-portal :is(#thean-ous-sepay-panel,#thean-ous-b2b-panel){padding:12px;background:#fff;border-radius:12px}
+.thean-order-portal :is(#thean-ous-sepay-panel,#thean-ous-b2b-panel) h2{font-size:18px;margin:0}
+.thean-order-portal :is(#thean-ous-sepay-panel,#thean-ous-b2b-panel) iframe{display:block;width:100%;height:calc(100dvh - 190px);min-height:480px;margin-top:8px;border:1px solid #e5e7eb;border-radius:10px;background:#fff}
+@media(max-width:782px){.thean-order-portal :is(#thean-ous-sepay-panel,#thean-ous-b2b-panel){padding:8px}.thean-order-portal :is(#thean-ous-sepay-panel,#thean-ous-b2b-panel) iframe{height:calc(100dvh - 200px)}}
 /* Tab 🚚 Đối soát vận chuyển: trang nhúng hub, tab con Tiêu chuẩn / Ahamove */
 .thean-order-portal #thean-ous-ship-panel[hidden]{display:none!important}
 .thean-order-portal #thean-ous-ship-panel h2{font-size:18px;margin:0}

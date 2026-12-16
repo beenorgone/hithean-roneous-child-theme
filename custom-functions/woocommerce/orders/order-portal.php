@@ -118,6 +118,32 @@ function thean_order_portal_render_ship_tab(): void
     <?php
 }
 
+/** Tab 🤝 B2B: chỉ ở /quan-ly-don, site có link nhúng bảng giá IVAR (payment-hub-link.php của theanmarket) + quản lý. */
+function thean_order_portal_b2b_enabled(): bool
+{
+    return function_exists('thean_order_portal_is_route') && thean_order_portal_is_route()
+        && function_exists('child_theme_hub_b2b_enabled') && child_theme_hub_b2b_enabled()
+        && current_user_can('manage_woocommerce');
+}
+
+/**
+ * Bảng giá đại lý IVAR (chỉ xem, phiên bản đã chốt). URL iframe mang token dùng 1 lần nên không in sẵn:
+ * order-workspace-tabs.js gọi AJAX child_theme_hub_b2b_price_url khi mở tab / bấm Tải lại.
+ */
+function thean_order_portal_render_b2b_tab(): void
+{
+    if (!thean_order_portal_b2b_enabled()) return;
+    ?>
+    <section id="thean-ous-b2b-panel" class="thean-products-workspace" role="tabpanel" aria-labelledby="thean-workspace-b2b" hidden>
+        <section data-product-panel="price" data-src-action="child_theme_hub_b2b_price_url" data-src-ajax="<?php echo esc_url(admin_url('admin-ajax.php')); ?>" data-src-nonce="<?php echo esc_attr(wp_create_nonce('child_theme_hub_pay')); ?>">
+            <div class="thean-portal-tool-head"><h2>🤝 Bảng giá đại lý IVAR</h2><button type="button" class="thean-ous__more-btn" data-product-reload="price" title="Tải lại bảng giá (lấy phiên bản mới nhất)">↻ Tải lại</button></div>
+            <p data-product-status role="status" aria-live="polite">Mở tab để tải bảng giá đại lý IVAR.</p>
+            <iframe title="Bảng giá đại lý IVAR" referrerpolicy="no-referrer"></iframe>
+        </section>
+    </section>
+    <?php
+}
+
 /**
  * Board tab Hoàn hàng → khung [order_return_management] (iframe công cụ ?thean_order_tool=returns) ngay dưới danh sách
  * đơn hoàn. JS chuyển khung xuống sau #thean-ous-board, hiện khi board đang mở tab 'return' ở khu Đơn hàng; iframe

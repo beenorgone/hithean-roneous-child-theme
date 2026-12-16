@@ -4,7 +4,7 @@
 
 > Đơn hàng: trạng thái, số đơn, khóa đơn cũ, bước vận hành + board "Cần xử lý", bảng điều phối, tìm đơn, /quan-ly-don, HPOS, VAT, xuất kho + Lark.
 
-50 file · ~15.400 dòng · 627 hàm (69% có docblock)
+50 file · ~15.400 dòng · 629 hàm (69% có docblock)
 
 [← Mục lục bản đồ code](README.md)
 
@@ -554,6 +554,8 @@ Canonical bridge for the warehouse workflow's legacy post-meta confirmation.
 | `thean_order_portal_ship_tools()` | Tab con của 🚚 Đối soát vận chuyển: Tiêu chuẩn + Ahamove (trang nhúng hub eim /eim-embed/shipping/, cần plugin eim) và Shopee (chỉ phần Đối soát của module shopee-export — /xuat-… |
 | `thean_order_portal_ship_enabled()` | Tab 🚚 Đối soát vận chuyển: chỉ ở /quan-ly-don, cần ít nhất 1 tab con (hub eim hoặc module Shopee). |
 | `thean_order_portal_render_ship_tab()` | Mỗi tab con 1 iframe. Tab hub: URL mang token dùng 1 lần nên không in sẵn — order-workspace-tabs.js gọi AJAX child_theme_hub_ship_url (kèm view) khi mở tab con / bấm Tải lại. Ta… |
+| `thean_order_portal_b2b_enabled()` | Tab 🤝 B2B: chỉ ở /quan-ly-don, site có link nhúng bảng giá IVAR (payment-hub-link.php của theanmarket) + quản lý. |
+| `thean_order_portal_render_b2b_tab()` | Bảng giá đại lý IVAR (chỉ xem, phiên bản đã chốt). URL iframe mang token dùng 1 lần nên không in sẵn: order-workspace-tabs.js gọi AJAX child_theme_hub_b2b_price_url khi mở tab /… |
 | `thean_order_portal_render_returns_panel()` | Board tab Hoàn hàng → khung [order_return_management] (iframe công cụ ?thean_order_tool=returns) ngay dưới danh sách đơn hoàn. JS chuyển khung xuống sau #thean-ous-board, hiện k… |
 | `thean_order_portal_board_initial()` | Trang đầu board in sẵn vào trang (bỏ 1 lượt admin-ajax). Tab = ?thean_board, không có thì tab đã xem lần trước (cookie thean_ous_tab do JS ghi cùng localStorage). Mở thẳng tab T… |
 

@@ -19,6 +19,6 @@ Cột *docblock* thấp = khu khó đọc với người mới và với AI: vi�
 | [`shortcodes`](shortcodes.md) | 27 | ~17.100 | 308 | 36% | Shortcode: xuất kho / hoàn hàng / đơn đã giao, so sánh SP (+AI), protein calculator, landing ANC, thông tin công ty, nh… |
 | [`staff-assistant`](staff-assistant.md) | 7 | ~1.800 | 69 | 64% | Trợ lý hướng dẫn nhân sự (tab 🤖 /quan-ly-don, 🧭 Hỏi cách dùng): chat AI theo vai trò, thư viện câu trả lời, báo quản lý… |
 | [`woocommerce/checkout`](woocommerce-checkout.md) | 7 | ~2.600 | 63 | 22% | Checkout: TK nhận tiền (BACS + eim), trang thanh toán, trang cảm ơn, xác nhận chuyển khoản / chờ thanh toán. |
-| [`woocommerce/orders`](woocommerce-orders.md) | 50 | ~15.400 | 627 | 69% | Đơn hàng: trạng thái, số đơn, khóa đơn cũ, bước vận hành + board "Cần xử lý", bảng điều phối, tìm đơn, /quan-ly-don, HP… |
+| [`woocommerce/orders`](woocommerce-orders.md) | 50 | ~15.400 | 629 | 69% | Đơn hàng: trạng thái, số đơn, khóa đơn cũ, bước vận hành + board "Cần xử lý", bảng điều phối, tìm đơn, /quan-ly-don, HP… |
 | [`woocommerce/orders/order-creator`](woocommerce-orders-order-creator.md) | 2 | ~4.600 | 104 | 60% | Trang Tạo đơn hộ khách /tao-don/. |
 | [`woocommerce/products`](woocommerce-products.md) | 26 | ~11.200 | 322 | 48% | Sản phẩm: trang SP, mua hàng, lượt bán, tab, taxonomy, nhãn dinh dưỡng, popup giỏ hàng, nhúng hồ sơ IVAR. |

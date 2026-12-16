@@ -29,6 +29,19 @@ workspace; Hithean retains its own metadata and action adapters.
   (`php tools/quick-log-sync.php` there) — do not edit here. `boot.php`,
   `quick-log.php` and `tests/quick-log.php` are identical theanmarket → hithean.
 
+## 🤝 B2B tab (Theanmarket)
+
+- Read-only IVAR dealer price book (the Active book's locked version, same as the dealer portal) for reference when
+  quoting B2B customers. `manage_woocommerce` only; shown when `child_theme_hub_b2b_enabled()` (theanmarket
+  `payment-hub-link.php`: eim plugin on a satellite). Hithean defines no such function, so the tab never renders there.
+- Same embedding as 🏦 Sepay / 🚚 Đối soát vận chuyển: `order-workspace-tabs.js` calls AJAX
+  `child_theme_hub_b2b_price_url` when the tab opens or on ↻ Tải lại → `eim_embed_signed_url('bang-gia-dai-ly/doi-tac/',
+  ['tab' => 'b2b_price'])` (connection shared secret, single-use token, a few minutes). IVAR serves
+  `custom-functions/erp/modules/b2b/includes/partner-embed.php`: checks the token, frames only for the connection
+  origin, shows the policy tabs ticked in IVAR Cài đặt B2B → "Bảng giá nhúng sang site đối tác" (default: all except
+  SPECIAL), logs each view (`partner_embed_view`, IVAR /b2b/?view=portal-log). Requires eim "Cho phép nhúng" on IVAR.
+- F5 inside the frame shows "Liên kết đã dùng" (single-use token): use ↻ Tải lại. Test: `node tests/order-b2b-tab.cjs`.
+
 ## Loading and access
 
 - The existing frontend module registry loads `order-portal.php` only for the
