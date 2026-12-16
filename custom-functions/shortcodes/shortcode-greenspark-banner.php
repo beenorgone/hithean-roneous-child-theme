@@ -86,5 +86,3 @@ function greenspark_banner_shortcode() {
 
 // Register the shortcode
 add_shortcode('greenspark_banner', 'greenspark_banner_shortcode');
-?>
-
