@@ -107,7 +107,8 @@ Tab COD theo dõi song song với bước vận hành: đơn COD đã tới bư�
   ≤ 20 ảnh / lượt; tải lên, thử lại, so checksum do hàng đợi của plugin lo.
 - Xong việc: so lại SHA-256 → ghi meta attachment (`_thean_archive_state`, `_thean_archive`, `_thean_archive_bytes`) →
   đổi URL trong `warehouse_export_images` / `issue_report_images` / `issue_result_images` sang `/?thean_archived_image=<id>`
-  → xoá file gốc. Checksum lệch / việc lỗi hẳn → `failed`, giữ file, hiện ở màn cài đặt.
+  → xoá file gốc và bản phụ (thumbnail, WebP/AVIF, backup + dòng DB của EWWW; `sizes` trong metadata về rỗng).
+  Ảnh đã dời trước bản này: chạy `thean_archive_purge_derived()` cho từng ảnh `archived` một lần. Checksum lệch / việc lỗi hẳn → `failed`, giữ file, hiện ở màn cài đặt.
 - Xem ảnh đã dời: `wp_get_attachment_url()` trả URL proxy; chỉ người có `manage_woocommerce`, lấy từ Drive (bản tạm 24 giờ).
   AI kiểm ảnh (xuất kho, Shopee) đọc ảnh qua `thean_archive_local_path()` / `thean_archive_url_to_id()`: ảnh đã dời →
   bản tạm tải từ Drive (24 giờ, kiểm SHA-256), nên vẫn kiểm được đơn cũ.

@@ -3,14 +3,16 @@
  * ☁️ Dời ảnh đơn cũ sang Google Drive (plugin Storage Link) — GIỐNG HỆT theanmarket ↔ hithean (sửa cả 2, test
  * tests/order-image-archive.php giữ byte). Plan: ivarvietnam plans/file-storage.md, mục "Bản gọn cho ecom — E1".
  *
- * - Phạm vi: ảnh chứng từ đơn do thean_/hithean_/ost_upload_internal_order_image() tạo (một ảnh gốc, không thumbnail),
+ * - Phạm vi: ảnh chứng từ đơn do thean_/hithean_/ost_upload_internal_order_image() tạo (ảnh mới: một ảnh gốc; ảnh cũ có
+ *   thumbnail WP, và plugin tối ưu — EWWW — sinh thêm WebP + bản backup),
  *   nhận theo tiền tố tên file ở THEAN_ARCHIVE_KINDS (xuất kho, lô xuất kho, hoàn hàng / sự cố, Shopee). Chỉ ảnh đã
  *   gắn vào đơn (post_parent là đơn) và cũ hơn N ngày (mặc định 30). File đối soát Shopee (uploads/thean-spx-reconcile)
  *   không thuộc phạm vi: đã có hạn giữ 180 ngày ở reconcile-history.php.
  * - Đích: `<thư mục>/<site>/<loại>/<YYYY-MM>/<mã đơn>_<tên file>` trong tài khoản Drive chọn ở cài đặt.
  * - Luồng: cron thean_10min, CHỈ 0h–6h giờ site, ≤ THEAN_ARCHIVE_BATCH ảnh / lượt → stl_upload() (hàng đợi plugin:
  *   resumable, thử lại, so checksum). stl_job_done → so lại SHA-256 file trên server với kết quả → ghi meta attachment →
- *   đổi URL trong meta đơn (THEAN_ARCHIVE_URL_META) sang proxy → xoá file gốc. Thứ tự này để không lúc nào meta đơn trỏ
+ *   đổi URL trong meta đơn (THEAN_ARCHIVE_URL_META) sang proxy → xoá file gốc + bản phụ (thean_archive_purge_derived:
+ *   thumbnail, WebP/AVIF, backup EWWW; `sizes` trong metadata về rỗng để WP không dựng URL thumbnail đã mất). Thứ tự này để không lúc nào meta đơn trỏ
  *   vào file đã mất. Lệch checksum / việc lỗi hẳn → `failed` + error_log, KHÔNG xoá; số lỗi hiện ở màn cài đặt.
  * - Xem lại: wp_get_attachment_url() của ảnh đã dời → `/?thean_archived_image=<id>`: chỉ người có manage_woocommerce;
  *   lấy từ Drive qua stl_send_file() (bản tạm trên server 24 giờ + cache trình duyệt 24 giờ). _wp_attached_file giữ
@@ -132,6 +134,22 @@ function thean_archive_replace_url(string $raw, string $rel_file, string $proxy)
         }
     }
     return implode("\n", $lines);
+}
+
+/**
+ * Bản phụ của ảnh gốc `$basename` trong cùng thư mục: thumbnail WP (`<tên>-<R>x<C>.<đuôi>`) và WebP/AVIF do plugin tối ưu
+ * sinh (`<file>.webp` kiểu EWWW, `<tên>.webp`), kể cả của thumbnail. `$names` = tên file đang có. Không khớp hậu tố
+ * trùng tên của WP (`<tên>-2.jpg` là ảnh khác).
+ */
+function thean_archive_derived_names(string $basename, array $names): array
+{
+    if (!preg_match('/^(.+)\.([A-Za-z0-9]+)$/', $basename, $m)) {
+        return [];
+    }
+    $stem = preg_quote($m[1], '/');
+    $ext = preg_quote($m[2], '/');
+    $re = '/^' . $stem . '(?:-\d+x\d+)?(?:\.' . $ext . '(?:\.(?:webp|avif))?|\.(?:webp|avif))$/i';
+    return array_values(array_filter($names, static fn($n) => $n !== $basename && preg_match($re, (string) $n)));
 }
 
 /* ───────────── Cài đặt + trạng thái ───────────── */
@@ -290,6 +308,36 @@ function thean_archive_on_done(array $job, array $result): void
     if (!wp_delete_file_from_directory($file, wp_get_upload_dir()['basedir'])) {
         error_log('thean_image_archive: không xoá được file gốc ' . $file . ' (attachment ' . $id . ')');
     }
+    thean_archive_purge_derived($id, $file);
+}
+
+/**
+ * Xoá bản phụ trên server của ảnh đã dời (bản trên Drive chỉ là ảnh gốc — bản phụ sinh lại được, không cần giữ):
+ * EWWW tự dọn WebP, backup (wp-content/ewww/image-backup) và dòng DB của nó; còn sót (thumbnail, WebP/AVIF plugin khác)
+ * thì xoá theo tên; cuối cùng `sizes` về rỗng. Trả số file đã xoá. Xoá lỗi → error_log.
+ */
+function thean_archive_purge_derived(int $id, string $file): int
+{
+    if (function_exists('ewww_image_optimizer_delete') && !empty($GLOBALS['eio_backup'])) {
+        ewww_image_optimizer_delete($id);
+    }
+    $dir = dirname($file);
+    $stem = (string) preg_replace('/\.[^.\/]+$/', '', basename($file));
+    $found = glob($dir . '/' . preg_replace('/([*?\[])/', '[$1]', $stem) . '*') ?: [];
+    $deleted = 0;
+    foreach (thean_archive_derived_names(basename($file), array_map('basename', $found)) as $name) {
+        if (wp_delete_file_from_directory($dir . '/' . $name, wp_get_upload_dir()['basedir'])) {
+            $deleted++;
+        } else {
+            error_log('thean_image_archive: không xoá được bản phụ ' . $dir . '/' . $name . ' (attachment ' . $id . ')');
+        }
+    }
+    $meta = get_post_meta($id, '_wp_attachment_metadata', true);
+    if (is_array($meta) && !empty($meta['sizes'])) {
+        $meta['sizes'] = [];
+        update_post_meta($id, '_wp_attachment_metadata', $meta);
+    }
+    return $deleted;
 }
 
 /** Đổi URL ảnh trong meta đơn (cả HPOS lẫn post meta) sang proxy. */

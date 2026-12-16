@@ -86,7 +86,7 @@ Viết tay, máy kiểm (`docs-sync --check`): mọi `paths` / `tpc_loader_path_
 | `shortcodes/` | 27 | ~17.100 |
 | `staff-assistant/` | 7 | ~1.800 |
 | `woocommerce/checkout/` | 7 | ~2.600 |
-| `woocommerce/orders/` | 52 | ~19.900 |
+| `woocommerce/orders/` | 52 | ~20.000 |
 | `woocommerce/products/` | 26 | ~11.200 |
 <!-- /AUTO:layers -->
 

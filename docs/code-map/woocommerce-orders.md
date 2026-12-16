@@ -4,7 +4,7 @@
 
 > Đơn hàng: trạng thái, số đơn, khóa đơn cũ, bước vận hành + board "Cần xử lý", bảng điều phối, tìm đơn, /quan-ly-don, HPOS, VAT, xuất kho + Lark.
 
-50 file · ~15.300 dòng · 625 hàm (69% có docblock)
+50 file · ~15.400 dòng · 627 hàm (69% có docblock)
 
 [← Mục lục bản đồ code](README.md)
 
@@ -314,6 +314,7 @@ HPOS: helper + đọc meta đơn từ HPOS. Dùng chung theanmarket + hithean (f
 | `thean_archive_in_window(int $hour)` | Đang trong khung giờ được xếp việc. |
 | `thean_archive_location(array $settings, string $kind, string $post_date, string $order_number, string $basename)` | Nơi lưu trên Drive: ['rel_path' => …, 'name' => …]. `$post_date` dạng 'Y-m-d H:i:s'. |
 | `thean_archive_replace_url(string $raw, string $rel_file, string $proxy)` | Thay mọi dòng URL trỏ tới file `$rel_file` (đường dẫn trong uploads, vd 2026/10/a.jpg) bằng `$proxy`. So theo đuôi đường dẫn nên khớp cả http/https, domain cũ, query cache. Giữ… |
+| `thean_archive_derived_names(string $basename, array $names)` | Bản phụ của ảnh gốc `$basename` trong cùng thư mục: thumbnail WP (`<tên>-<R>x<C>.<đuôi>`) và WebP/AVIF do plugin tối ưu sinh (`<file>.webp` kiểu EWWW, `<tên>.webp`), kể cả của t… |
 | `thean_archive_settings()` | — |
 | `thean_archive_account_ready(array $settings)` | Plugin Storage Link có mặt và tài khoản đã chọn đang dùng được. |
 | `thean_archive_state(int $attachment_id)` | — |
@@ -324,6 +325,7 @@ HPOS: helper + đọc meta đơn từ HPOS. Dùng chung theanmarket + hithean (f
 | `thean_archive_backlog(int $days)` | Số ảnh còn chờ dời (chỉ màn cài đặt gọi). |
 | `thean_archive_enqueue(int $limit, bool $force = false)` | Xếp việc tải lên cho tối đa `$limit` ảnh. `$force` = bỏ qua công tắc bật + khung giờ (nút Chạy thử). Trả ['queued' => n, 'skipped' => n, 'error' => '']. |
 | `thean_archive_on_done(array $job, array $result)` | Việc tải lên xong: kiểm checksum → ghi → đổi URL meta đơn → xoá file gốc. |
+| `thean_archive_purge_derived(int $id, string $file)` | Xoá bản phụ trên server của ảnh đã dời (bản trên Drive chỉ là ảnh gốc — bản phụ sinh lại được, không cần giữ): EWWW tự dọn WebP, backup (wp-content/ewww/image-backup) và dòng DB… |
 | `thean_archive_rewrite_order_urls(int $id)` | Đổi URL ảnh trong meta đơn (cả HPOS lẫn post meta) sang proxy. |
 | `thean_archive_on_failed(array $job, string $message)` | — |
 | `thean_archive_url_to_id(string $url)` | Id attachment từ URL ảnh — nhận cả URL proxy của ảnh đã dời (attachment_url_to_postid() không biết). 0 = không thấy. |

@@ -97,6 +97,23 @@ ok($GLOBALS['order_meta_set'][77]['issue_result_images'] === $proxy, 'meta chỉ
 ok(!isset($GLOBALS['order_meta_set'][77]['issue_report_images']), 'meta không chứa ảnh thì không ghi');
 ok($GLOBALS['deleted'] === [$tmp] && !is_file($tmp), 'xoá file gốc sau cùng');
 
+// Bản phụ (thumbnail, WebP/AVIF của plugin tối ưu) — không đụng ảnh khác cùng tiền tố.
+$names = ['a-1.jpeg', 'a-1.jpeg.webp', 'a-1-100x100.jpeg', 'a-1-100x100.jpeg.webp', 'a-1.webp', 'a-1-600x600.avif',
+    'a-1-2.jpeg', 'a-10.jpeg', 'a-1-100x100.jpeg.bak', 'a-1-scaled.jpeg'];
+ok(thean_archive_derived_names('a-1.jpeg', $names) === ['a-1.jpeg.webp', 'a-1-100x100.jpeg', 'a-1-100x100.jpeg.webp', 'a-1.webp', 'a-1-600x600.avif'], 'nhận đúng bản phụ');
+ok(thean_archive_derived_names('x(1).JPG', ['x(1)-150x150.JPG', 'x(1).JPG.webp', 'x11.JPG']) === ['x(1)-150x150.JPG', 'x(1).JPG.webp'], 'tên có ký tự đặc biệt');
+$dir = sys_get_temp_dir() . '/arch-' . getmypid();
+@mkdir($dir);
+foreach (['p.jpg.webp', 'p-100x100.jpg', 'p-2.jpg'] as $f) {
+    file_put_contents("$dir/$f", 'x');
+}
+$GLOBALS['deleted'] = [];
+$GLOBALS['pm'][20] = ['_wp_attachment_metadata' => ['file' => 'p.jpg', 'sizes' => ['thumbnail' => ['file' => 'p-100x100.jpg']]]];
+ok(thean_archive_purge_derived(20, "$dir/p.jpg") === 2 && !is_file("$dir/p.jpg.webp") && !is_file("$dir/p-100x100.jpg") && is_file("$dir/p-2.jpg"), 'xoá bản phụ, giữ ảnh khác');
+ok($GLOBALS['pm'][20]['_wp_attachment_metadata'] === ['file' => 'p.jpg', 'sizes' => []], 'sizes về rỗng, giữ meta khác');
+@unlink("$dir/p-2.jpg");
+@rmdir($dir);
+
 $before = $GLOBALS['pm'][10];
 thean_archive_on_done($job, ['remote_id' => 'R2', 'sha256' => $sha]);
 ok($GLOBALS['pm'][10] === $before, 'việc xong lần nữa với ảnh đã dời → bỏ qua');
