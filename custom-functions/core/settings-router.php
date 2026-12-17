@@ -164,6 +164,7 @@ function erp_settings_frontend_render(): void
     wp_styles()->do_items();
     wp_scripts()->do_head_items();
     ?>
+    <link rel="stylesheet" href="<?php echo esc_url(erp_settings_asset_url('erp-fields.css')); ?>">
     <link rel="stylesheet" href="<?php echo esc_url(erp_settings_asset_url('settings-ui.css')); ?>">
     </head><body class="erp-settings-frontend"><main class="post-wrap erp-settings-shell"><?php erp_settings_print_navigation($page); echo $content; ?></main><?php
     do_action('erp_settings_footer');

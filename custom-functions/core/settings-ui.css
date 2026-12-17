@@ -62,14 +62,17 @@ body.erp-settings-frontend {
 .erp-settings-shell :is(button,input,select,textarea,a,summary):focus-visible { outline: 2px solid var(--erp-color-primary); outline-offset: 2px; }
 .erp-settings-shell :is(.button,.mkh-btn,.erp-btn):is(:disabled,.disabled,[aria-disabled="true"]) { opacity: .5; cursor: not-allowed; box-shadow: none; }
 .erp-settings-frontend .erp-settings-shell :where(input:not([type="checkbox"]):not([type="radio"]):not([type="submit"]):not([type="button"]):not([type="hidden"]),select,textarea) {
-    min-width: 0; max-width: 100%; min-height: var(--erp-control-height); margin: 0;
-    padding: 5px var(--erp-space-3); border: var(--erp-border-width) solid var(--erp-color-border-strong);
-    border-radius: var(--erp-radius-input); background: var(--erp-color-surface); color: var(--erp-color-text);
+    /* Token ô nhập chung (--erp-input-*, xem erp-fields.css) — form cũ của plugin không gắn class nên áp theo vùng. */
+    min-width: 0; max-width: 100%; min-height: var(--erp-input-height); margin: 0;
+    padding: 5px var(--erp-input-pad-x); border: var(--erp-border-width) solid var(--erp-input-border);
+    border-radius: var(--erp-radius-input); background: var(--erp-input-bg); color: var(--erp-input-text);
     box-shadow: none; font: inherit;
 }
+.erp-settings-shell :is(input,select,textarea):focus { border-color: var(--erp-input-border-focus); }
+.erp-settings-shell :is(input,select,textarea):disabled { background: var(--erp-input-bg-disabled); }
 .erp-settings-shell textarea { width: 100%; min-height: 64px; resize: vertical; }
-.erp-settings-shell :is(input,textarea)::placeholder { color: var(--erp-color-muted); opacity: 1; }
-.erp-settings-shell :is(input[type="checkbox"],input[type="radio"]) { accent-color: var(--erp-color-primary); }
+.erp-settings-shell :is(input,textarea)::placeholder { color: var(--erp-input-placeholder); opacity: 1; }
+.erp-settings-shell :is(input[type="checkbox"],input[type="radio"]) { accent-color: var(--erp-input-border-focus); }
 .erp-settings-shell input[type="checkbox"] { width: 16px; height: 16px; vertical-align: middle; }
 .erp-settings-shell :is(.mkh-grid2,.mkh-form-grid) { gap: var(--erp-space-5); }
 .erp-settings-shell .mkh-grid2 > * { min-width: 0; }

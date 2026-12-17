@@ -1,0 +1,111 @@
+/*
+ * Độ ưu tiên selector giữ ở (0,1,1) — ngang `input[type=text]` của theme website, thắng nhờ nạp sau; module ghi đè bề rộng
+ * bằng selector có class của mình là đủ, không cần !important.
+ *
+ * Ô nhập dùng chung ERP + plugin (EIM, CDH, Ops Notify, Marketing Hub…). Nguồn: theme ivarvietnam, custom-functions/core/;
+ * tools/settings-router-sync.php chép sang plugin — sửa ở đây rồi chạy tool, không sửa bản chép.
+ *
+ * Token (erp_appearance_base_tokens()): --erp-input-height(-sm), --erp-input-pad-x, --erp-input-font-size, --erp-input-text,
+ * --erp-input-placeholder, --erp-input-bg, --erp-input-bg-disabled, --erp-input-border, --erp-input-border-focus,
+ * --erp-input-focus-ring, --erp-label-font-size, --erp-label-weight, --erp-label-color. Đều trỏ về token gốc (màu, cỡ chữ,
+ * --erp-control-height, --erp-radius-input) nên đổi theo phong cách / mật độ / màu nhấn / tối. Mỗi var() có dự phòng về token
+ * gốc, để màn chưa in token --erp-input-* (vd app EIM tự in bảng màu) vẫn đúng.
+ *
+ * Dùng:
+ *   - gắn từng ô:   <input class="erp-input">, <select class="erp-input">, <textarea class="erp-input">
+ *   - gắn cả khối:  <form class="erp-fields"> (mọi input chữ / số / ngày, select, textarea bên trong)
+ *   - nhãn trên ô:  <label class="erp-field">Tên <input …></label> (trong .erp-fields, label bọc ô tự nhận kiểu này)
+ *   - ô nhỏ (bảng, thanh công cụ): thêm .erp-input--sm, hoặc đặt trong .erp-fields--sm
+ * Module chỉ khai thêm bề rộng / bố cục, không khai lại viền, bo góc, màu.
+ */
+
+input.erp-input, select.erp-input, textarea.erp-input,
+.erp-fields input:where(:not([type=checkbox]):not([type=radio]):not([type=submit]):not([type=button]):not([type=reset]):not([type=hidden]):not([type=file]):not([type=range]):not([type=color])),
+.erp-fields select,
+.erp-fields textarea {
+    box-sizing: border-box;
+    min-width: 0;
+    max-width: 100%;
+    min-height: var(--erp-input-height, var(--erp-control-height, 34px));
+    margin: 0;
+    padding: 5px var(--erp-input-pad-x, var(--erp-space-3, 8px));
+    border: var(--erp-border-width, 1px) solid var(--erp-input-border, var(--erp-color-border-strong, #cbd5e1));
+    border-radius: var(--erp-radius-input, 6px);
+    background: var(--erp-input-bg, var(--erp-color-surface, #fff));
+    color: var(--erp-input-text, var(--erp-color-text, #0f172a));
+    box-shadow: none;
+    font: inherit;
+    font-size: var(--erp-input-font-size, var(--erp-fs-md, 13px));
+    font-weight: 400; /* không kế thừa độ đậm của nhãn bọc ngoài */
+    line-height: 1.4;
+}
+
+textarea.erp-input,
+.erp-fields textarea {
+    min-height: 64px;
+    resize: vertical;
+}
+
+input.erp-input--sm, select.erp-input--sm,
+.erp-fields--sm input:where(:not([type=checkbox]):not([type=radio]):not([type=hidden])),
+.erp-fields--sm select {
+    min-height: var(--erp-input-height-sm, var(--erp-control-height-sm, 30px));
+    padding-top: 3px;
+    padding-bottom: 3px;
+    font-size: var(--erp-fs-sm, 12px);
+}
+
+:is(input, textarea).erp-input::placeholder,
+.erp-fields :is(input, textarea)::placeholder {
+    color: var(--erp-input-placeholder, var(--erp-color-muted, #64748b));
+    opacity: 1;
+}
+
+:is(input, select, textarea).erp-input:focus,
+.erp-fields :is(input, select, textarea):focus {
+    outline: none;
+    border-color: var(--erp-input-border-focus, var(--erp-color-primary, #0f766e));
+    box-shadow: var(--erp-input-focus-ring, var(--erp-shadow-focus, 0 0 0 3px rgba(15, 118, 110, .16)));
+}
+
+:is(input, select, textarea).erp-input:disabled,
+.erp-fields :is(input, select, textarea):disabled,
+:is(input, textarea).erp-input[readonly],
+.erp-fields :is(input, textarea)[readonly] {
+    background: var(--erp-input-bg-disabled, var(--erp-color-surface-muted, #f8fafc));
+    color: var(--erp-color-muted, #64748b);
+}
+
+:is(input, select, textarea).erp-input:disabled,
+.erp-fields :is(input, select, textarea):disabled {
+    cursor: not-allowed;
+}
+
+.erp-fields :is(input[type=checkbox], input[type=radio]),
+:is(input[type=checkbox], input[type=radio]).erp-input {
+    width: 16px;
+    height: 16px;
+    margin: 0;
+    accent-color: var(--erp-input-border-focus, var(--erp-color-primary, #0f766e));
+}
+
+/* Nhãn trên ô: chữ nhỏ, đậm, màu phụ; ô ở dưới. Label bọc checkbox / radio giữ một hàng. */
+.erp-field,
+.erp-fields label:where(:has(> :is(input:not([type=checkbox]):not([type=radio]):not([type=hidden]), select, textarea))) {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    min-width: 0;
+    font-size: var(--erp-label-font-size, var(--erp-fs-xs, 11px));
+    font-weight: var(--erp-label-weight, 700);
+    color: var(--erp-label-color, var(--erp-color-muted, #64748b));
+}
+
+.erp-fields label:where(:has(> :is(input[type=checkbox], input[type=radio]))) {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--erp-space-1, 4px);
+    font-size: var(--erp-fs-sm, 12px);
+    font-weight: 600;
+    color: var(--erp-color-body, #334155);
+}
