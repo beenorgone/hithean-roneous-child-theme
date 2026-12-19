@@ -192,3 +192,7 @@ Kiểm tra: `php tests/export-missing-images.php`, `node tests/export-missing-im
 ## Tìm khách khi tạo đơn
 
 `order_creator_prefer_customers_with_orders()` dùng chung cho tìm khách thủ công và AI: nhiều tài khoản khớp mà có tài khoản có đơn thì chỉ giữ tài khoản có đơn; tất cả chưa có đơn thì giữ nguyên. AI lọc trước giới hạn 5 tài khoản. Đọc lịch sử qua WooCommerce API, dùng chung cache trong request với phương thức thanh toán mặc định (kể cả kết quả không có đơn). Test: `php tests/create-order-customer-matches.php`.
+
+### Mẫu xác nhận đơn đặt trước
+
+Mẫu **Xác nhận đơn đặt trước** nằm trong 📝 Ghi chú → Gửi khách (email) tại `/quan-ly-don`. Nội dung xác nhận đã tiếp nhận đơn và kho sẽ thông tin khi hàng sẵn sàng xử lý. Rev 3 bổ sung một lần vào cài đặt đã lưu, giữ các mẫu riêng; sau khi xóa mẫu trong cài đặt, mẫu không tự xuất hiện lại. Code và kiểm thử mẫu ghi chú đồng bộ giữa Theanmarket và Hithean.

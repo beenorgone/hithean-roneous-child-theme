@@ -26,8 +26,8 @@ ok(in_array(THEAN_FLOW_NOTE_TPL_CANCEL_SHIPMENT, $t['note'], true), 'mặc đị
 ok(thean_flow_note_parse_lines(THEAN_FLOW_NOTE_TPL_CANCEL_SHIPMENT) === [THEAN_FLOW_NOTE_TPL_CANCEL_SHIPMENT], 'mẫu dài không bị cắt');
 $GLOBALS['opt']['thean_flow_note_templates'] = ['issue' => [], 'note' => ['X']];
 $t = thean_flow_note_templates();
-ok($t['issue'] === [] && $t['note'] === ['X', THEAN_FLOW_NOTE_TPL_CANCEL_SHIPMENT], 'đã lưu (kể cả trống) → giữ giá trị lưu + chèn mẫu mới một lần');
-ok((int) $GLOBALS['opt']['thean_flow_note_templates_rev'] === 2, 'ghi rev sau khi chèn');
+ok($t['issue'] === [] && $t['note'] === ['X', THEAN_FLOW_NOTE_TPL_CANCEL_SHIPMENT, THEAN_FLOW_NOTE_TPL_PREORDER_CONFIRMED], 'đã lưu (kể cả trống) → giữ giá trị lưu + chèn mẫu mới một lần');
+ok((int) $GLOBALS['opt']['thean_flow_note_templates_rev'] === 3, 'ghi rev sau khi chèn');
 $GLOBALS['opt']['thean_flow_note_templates']['note'] = ['X'];
 ok(thean_flow_note_templates()['note'] === ['X'], 'đã xóa mẫu sau rev → không chèn lại');
 
@@ -41,10 +41,19 @@ ok(thean_flow_note_template_split('Chỉ tiêu đề ::') === ['label' => 'Chỉ
 // rev 2: site đã có bản rev 1 (chưa tiêu đề) → thay tại chỗ, không trùng
 $GLOBALS['opt']['thean_flow_note_templates'] = ['note' => ['X', $sp['text'], 'Y']];
 $GLOBALS['opt']['thean_flow_note_templates_rev'] = 1;
-ok(thean_flow_note_templates()['note'] === ['X', THEAN_FLOW_NOTE_TPL_CANCEL_SHIPMENT, 'Y'], 'rev 2 thêm tiêu đề tại chỗ');
+ok(thean_flow_note_templates()['note'] === ['X', THEAN_FLOW_NOTE_TPL_CANCEL_SHIPMENT, 'Y', THEAN_FLOW_NOTE_TPL_PREORDER_CONFIRMED], 'rev 2 thêm tiêu đề tại chỗ');
 $pop = thean_flow_note_templates_for_popup();
 ok($pop['note'][1] === $sp && array_keys($pop) === array_keys(thean_flow_note_kinds()), 'cfg popup = [{label, text}] theo kind');
 ok($t['hold'] === thean_flow_note_templates_defaults()['hold'], 'kind chưa có trong option → mặc định');
+
+// Site đã ở rev 2 vẫn nhận mẫu đặt trước; chạy lại không thêm trùng.
+$GLOBALS['opt']['thean_flow_note_templates'] = ['note' => ['Mẫu riêng']];
+$GLOBALS['opt']['thean_flow_note_templates_rev'] = 2;
+$expected = ['Mẫu riêng', THEAN_FLOW_NOTE_TPL_PREORDER_CONFIRMED];
+ok(thean_flow_note_templates()['note'] === $expected, 'rev 3 giữ mẫu riêng và thêm xác nhận đặt trước');
+ok(thean_flow_note_templates()['note'] === $expected, 'rev 3 không thêm trùng khi đọc lại');
+$preorder = thean_flow_note_template_split(THEAN_FLOW_NOTE_TPL_PREORDER_CONFIRMED);
+ok($preorder['label'] === 'Xác nhận đơn đặt trước' && strpos($preorder['text'], 'thông tin đến bạn') !== false, 'mẫu đặt trước tách tiêu đề và nội dung email');
 
 $o = new WC_Order();
 ok(!thean_delivery_issue($o)['on'], 'chưa có cờ');

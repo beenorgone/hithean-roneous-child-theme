@@ -40,6 +40,9 @@ function thean_flow_note_kinds(): array
 /** Mẫu gửi khách (email) khi The An hủy / ngừng giao vận đơn. Dạng "Tiêu đề :: Nội dung" (xem thean_flow_note_template_split). */
 const THEAN_FLOW_NOTE_TPL_CANCEL_SHIPMENT = 'Hủy vận đơn, phí hoàn tính đơn sau :: The An đã hủy đơn ngừng giao hàng với vận đơn của bạn. LƯU Ý: Với các đơn hàng phát sinh hoàn hủy không do lỗi của The An và đơn vị vận chuyển, phí giao hàng, hoàn hàng phát sinh sẽ tính thành khoản phải trả của khách hàng cho đơn tiếp theo.';
 
+/** Mẫu email xác nhận đã tiếp nhận đơn đặt trước, chưa sẵn sàng xử lý. */
+const THEAN_FLOW_NOTE_TPL_PREORDER_CONFIRMED = 'Xác nhận đơn đặt trước :: The An đã xác nhận đơn đặt trước sản phẩm sắp về thêm của bạn. Kho vận hành sẽ chủ động thông tin đến bạn khi hàng sẵn sàng để xử lý đơn.';
+
 /**
  * Mẫu mặc định thêm sau khi site đã lưu option: rev => [kind => string[]].
  * Option đã lưu thì không đọc mặc định nữa, nên mẫu mới được chèn MỘT LẦN vào option (rev lưu ở
@@ -50,6 +53,7 @@ function thean_flow_note_templates_additions(): array
     return [
         1 => ['note' => [THEAN_FLOW_NOTE_TPL_CANCEL_SHIPMENT]],
         2 => ['note' => [THEAN_FLOW_NOTE_TPL_CANCEL_SHIPMENT]], // thêm tiêu đề cho mẫu rev 1 (thay tại chỗ theo nội dung)
+        3 => ['note' => [THEAN_FLOW_NOTE_TPL_PREORDER_CONFIRMED]],
     ];
 }
 
@@ -88,7 +92,7 @@ function thean_flow_note_templates_apply_additions(array $saved, int $rev): arra
 function thean_flow_note_templates_defaults(): array
 {
     return [
-        'note'          => ['Đã gọi khách, chờ phản hồi.', 'Đã nhắn Zalo cho khách.', 'Cần theo dõi lại trong ca sau.', 'Khách yêu cầu giao giờ hành chính.', THEAN_FLOW_NOTE_TPL_CANCEL_SHIPMENT],
+        'note'          => ['Đã gọi khách, chờ phản hồi.', 'Đã nhắn Zalo cho khách.', 'Cần theo dõi lại trong ca sau.', 'Khách yêu cầu giao giờ hành chính.', THEAN_FLOW_NOTE_TPL_CANCEL_SHIPMENT, THEAN_FLOW_NOTE_TPL_PREORDER_CONFIRMED],
         'note_sms'      => ['Shop da goi ban nhung chua lien lac duoc, vui long goi lai giup shop.', 'Don hang cua ban da duoc giao cho don vi van chuyen.', 'Shop can xac nhan lai dia chi giao hang, vui long goi lai giup shop.'],
         'issue'         => ['Không liên lạc được khách.', 'Khách hẹn giao lại.', 'Sai / thiếu địa chỉ giao.', 'Khách từ chối nhận hàng.', 'Hàng hư hỏng / móp khi giao.', 'ĐVVC giao chậm / thất lạc hàng.'],
         'issue_resolve' => ['Đã liên lạc được khách, giao lại.', 'Đã cập nhật địa chỉ, giao lại.', 'Khách đã nhận hàng.', 'Chuyển sang hoàn hàng.'],
