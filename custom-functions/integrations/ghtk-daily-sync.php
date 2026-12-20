@@ -176,23 +176,24 @@ function hithean_ghtk_sync_save_run(array $run): void
 }
 
 /** Bắt đầu lượt dưới khóa; không thay lượt đang chạy hoặc kích hoạt ghi khi cấu hình tắt. */
-function hithean_ghtk_sync_start(bool $dry = true)
+function hithean_ghtk_sync_start(bool $dry = true, bool $manual = false)
 {
     global $wpdb;
-    if (!$dry && !hithean_ghtk_sync_config()['enabled']) return new WP_Error('disabled', 'Hãy bật đồng bộ trước khi chạy ghi.');
+    if ($manual && !hithean_ghtk_sync_can_run()) return new WP_Error('forbidden', 'Không có quyền đồng bộ hàng loạt.');
+    if (!$dry && !$manual && !hithean_ghtk_sync_config()['enabled']) return new WP_Error('disabled', 'Hãy bật đồng bộ trước khi chạy ghi.');
     if (!hithean_ghtk_sync_lock()) return new WP_Error('busy', 'Đang có tiến trình GHTK khác; thử lại sau.');
     try {
         $previous = (array) get_option('hithean_ghtk_sync_run', []);
         if (($previous['state'] ?? '') === 'running') return new WP_Error('busy', 'Lượt trước đang chạy; xem tiến độ bên dưới.');
-        if (!$dry && !hithean_ghtk_sync_config()['enabled']) return new WP_Error('disabled', 'Hãy bật đồng bộ trước khi chạy ghi.');
+        if (!$dry && !$manual && !hithean_ghtk_sync_config()['enabled']) return new WP_Error('disabled', 'Hãy bật đồng bộ trước khi chạy ghi.');
         if (!hithean_ghtk_sync_ready() || !hithean_ghtk_sync_install()) return new WP_Error('config', 'Plugin GHTK hoặc bảng hàng đợi chưa sẵn sàng.');
         $t = thean_ops_step_tables();
         $max = (int) $wpdb->get_var("SELECT {$t['id']} FROM {$t['orders']} WHERE {$t['type']} = 'shop_order' ORDER BY {$t['id']} DESC LIMIT 1");
         if ($wpdb->last_error) return new WP_Error('database', 'Không đọc được danh sách đơn.');
-        $run = ['id' => wp_generate_uuid4(), 'dry' => $dry, 'state' => 'running', 'started' => time(), 'updated' => time(),
+        $run = ['id' => wp_generate_uuid4(), 'dry' => $dry, 'manual' => $manual, 'initiated_by' => get_current_user_id(), 'state' => 'running', 'started' => time(), 'updated' => time(),
             'cursor' => 0, 'max' => $max, 'scan_done' => false, 'message' => '',
             'last_success' => (int) ($previous['last_success'] ?? 0),
-            'daily_date' => $dry ? ($previous['daily_date'] ?? '') : wp_date('Y-m-d')];
+            'daily_date' => ($dry || $manual) ? ($previous['daily_date'] ?? '') : wp_date('Y-m-d')];
         hithean_ghtk_sync_save_run($run);
         return $run;
     } finally { hithean_ghtk_sync_lock(true); }
@@ -265,7 +266,7 @@ function hithean_ghtk_sync_process(array $job, array $run): void
     $fields = ['before_status' => $before, 'after_status' => $before, 'carrier_status' => $result['status']];
     if ($state === 'synced') {
         if ($run['dry']) { $state = 'preview'; $fields['after_status'] = $target; $message = 'Chạy thử: dự kiến áp mapping DevVN.'; }
-        elseif (!hithean_ghtk_sync_config()['enabled']) { $state = 'skipped'; $message = 'Đồng bộ đã tắt trước khi ghi.'; }
+        elseif (empty($run['manual']) && !hithean_ghtk_sync_config()['enabled']) { $state = 'skipped'; $message = 'Đồng bộ đã tắt trước khi ghi.'; }
         elseif (!isset(wc_get_order_statuses()['wc-' . $target])) { $state = 'review'; $message = 'Trạng thái đích không được WooCommerce đăng ký.'; }
         else {
             // Dùng bộ xử lý plugin thay vì tự chép luật chuyển trạng thái hoặc gọi payment_complete.
@@ -297,7 +298,7 @@ function hithean_ghtk_sync_tick(): void
         // Đọc lại dưới khóa: người vận hành/worker có thể vừa dừng lượt.
         $run = (array) get_option('hithean_ghtk_sync_run', []);
         if (($run['state'] ?? '') !== 'running') return;
-        if (!$run['dry'] && !$config['enabled']) { $run['state'] = 'stopped'; hithean_ghtk_sync_save_run($run); return; }
+        if (!$run['dry'] && empty($run['manual']) && !$config['enabled']) { $run['state'] = 'stopped'; hithean_ghtk_sync_save_run($run); return; }
         if (!hithean_ghtk_sync_ready()) throw new RuntimeException('Plugin GHTK/token không sẵn sàng.');
         hithean_ghtk_sync_scan($run);
         $table = hithean_ghtk_sync_table();
@@ -340,7 +341,7 @@ function hithean_ghtk_sync_tick(): void
 function hithean_ghtk_sync_schedule(): void
 {
     $run = (array) get_option('hithean_ghtk_sync_run', []);
-    $manual_preview = ($run['state'] ?? '') === 'running' && !empty($run['dry']);
+    $manual_preview = ($run['state'] ?? '') === 'running' && (!empty($run['dry']) || !empty($run['manual']));
     if (hithean_ghtk_sync_config()['enabled'] || $manual_preview) {
         if (!wp_next_scheduled(HITHEAN_GHTK_SYNC_HOOK)) wp_schedule_event(time() + 30, 'hithean_ghtk_5min', HITHEAN_GHTK_SYNC_HOOK);
     } else wp_clear_scheduled_hook(HITHEAN_GHTK_SYNC_HOOK);
@@ -354,7 +355,9 @@ add_action(HITHEAN_GHTK_SYNC_HOOK, 'hithean_ghtk_sync_tick');
 
 /** Tuần tự hóa webhook thật với worker mà không thay xác thực/payload của DevVN. */
 add_action('wp_ajax_nopriv_update_shipping_status', function () {
-    if (!hithean_ghtk_sync_config()['enabled'] || !hithean_ghtk_sync_ready()) return;
+    $run = (array) get_option('hithean_ghtk_sync_run', []);
+    $manual_active = ($run['state'] ?? '') === 'running' && !empty($run['manual']);
+    if ((!hithean_ghtk_sync_config()['enabled'] && !$manual_active) || !hithean_ghtk_sync_ready()) return;
     $hash = (string) devvn_ghtk()->get_options('ghtk_hash');
     $provided = isset($_GET['hash']) && is_string($_GET['hash']) ? wp_unslash($_GET['hash']) : '';
     if ($hash === '' || !hash_equals($hash, $provided)) return; // Handler gốc trả lỗi xác thực.
@@ -370,7 +373,7 @@ add_action('wp_ajax_nopriv_update_shipping_status', function () {
 function hithean_ghtk_sync_control(string $op)
 {
     global $wpdb;
-    if (in_array($op, ['preview', 'run'], true)) return hithean_ghtk_sync_start($op === 'preview');
+    if (in_array($op, ['preview', 'run'], true)) return hithean_ghtk_sync_start($op === 'preview', $op === 'run');
     if (!hithean_ghtk_sync_lock()) return new WP_Error('busy', 'Worker đang chạy; thử lại sau.');
     try {
         $run = (array) get_option('hithean_ghtk_sync_run', []);
@@ -381,9 +384,9 @@ function hithean_ghtk_sync_control(string $op)
             if ($enabled && !hithean_ghtk_sync_ready()) return new WP_Error('config', 'Plugin GHTK/token chưa sẵn sàng.');
             if ($enabled && empty($_POST['ghtk_ack'])) return new WP_Error('ack', 'Cần xác nhận quyền tự động áp mapping hiện tại.');
             update_option('hithean_ghtk_sync_config', ['enabled' => $enabled, 'hour' => $hour, 'by' => get_current_user_id(), 'at' => time()], false);
-            if (!$enabled && !empty($run) && !$run['dry'] && $run['state'] === 'running') { $run['state'] = 'stopped'; hithean_ghtk_sync_save_run($run); }
+            if (!$enabled && !empty($run) && empty($run['manual']) && !$run['dry'] && $run['state'] === 'running') { $run['state'] = 'stopped'; hithean_ghtk_sync_save_run($run); }
         } elseif ($op === 'retry') {
-            if (!$run || (!$run['dry'] && !hithean_ghtk_sync_config()['enabled'])) return new WP_Error('disabled', 'Bật đồng bộ trước khi tiếp tục lượt ghi.');
+            if (!$run || (!$run['dry'] && empty($run['manual']) && !hithean_ghtk_sync_config()['enabled'])) return new WP_Error('disabled', 'Bật đồng bộ trước khi tiếp tục lượt ghi.');
             $result = $wpdb->query($wpdb->prepare('UPDATE ' . hithean_ghtk_sync_table() . " SET state='pending',attempts=0,due_at=0 WHERE run_id=%s AND state IN ('error','retry','checking')", $run['id']));
             if ($result === false) return new WP_Error('database', 'Không đặt lại được hàng đợi lỗi.');
             $run['state'] = 'running'; $run['message'] = ''; $run['updated'] = time(); hithean_ghtk_sync_save_run($run);
@@ -434,17 +437,18 @@ function hithean_ghtk_sync_settings_section(): void
     ?>
     <section class="ghtk-sync-panel">
         <h2>Đồng bộ GHTK hằng ngày</h2>
+        <p>Đồng bộ thủ công luôn khả dụng cho người có quyền, độc lập với lịch hằng ngày.</p>
         <p>Đọc trạng thái hiện tại từ GHTK rồi áp bảng ánh xạ của DevVN. Hủy, hoàn hàng và thu COD vẫn theo luồng xử lý đơn.</p>
         <?php if ($notice): ?><p role="status" class="notice notice-<?php echo $bad ? 'error' : 'success'; ?>"><?php echo esc_html($notice); ?></p><?php endif; ?>
         <?php if (!hithean_ghtk_sync_ready()): ?><p role="alert">Plugin GHTK hoặc token chưa sẵn sàng. Kiểm tra Cài đặt GHTK trước khi bật.</p><?php endif; ?>
         <form method="post">
             <?php wp_nonce_field('hithean_ghtk_sync_control', 'ghtk_sync_nonce'); ?>
-            <p><label><input type="checkbox" name="ghtk_enabled" value="1" <?php checked(!empty($config['enabled'])); ?>> Bật tự động cập nhật hằng ngày</label></p>
+            <p><label><input type="checkbox" name="ghtk_enabled" value="1" <?php checked(!empty($config['enabled'])); ?>> Bật lịch tự động cập nhật hằng ngày</label></p>
             <p><label>Giờ chạy (<?php echo esc_html(wp_timezone_string()); ?>): <input type="number" name="ghtk_hour" min="0" max="23" value="<?php echo esc_attr($config['hour']); ?>" style="width:72px"> giờ</label></p>
             <p><label><input type="checkbox" name="ghtk_ack" value="1"> Tôi xác nhận tác vụ được đổi trạng thái đơn theo mapping DevVN hiện tại; đã xem kết quả chạy thử.</label></p>
             <button type="submit" class="button button-primary" name="ghtk_sync_op" value="save">Lưu cấu hình</button>
             <button type="submit" class="button" name="ghtk_sync_op" value="preview">Chạy thử chỉ đọc</button>
-            <button type="submit" class="button" name="ghtk_sync_op" value="run" <?php disabled(empty($config['enabled'])); ?>>Chạy ngay</button>
+            <button type="submit" class="button" name="ghtk_sync_op" value="run" >Chạy ngay</button>
             <?php if ($run): ?>
                 <button type="submit" class="button" name="ghtk_sync_op" value="retry">Tiếp tục / thử lại lỗi</button>
                 <button type="submit" class="button" name="ghtk_sync_op" value="stop">Dừng lượt hiện tại</button>
@@ -494,3 +498,83 @@ function hithean_ghtk_sync_webhook_guard($order): void
     }
 }
 add_action('woocommerce_before_order_object_save', 'hithean_ghtk_sync_webhook_guard', 0);
+
+/** Quyền thay trạng thái hàng loạt dùng đúng danh sách người được phép của luồng đơn. */
+function hithean_ghtk_sync_can_run(): bool
+{
+    return current_user_can('manage_woocommerce') && thean_can_change_any_status();
+}
+
+/** Endpoint điều khiển chỉ tạo lượt; kiểm tra trạng thái không thực thi job/API. */
+function hithean_ghtk_sync_portal_ajax(): void
+{
+    check_ajax_referer('ghtk_portal_bulk', 'nonce');
+    if (!hithean_ghtk_sync_can_run()) wp_send_json_error(['message' => 'Không có quyền đồng bộ hàng loạt.'], 403);
+    $op = sanitize_key(wp_unslash($_POST['op'] ?? 'status'));
+    if ($op === 'start') {
+        $result = hithean_ghtk_sync_start(false, true);
+        if (is_wp_error($result)) wp_send_json_error(['message' => $result->get_error_message()], 409);
+        hithean_ghtk_sync_schedule();
+    } elseif ($op !== 'status') wp_send_json_error(['message' => 'Thao tác không hợp lệ.'], 400);
+    $run = (array) get_option('hithean_ghtk_sync_run', []);
+    $counts = [];
+    if ($run && get_option('hithean_ghtk_sync_schema') === HITHEAN_GHTK_SYNC_VERSION) {
+        global $wpdb;
+        foreach ($wpdb->get_results($wpdb->prepare('SELECT state,COUNT(*) AS n FROM ' . hithean_ghtk_sync_table() . ' WHERE run_id=%s GROUP BY state LIMIT 20', $run['id']), ARRAY_A) as $row) $counts[$row['state']] = (int) $row['n'];
+        if ($wpdb->last_error) wp_send_json_error(['message' => 'Không đọc được tiến độ.'], 500);
+    }
+    wp_send_json_success(['state' => $run['state'] ?? 'idle', 'counts' => $counts, 'message' => $run['message'] ?? '', 'daily' => (bool) hithean_ghtk_sync_config()['enabled']]);
+}
+add_action('wp_ajax_hithean_ghtk_portal_bulk', 'hithean_ghtk_sync_portal_ajax');
+
+/** Nút đồng bộ tất cả đơn GHTK đủ điều kiện trên portal, không phụ thuộc lịch ngày. */
+function hithean_ghtk_sync_portal_button(): void
+{
+    if (!function_exists('thean_order_portal_is_route') || !thean_order_portal_is_route() || !hithean_ghtk_sync_can_run()) return;
+    ?>
+    <button type="button" class="thean-ous-bar__board" data-ghtk-bulk-open>🚚 Đồng bộ GHTK</button>
+    <dialog data-ghtk-bulk-dialog aria-label="Đồng bộ GHTK hàng loạt" style="max-width:560px;border:0;border-radius:12px;padding:24px">
+        <h3>Đồng bộ GHTK hàng loạt</h3>
+        <p>Kiểm tra tất cả đơn GHTK còn cần theo dõi và cập nhật theo mapping hiện tại, không chỉ những đơn đang hiển thị. Giữ nguyên luồng COD, hoàn kho và khóa đơn cũ.</p>
+        <p>Đồng bộ thủ công không bật lịch hằng ngày.</p>
+        <p data-ghtk-bulk-status role="status" aria-live="polite"></p>
+        <button type="button" class="thean-ous-bar__board" data-ghtk-bulk-start>Bắt đầu đồng bộ</button>
+        <button type="button" data-ghtk-bulk-refresh>Làm mới tiến độ</button>
+        <button type="button" data-ghtk-bulk-close>Đóng</button>
+    </dialog>
+    <script>
+    (() => {
+        const dialog = document.querySelector('[data-ghtk-bulk-dialog]');
+        if (!dialog || dialog.dataset.ready) return;
+        dialog.dataset.ready = '1';
+        const cfg = <?php echo wp_json_encode(['url' => admin_url('admin-ajax.php'), 'nonce' => wp_create_nonce('ghtk_portal_bulk')]); ?>;
+        const status = dialog.querySelector('[data-ghtk-bulk-status]');
+        const start = dialog.querySelector('[data-ghtk-bulk-start]');
+        let timer, busy = false;
+        async function request(op) {
+            if (busy) return;
+            busy = true; start.disabled = true; clearTimeout(timer);
+            try {
+                const body = new URLSearchParams({action:'hithean_ghtk_portal_bulk', nonce:cfg.nonce, op});
+                const response = await fetch(cfg.url, {method:'POST', credentials:'same-origin', body});
+                const result = await response.json();
+                if (!result.success) throw new Error(result.data?.message || 'Không thể đồng bộ.');
+                const data = result.data, c = data.counts;
+                const running = data.state === 'running';
+                status.textContent = (running ? 'Đang xử lý nền, có thể đóng cửa sổ. ' : 'Trạng thái: ' + ({idle:'Chưa chạy',done:'Đã xong',partial:'Xong, có lỗi',error:'Lỗi',stopped:'Đã dừng'}[data.state] || data.state) + '. ')
+                    + `Đã cập nhật: ${c.synced||0}; không đổi: ${c.unchanged||0}; cần kiểm tra: ${c.review||0}; lỗi: ${c.error||0}; còn chờ: ${(c.pending||0)+(c.retry||0)+(c.checking||0)}. ` + (data.message || '');
+                start.disabled = running;
+                if (running && dialog.open) timer = setTimeout(() => request('status'), 8000);
+            } catch (e) { status.textContent = e.message; start.disabled = false; }
+            finally { busy = false; }
+        }
+        document.querySelector('[data-ghtk-bulk-open]').addEventListener('click', () => { dialog.showModal(); request('status'); });
+        start.addEventListener('click', () => request('start'));
+        dialog.querySelector('[data-ghtk-bulk-refresh]').addEventListener('click', () => request('status'));
+        dialog.querySelector('[data-ghtk-bulk-close]').addEventListener('click', () => dialog.close());
+        dialog.addEventListener('close', () => clearTimeout(timer));
+    })();
+    </script>
+    <?php
+}
+add_action('thean_order_portal_bulk_tools', 'hithean_ghtk_sync_portal_button');

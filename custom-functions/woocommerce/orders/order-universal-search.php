@@ -2196,6 +2196,7 @@ function thean_ous_render_ui(): void
             <button type="submit" class="thean-ous-bar__submit">Tìm</button>
             <button type="button" class="thean-ous-bar__board" data-thean-ous-board title="Tải đơn cần xử lý ngay trên trang, chia tab theo bước (giống bảng điều phối)">📋 <span>Tải đơn cần xử lý</span></button>
             <button type="button" class="thean-ous-bar__flush" data-thean-ous-flush title="Xoá cache tìm kiếm / xem nhanh / board và tính lại bước flow cho các đơn đang mở">🧹 <span>Xoá cache</span></button>
+            <?php do_action('thean_order_portal_bulk_tools'); ?>
             <div class="thean-ous-menu" data-thean-ous-menu>
                 <button type="button" class="thean-ous-menu__btn" aria-haspopup="menu" aria-expanded="false" title="Thêm" aria-label="Thêm">⋯<b data-thean-ous-alert-dot hidden></b></button>
                 <div class="thean-ous-menu__list" role="menu" hidden>

@@ -64,6 +64,7 @@ Module khác móc vào đây để thêm hành vi — đổi tên là gãy im l�
 | `thean_legacy_meta_keys` | order-legacy-meta-sync.php |
 | `thean_ops_excluded_statuses` | order-ops-step.php |
 | `thean_order_issue_types` | order-issues.php |
+| `thean_order_portal_bulk_tools` | order-universal-search.php |
 | `thean_ous_status_groups` | order-universal-search.php |
 | `woocommerce_admin_order_actions` | order-universal-search.php |
 | `woocommerce_order_tracking_form` | order-tracking.php |

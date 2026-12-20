@@ -4,7 +4,7 @@
 
 > Adapter ngoài theme: MCP liên site (mcp-site-link), hóa đơn eim (shipper / mã vận đơn / meta xuất kho), GHTK.
 
-6 file · ~700 dòng · 26 hàm (88% có docblock)
+6 file · ~800 dòng · 29 hàm (90% có docblock)
 
 [← Mục lục bản đồ code](README.md)
 
@@ -12,6 +12,7 @@
 
 | Loại | Tên | File |
 |---|---|---|
+| AJAX | `hithean_ghtk_portal_bulk` | ghtk-daily-sync.php |
 | AJAX công khai | `update_shipping_status` | ghtk-daily-sync.php |
 | REST | `ivar-recruit/v1/refresh` | ivar-recruitment.php |
 | cron | `hithean_ghtk_sync_tick` | ghtk-daily-sync.php |
@@ -20,7 +21,7 @@
 
 ## Hook khu này lắng nghe
 
-`cron_schedules` · `devvn_ghtk_create_order_products` · `devvn_ghtk_shipping_methob` · `eim_export_meta_map` · `eim_order_shipper_label` · `eim_order_shipper_tracking_code` · `erp_mesh_activity_hooks` · `erp_mesh_order_export_confirmed` · `hithean_ghtk_sync_tick` · `hithean_recruit_refresh` · `init` ×2 · `rest_api_init` · `woocommerce_before_order_object_save`
+`cron_schedules` · `devvn_ghtk_create_order_products` · `devvn_ghtk_shipping_methob` · `eim_export_meta_map` · `eim_order_shipper_label` · `eim_order_shipper_tracking_code` · `erp_mesh_activity_hooks` · `erp_mesh_order_export_confirmed` · `hithean_ghtk_sync_tick` · `hithean_recruit_refresh` · `init` ×2 · `rest_api_init` · `thean_order_portal_bulk_tools` · `woocommerce_before_order_object_save`
 
 ## File
 
@@ -48,7 +49,7 @@ Hithean policy for the mcp-site-link plugin. Group, peers and transport are conf
 | `hithean_ghtk_sync_validate(array $data, string $label, string $partner)` | Chuẩn hóa và xác thực GET; modified rỗng được giữ là chưa biết, không bịa thời điểm. |
 | `hithean_ghtk_sync_fetch(string $label, string $partner)` | Lấy trạng thái bằng GET có timeout/TLS, dùng token và sandbox từ API cấu hình DevVN. |
 | `hithean_ghtk_sync_save_run(array $run)` | Lưu tiến độ hữu hạn của đúng một lượt chạy; mọi nơi gọi nằm trong khóa MySQL. |
-| `hithean_ghtk_sync_start(bool $dry = true)` | Bắt đầu lượt dưới khóa; không thay lượt đang chạy hoặc kích hoạt ghi khi cấu hình tắt. |
+| `hithean_ghtk_sync_start(bool $dry = true, bool $manual = false)` | Bắt đầu lượt dưới khóa; không thay lượt đang chạy hoặc kích hoạt ghi khi cấu hình tắt. |
 | `hithean_ghtk_sync_scan(array &$run)` | Quét keyset ổn định trên bảng WooCommerce, rồi đọc domain qua WC CRUD theo lô. |
 | `hithean_ghtk_sync_result(int $id, string $state, string $message, array $fields = [])` | Ghi kết quả có kiểm tra lỗi; thông điệp được module tạo, không chứa phản hồi API/PII. |
 | `hithean_ghtk_sync_process(array $job, array $run)` | Xử lý một đơn qua cùng pipeline cho chạy thử/chạy tay/lịch; luôn đọc lại trước khi ghi. |
@@ -57,6 +58,9 @@ Hithean policy for the mcp-site-link plugin. Group, peers and transport are conf
 | `hithean_ghtk_sync_control(string $op)` | Áp lệnh vận hành dưới khóa, không chạy API nặng trong request giao diện. |
 | `hithean_ghtk_sync_settings_section()` | Hiển thị cài đặt/tiến độ trên ERP frontend; form có nonce và chỉ dành cho admin. |
 | `hithean_ghtk_sync_webhook_guard($order)` | Chặn webhook đến muộn kéo lùi đơn đã chốt hoặc ghi đè luồng nhân sự/hoàn. |
+| `hithean_ghtk_sync_can_run()` | Quyền thay trạng thái hàng loạt dùng đúng danh sách người được phép của luồng đơn. |
+| `hithean_ghtk_sync_portal_ajax()` | Endpoint điều khiển chỉ tạo lượt; kiểm tra trạng thái không thực thi job/API. |
+| `hithean_ghtk_sync_portal_button()` | Nút đồng bộ tất cả đơn GHTK đủ điều kiện trên portal, không phụ thuộc lịch ngày. |
 
 ### `integrations/ivar-recruitment.php`
 

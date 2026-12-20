@@ -1,0 +1,23 @@
+const assert=require('node:assert/strict');
+const {execFileSync}=require('node:child_process');
+const {JSDOM}=require('jsdom');
+(async()=>{
+ const html=execFileSync('php',[__dirname+'/fixtures/ghtk-portal.php'],{encoding:'utf8'});
+ const dom=new JSDOM(html,{runScripts:'outside-only',url:'https://example.test/quan-ly-don/'}),w=dom.window,d=w.document;
+ w.HTMLDialogElement.prototype.showModal=function(){this.open=true};
+ w.HTMLDialogElement.prototype.close=function(){this.open=false;this.dispatchEvent(new w.Event('close'))};
+ const calls=[];let fail=false;
+ w.fetch=async(url,args)=>{const op=args.body.get('op');calls.push(op);assert.equal(args.body.get('nonce'),'test-nonce');return {json:async()=>fail?{success:false,data:{message:'Không có quyền'}}:{success:true,data:{state:op==='start'?'running':'idle',counts:{synced:2},daily:false}}}};
+ w.eval(d.querySelector('script').textContent);
+ const tick=()=>new Promise(r=>setTimeout(r,0));
+ d.querySelector('[data-ghtk-bulk-open]').click();await tick();
+ assert(d.querySelector('dialog').open);assert.deepEqual(calls,['status']);
+ d.querySelector('[data-ghtk-bulk-start]').click();await tick();
+ assert.deepEqual(calls,['status','start']);assert(d.querySelector('[data-ghtk-bulk-start]').disabled);
+ assert(d.querySelector('[role="status"]').textContent.includes('Đang xử lý nền'));
+ d.querySelector('[data-ghtk-bulk-close]').click();assert(!d.querySelector('dialog').open);
+ fail=true;d.querySelector('[data-ghtk-bulk-open]').click();await tick();
+ assert.equal(d.querySelector('[role="status"]').textContent,'Không có quyền');
+ d.querySelector('[data-ghtk-bulk-close]').click();dom.window.close();
+ console.log('PASS: portal bulk confirmation, status polling, explicit start, close and server errors');
+})().catch(e=>{console.error(e);process.exit(1)});

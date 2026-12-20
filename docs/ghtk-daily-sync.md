@@ -61,3 +61,9 @@ Chạy lại sau khi đã đổi trạng thái nhưng chưa ghi log không đổ
 ## Chế độ bật khi cần — 20/12/2026
 
 Theo đính chính cuối cùng của người dùng, Hithean giữ bật đồng bộ 06:00 và có lịch `hithean_ghtk_sync_tick`; lịch sử lượt đã xử lý được giữ nguyên. Theanmarket nhận cùng runtime, mặc định tắt và chưa chạy cập nhật đơn thật. Khi cần, vào tab Đồng bộ GHTK, chạy thử chỉ đọc, xác nhận và bật; tắt sẽ dừng lượt ghi, gỡ lịch polling. Dry-run chỉ được chạy khi người dùng chủ động yêu cầu, không tự tạo từ cấu hình tắt. Cron hệ thống chung của WordPress vẫn phục vụ các module khác. Xem [kế hoạch dùng chung](../plans/ghtk-shared-disabled.md).
+
+## Đồng bộ thủ công trên /quan-ly-don
+
+Nút **Đồng bộ GHTK** hiện cho người có quyền quản lý WooCommerce và quyền đổi trạng thái theo cấu hình hiện có. Bấm nút → xem phạm vi → Bắt đầu đồng bộ. Tác vụ kiểm tra toàn bộ đơn GHTK đủ điều kiện, không giới hạn các dòng đang hiển thị; modal báo tiến độ, lỗi và số cần kiểm tra. Đóng modal không dừng worker; mở lại để xem tiếp. Dùng cùng pipeline/queue của lịch ngày. AJAX `hithean_ghtk_portal_bulk` luôn nạp qua general loader, nonce riêng và kiểm quyền máy chủ.
+
+Đồng bộ thủ công bật ở cả hai site, độc lập option lịch `enabled`: Hithean lịch bật, Theanmarket lịch tắt. Lượt manual được lưu trên run hiện hữu và tự có lịch worker đến khi xong; không bật lịch ngày. Không chạy cập nhật đơn thật trong lần thêm nút này. Tài liệu ghi “tắt tính năng” ở các mốc triển khai cũ được hiểu là tắt lịch ngày; chạy thủ công hiện không bị khóa bởi công tắc đó.

@@ -196,3 +196,16 @@ if (is_file($peer.'/custom-functions/integrations/ghtk-daily-sync.php')) {
     check(file_get_contents($peer.'/custom-functions/integrations/ghtk-daily-sync.php')===file_get_contents(__DIR__.'/../custom-functions/integrations/ghtk-daily-sync.php'),'shared implementation must stay byte identical');
 }
 echo "PASS: $n total checks including disabled defaults and shared source parity.\n";
+
+function current_user_can($cap) { return $GLOBALS['allowed'] ?? false; }
+function thean_can_change_any_status() { return $GLOBALS['allowed'] ?? false; }
+$config=['enabled'=>false,'hour'=>6]; $allowed=false;
+check(hithean_ghtk_sync_start(false,true)->get_error_code()==='forbidden','manual bulk requires status permission');
+$fake_run=['state'=>'running','dry'=>false,'manual'=>true];$scheduled=false;hithean_ghtk_sync_schedule();
+check($scheduled>time(),'manual live run is scheduled independently of daily opt in');
+$stored=new WC_Order();$http=['code'=>200,'body'=>json_encode(response()),'headers'=>[]];$job=['id'=>1,'order_id'=>42,'attempts'=>0];
+hithean_ghtk_sync_process($job,['dry'=>false,'manual'=>true]);
+check(end($wpdb->updates)['state']==='synced','manual job may update while daily schedule is off');
+check(hithean_ghtk_sync_config()['enabled']===false,'manual execution does not enable daily schedule');
+check(isset($hooks['wp_ajax_hithean_ghtk_portal_bulk'],$hooks['thean_order_portal_bulk_tools']),'portal endpoint and button hooks are registered');
+echo "PASS: $n total checks including manual bulk synchronization.\n";
