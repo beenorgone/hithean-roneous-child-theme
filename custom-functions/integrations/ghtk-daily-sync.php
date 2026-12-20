@@ -532,15 +532,59 @@ function hithean_ghtk_sync_portal_button(): void
 {
     if (!function_exists('thean_order_portal_is_route') || !thean_order_portal_is_route() || !hithean_ghtk_sync_can_run()) return;
     ?>
-    <button type="button" class="thean-ous-bar__board" data-ghtk-bulk-open>🚚 Đồng bộ GHTK</button>
-    <dialog data-ghtk-bulk-dialog aria-label="Đồng bộ GHTK hàng loạt" style="max-width:560px;border:0;border-radius:12px;padding:24px">
-        <h3>Đồng bộ GHTK hàng loạt</h3>
-        <p>Kiểm tra tất cả đơn GHTK còn cần theo dõi và cập nhật theo mapping hiện tại, không chỉ những đơn đang hiển thị. Giữ nguyên luồng COD, hoàn kho và khóa đơn cũ.</p>
-        <p>Đồng bộ thủ công không bật lịch hằng ngày.</p>
-        <p data-ghtk-bulk-status role="status" aria-live="polite"></p>
-        <button type="button" class="thean-ous-bar__board" data-ghtk-bulk-start>Bắt đầu đồng bộ</button>
-        <button type="button" data-ghtk-bulk-refresh>Làm mới tiến độ</button>
-        <button type="button" data-ghtk-bulk-close>Đóng</button>
+    <style>
+    .ghtk-bulk-trigger{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:36px;padding:7px 12px;border:1px solid var(--ous-border,#b9cdf0);border-radius:8px;background:#fff;color:var(--ous-primary,#0047ba);font:inherit;font-size:13px;font-weight:600;line-height:1.4;white-space:nowrap;cursor:pointer}
+    .ghtk-bulk-trigger:hover{background:var(--ous-primary-light,#e8f0ff)}
+    dialog.ghtk-bulk{box-sizing:border-box;width:min(560px,calc(100vw - 24px));max-height:calc(100dvh - 32px);margin:auto;padding:0;border:1px solid #d6dfeb;border-radius:16px;background:#fff;color:#1e293b;box-shadow:0 18px 60px #001f3f40;font:14px/1.5 "Be Vietnam",system-ui,-apple-system,sans-serif;overflow:auto;white-space:normal;text-align:left}
+    .ghtk-bulk::backdrop{background:#001f3f88}
+    .ghtk-bulk *{box-sizing:border-box}
+    .ghtk-bulk__head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 20px;border-bottom:1px solid #e2e8f0}
+    .ghtk-bulk .ghtk-bulk__title{margin:0;font:600 18px/1.4 "Be Vietnam",system-ui,sans-serif;color:#1e293b;letter-spacing:0;text-transform:none}
+    .ghtk-bulk__body{padding:16px 20px}
+    .ghtk-bulk .ghtk-bulk__intro{margin:0 0 12px;color:#475569;font-size:14px;line-height:1.6}
+    .ghtk-bulk .ghtk-bulk__hint{margin:12px 0 0;color:#64748b;font-size:12px;line-height:1.5}
+    .ghtk-bulk__status{margin:0;padding:12px;border:1px solid #b9cdf0;border-radius:8px;background:#f3f7ff;color:#003a99;overflow-wrap:anywhere;min-height:46px}
+    .ghtk-bulk[data-state="error"] .ghtk-bulk__status{border-color:#efb9b9;background:#fff1f2;color:#9f1239}
+    .ghtk-bulk__stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0 0}
+    .ghtk-bulk__stats>div{padding:10px 12px;border:1px solid #e2e8f0;border-radius:10px;background:#f8fafc}
+    .ghtk-bulk__stats dt{margin:0;color:#64748b;font-size:12px;font-weight:400;line-height:1.5}
+    .ghtk-bulk__stats dd{margin:3px 0 0;color:#1e293b;font-size:20px;font-weight:600;line-height:1.3;font-variant-numeric:tabular-nums}
+    .ghtk-bulk__stats .is-success dd{color:#167344}.ghtk-bulk__stats .is-review dd{color:#975a16}.ghtk-bulk__stats .is-error dd{color:#b42318}
+    .ghtk-bulk__actions{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap;padding:14px 20px;border-top:1px solid #e2e8f0;background:#f8fafc}
+    .ghtk-bulk .ghtk-bulk__btn{display:inline-flex;align-items:center;justify-content:center;min-height:40px;margin:0;padding:9px 14px;border:1px solid #b9cdf0;border-radius:8px;background:#fff;color:#0047ba;font:600 13px/1.4 "Be Vietnam",system-ui,sans-serif;text-transform:none;letter-spacing:0;box-shadow:none;cursor:pointer}
+    .ghtk-bulk .ghtk-bulk__btn:hover{background:#e8f0ff}
+    .ghtk-bulk .ghtk-bulk__btn--primary{border-color:#0047ba;background:#0047ba;color:#fff}
+    .ghtk-bulk .ghtk-bulk__btn--primary:hover{background:#003a99}
+    .ghtk-bulk .ghtk-bulk__btn--quiet{border-color:transparent;background:transparent;color:#475569}
+    .ghtk-bulk .ghtk-bulk__btn--icon{width:36px;min-height:36px;padding:0;font-size:24px;font-weight:400;flex-shrink:0}
+    .ghtk-bulk .ghtk-bulk__btn:disabled{opacity:.5;cursor:not-allowed}
+    .ghtk-bulk .ghtk-bulk__btn:focus-visible,.ghtk-bulk-trigger:focus-visible{outline:3px solid #80b0ff;outline-offset:2px}
+    @media(max-width:480px){.ghtk-bulk__head{padding:14px 16px}.ghtk-bulk__body{padding:14px 16px}.ghtk-bulk__stats{grid-template-columns:repeat(2,minmax(0,1fr))}.ghtk-bulk__actions{padding:12px 16px;display:grid;grid-template-columns:1fr 1fr}.ghtk-bulk__actions .ghtk-bulk__btn--primary{grid-column:1/-1;grid-row:1}.ghtk-bulk .ghtk-bulk__title{font-size:17px}}
+    </style>
+    <button type="button" class="ghtk-bulk-trigger" data-ghtk-bulk-open><span aria-hidden="true">🚚</span> Đồng bộ GHTK</button>
+    <dialog class="ghtk-bulk" data-ghtk-bulk-dialog aria-labelledby="ghtk-bulk-title">
+        <header class="ghtk-bulk__head">
+            <h2 id="ghtk-bulk-title" class="ghtk-bulk__title">Đồng bộ GHTK hàng loạt</h2>
+            <button type="button" class="ghtk-bulk__btn ghtk-bulk__btn--quiet ghtk-bulk__btn--icon" data-ghtk-bulk-close aria-label="Đóng cửa sổ đồng bộ">×</button>
+        </header>
+        <div class="ghtk-bulk__body">
+            <p class="ghtk-bulk__intro">Kiểm tra tất cả đơn GHTK còn cần theo dõi, không chỉ các đơn đang hiển thị. Trạng thái được cập nhật theo cấu hình hiện tại; giữ nguyên luồng COD, hoàn kho và khóa đơn cũ.</p>
+            <p class="ghtk-bulk__status" data-ghtk-bulk-status role="status" aria-live="polite">Đang tải tiến độ…</p>
+            <dl class="ghtk-bulk__stats" aria-label="Kết quả đồng bộ">
+                <div class="is-success"><dt>Đã cập nhật</dt><dd data-ghtk-count="synced">—</dd></div>
+                <div><dt>Không đổi</dt><dd data-ghtk-count="unchanged">—</dd></div>
+                <div><dt>Còn chờ</dt><dd data-ghtk-count="pending">—</dd></div>
+                <div class="is-review"><dt>Cần kiểm tra</dt><dd data-ghtk-count="review">—</dd></div>
+                <div class="is-error"><dt>Lỗi</dt><dd data-ghtk-count="error">—</dd></div>
+                <div><dt>Bỏ qua</dt><dd data-ghtk-count="skipped">—</dd></div>
+            </dl>
+            <p class="ghtk-bulk__hint">Có thể đóng cửa sổ trong khi xử lý. Đồng bộ thủ công không bật lịch hằng ngày.</p>
+        </div>
+        <footer class="ghtk-bulk__actions">
+            <button type="button" class="ghtk-bulk__btn ghtk-bulk__btn--quiet" data-ghtk-bulk-close>Đóng</button>
+            <button type="button" class="ghtk-bulk__btn" data-ghtk-bulk-refresh>Làm mới tiến độ</button>
+            <button type="button" class="ghtk-bulk__btn ghtk-bulk__btn--primary" data-ghtk-bulk-start>Bắt đầu đồng bộ</button>
+        </footer>
     </dialog>
     <script>
     (() => {
@@ -561,17 +605,22 @@ function hithean_ghtk_sync_portal_button(): void
                 if (!result.success) throw new Error(result.data?.message || 'Không thể đồng bộ.');
                 const data = result.data, c = data.counts;
                 const running = data.state === 'running';
+                dialog.dataset.state = data.state;
+                dialog.querySelectorAll('[data-ghtk-count]').forEach(el => {
+                    const key = el.dataset.ghtkCount;
+                    el.textContent = key === 'pending' ? (c.pending||0)+(c.retry||0)+(c.checking||0) : (c[key]||0);
+                });
                 status.textContent = (running ? 'Đang xử lý nền, có thể đóng cửa sổ. ' : 'Trạng thái: ' + ({idle:'Chưa chạy',done:'Đã xong',partial:'Xong, có lỗi',error:'Lỗi',stopped:'Đã dừng'}[data.state] || data.state) + '. ')
-                    + `Đã cập nhật: ${c.synced||0}; không đổi: ${c.unchanged||0}; cần kiểm tra: ${c.review||0}; lỗi: ${c.error||0}; còn chờ: ${(c.pending||0)+(c.retry||0)+(c.checking||0)}. ` + (data.message || '');
+                    + (data.message || '');
                 start.disabled = running;
                 if (running && dialog.open) timer = setTimeout(() => request('status'), 8000);
-            } catch (e) { status.textContent = e.message; start.disabled = false; }
+            } catch (e) { dialog.dataset.state = 'error'; status.textContent = e.message; start.disabled = false; }
             finally { busy = false; }
         }
         document.querySelector('[data-ghtk-bulk-open]').addEventListener('click', () => { dialog.showModal(); request('status'); });
         start.addEventListener('click', () => request('start'));
         dialog.querySelector('[data-ghtk-bulk-refresh]').addEventListener('click', () => request('status'));
-        dialog.querySelector('[data-ghtk-bulk-close]').addEventListener('click', () => dialog.close());
+        dialog.querySelectorAll('[data-ghtk-bulk-close]').forEach(button => button.addEventListener('click', () => dialog.close()));
         dialog.addEventListener('close', () => clearTimeout(timer));
     })();
     </script>

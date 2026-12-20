@@ -67,3 +67,7 @@ Theo đính chính cuối cùng của người dùng, Hithean giữ bật đồn
 Nút **Đồng bộ GHTK** hiện cho người có quyền quản lý WooCommerce và quyền đổi trạng thái theo cấu hình hiện có. Bấm nút → xem phạm vi → Bắt đầu đồng bộ. Tác vụ kiểm tra toàn bộ đơn GHTK đủ điều kiện, không giới hạn các dòng đang hiển thị; modal báo tiến độ, lỗi và số cần kiểm tra. Đóng modal không dừng worker; mở lại để xem tiếp. Dùng cùng pipeline/queue của lịch ngày. AJAX `hithean_ghtk_portal_bulk` luôn nạp qua general loader, nonce riêng và kiểm quyền máy chủ.
 
 Đồng bộ thủ công bật ở cả hai site, độc lập option lịch `enabled`: Hithean lịch bật, Theanmarket lịch tắt. Lượt manual được lưu trên run hiện hữu và tự có lịch worker đến khi xong; không bật lịch ngày. Không chạy cập nhật đơn thật trong lần thêm nút này. Tài liệu ghi “tắt tính năng” ở các mốc triển khai cũ được hiểu là tắt lịch ngày; chạy thủ công hiện không bị khóa bởi công tắc đó.
+
+### Giao diện cửa sổ đồng bộ
+
+Nút mở, header/nút đóng, footer và các nút hành động dùng kiểu Material riêng của portal, CSS giới hạn trong `.ghtk-bulk`/`.ghtk-bulk-trigger`. Cửa sổ có backdrop, chiều cao cuộn giới hạn, focus rõ và lưới số liệu 3 cột desktop / 2 cột mobile. Trạng thái và lỗi hiển thị riêng; các số liệu cập nhật qua textContent. Không đổi API, quyền, phạm vi đơn hoặc cấu hình lịch.

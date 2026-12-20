@@ -4,7 +4,7 @@
 
 > Adapter ngoài theme: MCP liên site (mcp-site-link), hóa đơn eim (shipper / mã vận đơn / meta xuất kho), GHTK.
 
-6 file · ~800 dòng · 29 hàm (90% có docblock)
+6 file · ~900 dòng · 29 hàm (90% có docblock)
 
 [← Mục lục bản đồ code](README.md)
 
