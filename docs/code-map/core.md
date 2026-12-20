@@ -4,7 +4,7 @@
 
 > Hạ tầng theme: module loader (what-loads-when), nạp theo màn admin, template router, enqueue, guard upload/file/CSP, AI settings/providers, địa chỉ VN, thông tin công ty, admin chrome.
 
-23 file · ~5.000 dòng · 159 hàm (44% có docblock)
+23 file · ~5.100 dòng · 159 hàm (44% có docblock)
 
 [← Mục lục bản đồ code](README.md)
 

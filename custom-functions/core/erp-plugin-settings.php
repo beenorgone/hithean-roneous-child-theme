@@ -37,6 +37,15 @@ function erp_plugin_settings_entries(): array
             }
         }
     }
+    // Optional plugins declare their own card metadata alongside their screen renderer.
+    foreach ($pages as $page => $screen) {
+        $card = $screen['plugin_settings'] ?? null;
+        if (!is_array($card) || empty($card['code']) || empty($card['label']) || empty($card['link_label'])
+            || !current_user_can($screen['capability'])) continue;
+        $code = (string) $card['code'];
+        if (!isset($entries[$code])) $entries[$code] = ['label' => (string) $card['label'], 'links' => []];
+        $entries[$code]['links'][(string) $card['link_label']] = add_query_arg(['erp_settings' => '1', 'page' => $page], home_url('/'));
+    }
     // The EIM hub already owns its frontend accounting application.
     if (function_exists('eim_get_mode') && eim_get_mode() !== 'satellite'
         && function_exists('eim_app_home') && function_exists('eim_user_can') && eim_user_can('eim_manage_connections')) {
