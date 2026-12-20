@@ -32,7 +32,7 @@ Hithean policy for the mcp-site-link plugin. Group, peers and transport are conf
 
 ### `integrations/ghtk-daily-sync.php`
 
-Đối chiếu GHTK hằng ngày, dùng cấu hình và bộ ánh xạ công khai của DevVN. Hàng đợi/kết quả theo đơn nằm trong bảng riêng (UTC epoch, giữ 90 ngày). Option chỉ giữ cấu hình và một…
+Đối chiếu GHTK hằng ngày, dùng cấu hình và bộ ánh xạ công khai của DevVN. GIỐNG HỆT Hithean ↔ Theanmarket; sửa bản gốc Hithean rồi chạy tools/ghtk-sync.php. Giữ tên hithean_* để…
 
 | Hàm | Mô tả |
 |---|---|

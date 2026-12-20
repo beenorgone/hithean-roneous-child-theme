@@ -1,6 +1,8 @@
 <?php
 /**
  * Đối chiếu GHTK hằng ngày, dùng cấu hình và bộ ánh xạ công khai của DevVN.
+ * GIỐNG HỆT Hithean ↔ Theanmarket; sửa bản gốc Hithean rồi chạy tools/ghtk-sync.php.
+ * Giữ tên hithean_* để tương thích dữ liệu/lịch cũ; mỗi site có DB/options riêng.
  * Hàng đợi/kết quả theo đơn nằm trong bảng riêng (UTC epoch, giữ 90 ngày).
  * Option chỉ giữ cấu hình và một con trỏ lượt chạy, không chứa hàng đợi/lịch sử.
  */
@@ -177,12 +179,13 @@ function hithean_ghtk_sync_save_run(array $run): void
 function hithean_ghtk_sync_start(bool $dry = true)
 {
     global $wpdb;
+    if (!$dry && !hithean_ghtk_sync_config()['enabled']) return new WP_Error('disabled', 'Hãy bật đồng bộ trước khi chạy ghi.');
     if (!hithean_ghtk_sync_lock()) return new WP_Error('busy', 'Đang có tiến trình GHTK khác; thử lại sau.');
     try {
         $previous = (array) get_option('hithean_ghtk_sync_run', []);
         if (($previous['state'] ?? '') === 'running') return new WP_Error('busy', 'Lượt trước đang chạy; xem tiến độ bên dưới.');
-        if (!hithean_ghtk_sync_ready() || !hithean_ghtk_sync_install()) return new WP_Error('config', 'Plugin GHTK hoặc bảng hàng đợi chưa sẵn sàng.');
         if (!$dry && !hithean_ghtk_sync_config()['enabled']) return new WP_Error('disabled', 'Hãy bật đồng bộ trước khi chạy ghi.');
+        if (!hithean_ghtk_sync_ready() || !hithean_ghtk_sync_install()) return new WP_Error('config', 'Plugin GHTK hoặc bảng hàng đợi chưa sẵn sàng.');
         $t = thean_ops_step_tables();
         $max = (int) $wpdb->get_var("SELECT {$t['id']} FROM {$t['orders']} WHERE {$t['type']} = 'shop_order' ORDER BY {$t['id']} DESC LIMIT 1");
         if ($wpdb->last_error) return new WP_Error('database', 'Không đọc được danh sách đơn.');
@@ -337,7 +340,8 @@ function hithean_ghtk_sync_tick(): void
 function hithean_ghtk_sync_schedule(): void
 {
     $run = (array) get_option('hithean_ghtk_sync_run', []);
-    if (hithean_ghtk_sync_config()['enabled'] || ($run['state'] ?? '') === 'running') {
+    $manual_preview = ($run['state'] ?? '') === 'running' && !empty($run['dry']);
+    if (hithean_ghtk_sync_config()['enabled'] || $manual_preview) {
         if (!wp_next_scheduled(HITHEAN_GHTK_SYNC_HOOK)) wp_schedule_event(time() + 30, 'hithean_ghtk_5min', HITHEAN_GHTK_SYNC_HOOK);
     } else wp_clear_scheduled_hook(HITHEAN_GHTK_SYNC_HOOK);
 }

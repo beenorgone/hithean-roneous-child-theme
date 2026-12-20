@@ -21,7 +21,10 @@ class WC_Order {
     function get_meta($key, $single=true) { return $this->meta[$key] ?? ''; }
 }
 function thean_order_is_old($o) { return $o->old; }
-function thean_issue_field_values($o,$field) { return (array) ($o->get_meta('order_shipper') ?: []); }
+function thean_issue_field_values($o,$field) {
+    foreach (thean_issue_site_fields()[$field] as $key) if ($o->get_meta($key)) return (array) $o->get_meta($key);
+    return [];
+}
 function thean_order_is_internal($o) { return $o->get_meta('_eim_internal') === '1'; }
 function thean_ops_excluded_statuses() { return ['completed','cancelled','failed','refunded','chua-ghi-nhan','da-ghi-nhan']; }
 function thean_ops_order_cache_bust(array $ids) {}
@@ -43,7 +46,11 @@ $plugin = new TestPlugin();
 function devvn_ghtk() { return $GLOBALS['plugin']; }
 function ghtk_api() { return $GLOBALS['plugin']; }
 $config = ['enabled'=>true,'hour'=>6];
-function get_option($key, $default=false) { return $key === 'hithean_ghtk_sync_config' ? $GLOBALS['config'] : $default; }
+function get_option($key, $default=false) {
+    if ($key === 'hithean_ghtk_sync_config') return $GLOBALS['config'] ?? $default;
+    if ($key === 'hithean_ghtk_sync_run') return $GLOBALS['fake_run'] ?? $default;
+    return $default;
+}
 class TestDB {
     public $updates = [];
     function update($table, $data, $where) { $this->updates[]=$data; return 1; }
@@ -62,6 +69,7 @@ function wp_remote_get($url, $args) {
 function wp_remote_retrieve_response_code($r) { return $r['code']; }
 function wp_remote_retrieve_body($r) { return $r['body']; }
 function wp_remote_retrieve_header($r,$k) { return $r['headers'][$k] ?? ''; }
+require __DIR__ . '/../custom-functions/woocommerce/orders/order-issues-site.php';
 require __DIR__ . '/../custom-functions/integrations/ghtk-daily-sync.php';
 $n=0;
 function check($v,$msg) { $GLOBALS['n']++; if (!$v) throw new RuntimeException($msg); }
@@ -121,7 +129,7 @@ $stored->old=true; check(!hithean_ghtk_sync_eligible($stored),'old orders exclud
 $stored->meta['_spx_date']='2026-01-01'; check(!hithean_ghtk_sync_eligible($stored),'Shopee aggregate excluded'); unset($stored->meta['_spx_date']);
 $stored->meta['_eim_internal']='1'; check(!hithean_ghtk_sync_eligible($stored),'internal orders excluded');
 $loader=file_get_contents(__DIR__.'/../custom-functions/core/module-loader.php');
-check(str_contains($loader,"'custom-functions/integrations/ghtk-daily-sync.php'"),'cron/webhook code is always loaded');
+check(str_contains($loader,"'custom-functions/integrations/ghtk-daily-sync.php'") || str_contains($loader,"'integrations/ghtk-daily-sync.php'"),'cron/webhook code is always loaded');
 check(isset($hooks[HITHEAN_GHTK_SYNC_HOOK],$hooks['wp_ajax_nopriv_update_shipping_status']),'worker and webhook share an explicit bootstrap');
 echo "PASS: $n GHTK synchronization checks.\n";
 // Guard thực chỉ áp dụng trong webhook đã vào pipeline plugin, không đổi thao tác tay.
@@ -161,6 +169,30 @@ function update_option($key,$value,...$args) { $GLOBALS['saved_run']=$value; ret
 $stored->meta=[]; $scan=['id'=>'test','scan_done'=>false,'cursor'=>0,'max'=>100];
 hithean_ghtk_sync_scan($scan);
 check($scan['cursor']===42 && $scan['scan_done'],'keyset scan passes exact IDs to WC then advances checkpoint');
-$stored->meta=['_ghtk_ordercode'=>'S123.AB.456','order_shipper'=>['ahamove']];
+$stored->meta=['_ghtk_ordercode'=>'S123.AB.456',thean_issue_site_fields()['shipper'][0]=>['ahamove']];
 check(!hithean_ghtk_sync_eligible($stored),'explicit replacement carrier excludes stale GHTK label');
 echo "PASS: $n total checks.\n";
+
+// Mặc định tắt phải chặn cả đường gọi trực tiếp, không chỉ ẩn nút.
+function wp_next_scheduled($hook) { return $GLOBALS['scheduled'] ?? false; }
+function wp_schedule_event($time,$recurrence,$hook) { $GLOBALS['scheduled']=$time; }
+function wp_clear_scheduled_hook($hook) { $GLOBALS['scheduled']=false; }
+unset($GLOBALS['config']);
+check(hithean_ghtk_sync_config()['enabled']===false,'fresh site defaults to disabled');
+check(hithean_ghtk_sync_start(false)->get_error_code()==='disabled','disabled manual write stops before DB/plugin work');
+$fake_run=[]; $updates=count($wpdb->updates);
+hithean_ghtk_sync_tick();
+check(count($wpdb->updates)===$updates,'disabled worker performs no shipment work');
+$scheduled=123; hithean_ghtk_sync_schedule();
+check($scheduled===false,'disabled configuration clears scheduled polling');
+$fake_run=['state'=>'running','dry'=>false]; $scheduled=123; hithean_ghtk_sync_schedule();
+check($scheduled===false,'stale live run does not restart polling while disabled');
+$fake_run=['state'=>'running','dry'=>true]; hithean_ghtk_sync_schedule();
+check($scheduled>time(),'explicit manual preview may run without enabling writes');
+$fake_run=[]; $config=['enabled'=>true,'hour'=>6]; $scheduled=false; hithean_ghtk_sync_schedule();
+check($scheduled>time(),'explicit opt in registers polling');
+$peer=dirname(__DIR__,2).'/'.(basename(dirname(__DIR__))==='hithean-roneous-child-theme'?'theanmarket-wr-nitro-child-theme':'hithean-roneous-child-theme');
+if (is_file($peer.'/custom-functions/integrations/ghtk-daily-sync.php')) {
+    check(file_get_contents($peer.'/custom-functions/integrations/ghtk-daily-sync.php')===file_get_contents(__DIR__.'/../custom-functions/integrations/ghtk-daily-sync.php'),'shared implementation must stay byte identical');
+}
+echo "PASS: $n total checks including disabled defaults and shared source parity.\n";

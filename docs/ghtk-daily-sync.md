@@ -2,6 +2,8 @@
 
 Module: `custom-functions/integrations/ghtk-daily-sync.php`, nạp mọi request qua `$general_includes` để có cron, khóa webhook và renderer cài đặt.
 
+Runtime/test giống hệt Theanmarket; bản gốc Hithean, đồng bộ bằng `php tools/ghtk-sync.php`, kiểm bằng `--check`. Giữ namespace `hithean_*` để tương thích bản cũ; dữ liệu/config riêng trong DB từng site. Adapter shipper do site sở hữu.
+
 ## Vận hành
 
 Mở **Cài đặt ERP → Xử lý đơn → Đồng bộ GHTK** (`/?erp_settings=1&page=theme-erp-settings&tab=xu-ly-don&subtab=ghtk`). Chọn **Chạy thử chỉ đọc**, xem Dự kiến đổi / Cần kiểm tra / Lỗi rồi bật tự động, xác nhận tác động và lưu. Mặc định tính năng tắt, giờ chạy 06:00 theo múi giờ WordPress. Có Chạy ngay, Dừng lượt, Tiếp tục / thử lại lỗi, bộ lọc kết quả và phân trang 50 dòng. Tải lại trang để xem tiến độ; đổi tab dùng workspace AJAX có sẵn.
@@ -55,3 +57,7 @@ Chạy lại sau khi đã đổi trạng thái nhưng chưa ghi log không đổ
 - Đã bật giờ 06:00 theo site timezone +07:00; cron user trên VPS1 gọi riêng Hithean mỗi 5 phút thay vì 30 phút. Có bản sao crontab trước thay đổi trên VPS. Các dòng cron website khác giữ nguyên.
 - Renderer cài đặt chạy trên WordPress thật: có nonce/controls/table/filter, không hiện token; người không có quyền bị từ chối. HTTPS trang chủ trả 200. Chưa nghiệm thu tương tác bằng trình duyệt đăng nhập và chưa thể xác nhận lượt tự động ngày tiếp theo trong phiên triển khai này.
 - 45 kiểm tra GHTK, lint các file PHP thay đổi và kiểm thử điều hướng settings đạt. Bộ test chung với jsdom/jquery thật còn lỗi ANC `4 !== 2` tại `tests/anc-landing-ui.cjs:119`; đã tái hiện cùng môi trường trên worktree HEAD gốc trước thay đổi. Không sửa landing trong tính năng GHTK.
+
+## Chế độ bật khi cần — 20/12/2026
+
+Theo đính chính cuối cùng của người dùng, Hithean giữ bật đồng bộ 06:00 và có lịch `hithean_ghtk_sync_tick`; lịch sử lượt đã xử lý được giữ nguyên. Theanmarket nhận cùng runtime, mặc định tắt và chưa chạy cập nhật đơn thật. Khi cần, vào tab Đồng bộ GHTK, chạy thử chỉ đọc, xác nhận và bật; tắt sẽ dừng lượt ghi, gỡ lịch polling. Dry-run chỉ được chạy khi người dùng chủ động yêu cầu, không tự tạo từ cấu hình tắt. Cron hệ thống chung của WordPress vẫn phục vụ các module khác. Xem [kế hoạch dùng chung](../plans/ghtk-shared-disabled.md).
