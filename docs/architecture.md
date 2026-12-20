@@ -1,7 +1,7 @@
 ---
 audience: dev
 owner: người phụ trách kỹ thuật theme
-reviewed: 2026-12-15
+reviewed: 2026-12-20
 applies_to: [custom-functions/bootstrap.php, functions.php, custom-functions/core/module-loader.php, custom-functions/core/admin.php, custom-functions/core/template-router.php]
 ---
 

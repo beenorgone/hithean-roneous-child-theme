@@ -85,14 +85,14 @@ check(is_wp_error(hithean_ghtk_sync_validate(['success'=>false],'S123.AB.456','4
 $job=['id'=>1,'order_id'=>42,'attempts'=>0]; $run=['dry'=>true];
 $http['body']=json_encode(response());
 hithean_ghtk_sync_process($job,$run);
-check(end($wpdb->updates)['state']==='preview' && $plugin->calls===0,'dry run cannot write order');
+check(end($wpdb->updates)['state']==='preview' && end($wpdb->updates)['after_status']==='completed' && $plugin->calls===0,'dry run cannot write order');
 $run['dry']=false; hithean_ghtk_sync_process($job,$run);
 check(end($wpdb->updates)['state']==='synced' && $plugin->calls===1 && $stored->status==='completed','live uses DevVN transition once');
 hithean_ghtk_sync_process($job,$run);
 check(end($wpdb->updates)['state']==='skipped' && $plugin->calls===1,'restart after write does not replay completion');
 $stored->status='shipping'; $plugin->block=true;
 hithean_ghtk_sync_process($job,$run);
-check(end($wpdb->updates)['state']==='review','guard-blocked write is not reported successful');
+check(end($wpdb->updates)['state']==='review' && end($wpdb->updates)['after_status']==='shipping','guard-blocked write is not reported successful');
 $plugin->block=false;
 $during_fetch=function() { $GLOBALS['stored']->status='cancelled'; };
 hithean_ghtk_sync_process($job,$run);

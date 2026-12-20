@@ -259,9 +259,9 @@ function hithean_ghtk_sync_process(array $job, array $run): void
     $plugin = devvn_ghtk();
     $mapping = (array) $plugin->get_options('sync_ghtk_status_woo');
     [$state, $target, $message] = hithean_ghtk_sync_decide($before, $result['status'], $mapping, (array) ghtk_api()->ghtk_status(), trim((string) $fresh->get_meta('return_status')) !== '' && $fresh->get_meta('return_status') !== 'Hủy yêu cầu');
-    $fields = ['before_status' => $before, 'after_status' => $target, 'carrier_status' => $result['status']];
+    $fields = ['before_status' => $before, 'after_status' => $before, 'carrier_status' => $result['status']];
     if ($state === 'synced') {
-        if ($run['dry']) { $state = 'preview'; $message = 'Chạy thử: dự kiến áp mapping DevVN.'; }
+        if ($run['dry']) { $state = 'preview'; $fields['after_status'] = $target; $message = 'Chạy thử: dự kiến áp mapping DevVN.'; }
         elseif (!hithean_ghtk_sync_config()['enabled']) { $state = 'skipped'; $message = 'Đồng bộ đã tắt trước khi ghi.'; }
         elseif (!isset(wc_get_order_statuses()['wc-' . $target])) { $state = 'review'; $message = 'Trạng thái đích không được WooCommerce đăng ký.'; }
         else {
@@ -269,6 +269,7 @@ function hithean_ghtk_sync_process(array $job, array $run): void
             $plugin->set_sync_ghtk_status((int) $result['status'], $fresh);
             if (function_exists('thean_ops_order_cache_bust')) thean_ops_order_cache_bust([$fresh->get_id()]);
             $saved = wc_get_order($fresh->get_id());
+            $fields['after_status'] = $saved ? $saved->get_status() : $before;
             if (!$saved || $saved->get_status() !== $target) { $state = 'review'; $message = 'Guard hoặc bộ xử lý plugin không lưu trạng thái dự kiến; kiểm tra đơn.'; }
             else $message = 'Đã áp mapping DevVN; không ghi nhận tiền hoặc xác nhận nhập hoàn.';
         }
@@ -458,7 +459,7 @@ function hithean_ghtk_sync_settings_section(): void
         <?php foreach ($rows as $row): ?>
             <tr><td><a href="<?php echo esc_url($order_links[$row['order_id']] ?? '#'); ?>">#<?php echo (int) $row['order_id']; ?></a></td>
             <td><?php echo esc_html($states[$row['state']] ?? $row['state']); ?></td>
-            <td><?php echo esc_html($row['carrier_status'] . ' · ' . $row['before_status'] . ($row['after_status'] !== '' ? ' → ' . $row['after_status'] : '')); ?></td>
+            <td><?php echo esc_html($row['carrier_status'] . ' · ' . $row['before_status'] . ($row['after_status'] !== '' && $row['after_status'] !== $row['before_status'] ? ' → ' . $row['after_status'] : '')); ?></td>
             <td><?php echo esc_html($row['message']); ?><?php if (in_array($row['state'], ['error', 'review'], true)): ?> Mở đơn để kiểm tra vận đơn và luồng xử lý.<?php endif; ?></td></tr>
         <?php endforeach; ?>
         <?php if (!$rows): ?><tr><td colspan="4">Chưa có kết quả. Chọn Chạy thử chỉ đọc để kiểm tra.</td></tr><?php endif; ?>

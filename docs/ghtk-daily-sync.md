@@ -44,3 +44,14 @@ Chạy lại sau khi đã đổi trạng thái nhưng chưa ghi log không đổ
 - [DevVN webhook và mapping](https://levantoan.com/huong-dan-plugin/devvn-ghtk/webhook/)
 - [GHTK API trạng thái](https://api.ghtk.vn/docs/submit-order/tracking-status/)
 - [Kế hoạch và đối chiếu chuẩn](../plans/ghtk-daily-status-sync.md)
+
+## Nghiệm thu VPS1 — 20/12/2026
+
+- DevVN đang cài: 2.4.4, theme hoạt động `roneous-child`; source được triển khai qua Git fast-forward từ main, không sửa lõi DevVN.
+- Mapping thật: 3/4 → shipping; 5/6/45 → completed; hủy/hoàn không đồng bộ. API mẫu có `modified=null` và mã tuyến thay đổi hợp lệ, nên kiểm tra identity dùng shop + số vận đơn + partner ID.
+- Dry-run bản cuối: 39 đơn, 34 dự kiến đổi, 3 không đổi, 2 cần kiểm tra, không lỗi API. Lượt ghi đầu: 34 synced, 3 unchanged, 2 review, không lỗi API/worker.
+- Đơn thử #11438 đã chuyển shipping → completed; request đọc mới xác nhận bước board `none`, nhóm COD `cod_delivered`. Các meta ngày nhận tiền, tài khoản nhận, hoàn hàng và cờ restock của đơn thử không đổi.
+- Hai ngoại lệ không bị tự sửa: #10251 không khớp identity; #11308 đã hủy và GHTK báo không giao được, cần kiểm tra luồng hoàn.
+- Đã bật giờ 06:00 theo site timezone +07:00; cron user trên VPS1 gọi riêng Hithean mỗi 5 phút thay vì 30 phút. Có bản sao crontab trước thay đổi trên VPS. Các dòng cron website khác giữ nguyên.
+- Renderer cài đặt chạy trên WordPress thật: có nonce/controls/table/filter, không hiện token; người không có quyền bị từ chối. HTTPS trang chủ trả 200. Chưa nghiệm thu tương tác bằng trình duyệt đăng nhập và chưa thể xác nhận lượt tự động ngày tiếp theo trong phiên triển khai này.
+- 45 kiểm tra GHTK, lint các file PHP thay đổi và kiểm thử điều hướng settings đạt. Bộ test chung với jsdom/jquery thật còn lỗi ANC `4 !== 2` tại `tests/anc-landing-ui.cjs:119`; đã tái hiện cùng môi trường trên worktree HEAD gốc trước thay đổi. Không sửa landing trong tính năng GHTK.
