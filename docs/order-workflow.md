@@ -87,6 +87,10 @@ Port từ theanmarket. Thanh tìm sticky ở danh sách đơn admin, **thay ô t
 - Tải: 10 đơn/trang đọc gộp 1 lần `wc_get_orders(['post__in' => …])`; HTML xem nhanh cache Redis (`wp_cache`, nhóm
   `thean_ous`) 2 phút; mỗi user ≤4 lượt tìm thật (không trúng cache) / 30s, lượt thứ 5 khóa 2 phút (HTTP 429, `retry_after`).
 
+## Đồng bộ GHTK hằng ngày
+
+Tác vụ đối chiếu API bù webhook thiếu, mặc định tắt; cấu hình tại Cài đặt ERP → Xử lý đơn → Đồng bộ GHTK. Dùng mapping DevVN đang có, không tự nhận tiền COD hoặc xác nhận hàng hoàn về kho. Đọc [đồng bộ GHTK](ghtk-daily-sync.md) trước khi đổi worker, adapter hoặc guard webhook.
+
 ## Khóa đơn cũ (`woocommerce/orders/order-age-lock.php`, dùng chung theanmarket)
 
 Đơn cũ = tạo **trước ngày mốc** chọn ở Cài đặt ERP → Xử lý đơn → "Khóa đơn cũ" (option `thean_order_age_lock_cutoff`; trống = hơn 365 ngày —

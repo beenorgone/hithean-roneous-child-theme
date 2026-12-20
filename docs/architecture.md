@@ -81,7 +81,7 @@ Viết tay, máy kiểm (`docs-sync --check`): mọi `paths` / `tpc_loader_path_
 | `admin/` | 4 | ~800 |
 | `auth/` | 4 | ~500 |
 | `core/` | 23 | ~5.000 |
-| `integrations/` | 5 | ~200 |
+| `integrations/` | 6 | ~700 |
 | `marketing/` | 24 | ~6.200 |
 | `shortcodes/` | 27 | ~17.100 |
 | `staff-assistant/` | 7 | ~1.800 |
@@ -117,7 +117,7 @@ HPOS (`$order->get_meta`, `wc_get_orders`); không sửa `custom-functions/vendo
 
 `core/ai-settings.php` đánh dấu vùng `data-erp-settings-workspace`; `core/settings-workspace.js` tải các tab bằng fetch GET cùng origin, qua chính route và renderer có kiểm quyền hiện có. Chỉ vùng cài đặt được thay; URL hỗ trợ liên kết trực tiếp và Back/Forward. Không thêm endpoint ghi: form giữ handler, nonce và quyền cũ. Bản DOM của tab đã mở được giữ trong bộ nhớ của trang để bảo toàn form chưa lưu; không lưu HTML cấu hình vào localStorage hoặc cache HTTP. Gửi form xóa bộ nhớ tab. Lỗi tải giữ nội dung hiện tại và có nút thử lại; hết phiên cần đăng nhập lại.
 
-Xử lý đơn dùng `subtab`: `internal`, `permissions`, `notes`, `ecommerce`, `archive`, `expiry`, `age-lock`. Chỉ renderer đang chọn chạy; mục tùy chọn chỉ xuất hiện khi module có sẵn. Theanmarket thêm `shopee`; Hithean thêm `checklist`. Không đổi option hay luật nghiệp vụ. Các tab cài đặt còn lại cũng chuyển AJAX; script và stylesheet cần thiết được nạp khi mở tab lần đầu.
+Xử lý đơn dùng `subtab`: `internal`, `permissions`, `notes`, `ecommerce`, `archive`, `expiry`, `age-lock`. Hithean thêm `ghtk` ([đồng bộ GHTK](ghtk-daily-sync.md)). Chỉ renderer đang chọn chạy; mục tùy chọn chỉ xuất hiện khi module có sẵn. Theanmarket thêm `shopee`; Hithean thêm `checklist`. Không đổi option hay luật nghiệp vụ. Các tab cài đặt còn lại cũng chuyển AJAX; script và stylesheet cần thiết được nạp khi mở tab lần đầu.
 
 Nguồn chung cho script điều hướng và dispatcher là Theanmarket; chạy `php tools/settings-workspace-sync.php` tại repo đó để đồng bộ Hithean, hoặc thêm `--check` để đối chiếu. Kiểm thử hành vi: `php tests/settings-navigation.php`, `node tests/settings-navigation-ui.cjs`; cả hai thuộc `php tests/run.php`. Kiểm tra trình duyệt cục bộ không thay cho xác nhận site thật sau triển khai.
 

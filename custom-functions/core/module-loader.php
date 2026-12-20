@@ -159,6 +159,7 @@ $general_includes = [
 
     /* Plugins */
     'custom-functions/integrations/plugin-devvn-ghtk-tweaks.php',
+    'custom-functions/integrations/ghtk-daily-sync.php', // GHTK: cron + khóa webhook + cài đặt ERP, mặc định tắt
     // Cross-site MCP nằm ở plugin mcp-site-link; theme chỉ thêm policy.
     'custom-functions/integrations/erp-mesh-adapter.php',
     'custom-functions/integrations/ops-notify-adapter.php', // cách gửi lark cho plugin Ops Notify (tin vận hành định tuyến theo chủ đề)

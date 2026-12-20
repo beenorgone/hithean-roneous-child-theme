@@ -429,7 +429,8 @@ function theme_erp_settings_render_page(): void
         <?php endif; ?>
 
         <?php if ($active_tab === 'xu-ly-don'): ?>
-            <?php if (function_exists('thean_order_ops_settings_section')) thean_order_ops_settings_section(['checklist' => 'Checklist xuất kho']); // order-ops-step.php: đơn nội bộ + quyền đổi trạng thái ?>
+            <?php if (function_exists('thean_order_ops_settings_section')) thean_order_ops_settings_section(['checklist' => 'Checklist xuất kho', 'ghtk' => 'Đồng bộ GHTK']); // order-ops-step.php: đơn nội bộ + quyền đổi trạng thái ?>
+            <?php if (($_GET['subtab'] ?? '') === 'ghtk' && function_exists('hithean_ghtk_sync_settings_section')) hithean_ghtk_sync_settings_section(); ?>
             <?php if (($_GET['subtab'] ?? '') === 'checklist'): ?>
             <form method="post">
                 <?php wp_nonce_field('theme_erp_settings_save_xu-ly-don'); ?>

@@ -4,7 +4,7 @@
 
 > Adapter ngoài theme: MCP liên site (mcp-site-link), hóa đơn eim (shipper / mã vận đơn / meta xuất kho), GHTK.
 
-5 file · ~200 dòng · 5 hàm (40% có docblock)
+6 file · ~700 dòng · 26 hàm (88% có docblock)
 
 [← Mục lục bản đồ code](README.md)
 
@@ -12,13 +12,15 @@
 
 | Loại | Tên | File |
 |---|---|---|
+| AJAX công khai | `update_shipping_status` | ghtk-daily-sync.php |
 | REST | `ivar-recruit/v1/refresh` | ivar-recruitment.php |
+| cron | `hithean_ghtk_sync_tick` | ghtk-daily-sync.php |
 | cron | `hithean_recruit_refresh` | ivar-recruitment.php |
 | shortcode | `[ivar_tuyen_dung]` | ivar-recruitment.php |
 
 ## Hook khu này lắng nghe
 
-`devvn_ghtk_create_order_products` · `devvn_ghtk_shipping_methob` · `eim_export_meta_map` · `eim_order_shipper_label` · `eim_order_shipper_tracking_code` · `erp_mesh_activity_hooks` · `erp_mesh_order_export_confirmed` · `hithean_recruit_refresh` · `init` · `rest_api_init`
+`cron_schedules` · `devvn_ghtk_create_order_products` · `devvn_ghtk_shipping_methob` · `eim_export_meta_map` · `eim_order_shipper_label` · `eim_order_shipper_tracking_code` · `erp_mesh_activity_hooks` · `erp_mesh_order_export_confirmed` · `hithean_ghtk_sync_tick` · `hithean_recruit_refresh` · `init` ×2 · `rest_api_init` · `woocommerce_before_order_object_save`
 
 ## File
 
@@ -27,6 +29,34 @@
 ### `integrations/erp-mesh-adapter.php`
 
 Hithean policy for the mcp-site-link plugin. Group, peers and transport are configured in wp-config.
+
+### `integrations/ghtk-daily-sync.php`
+
+Đối chiếu GHTK hằng ngày, dùng cấu hình và bộ ánh xạ công khai của DevVN. Hàng đợi/kết quả theo đơn nằm trong bảng riêng (UTC epoch, giữ 90 ngày). Option chỉ giữ cấu hình và một…
+
+| Hàm | Mô tả |
+|---|---|
+| `hithean_ghtk_sync_config()` | Trả cấu hình nhỏ, mặc định tắt; không sao chép token hoặc mapping của DevVN. |
+| `hithean_ghtk_sync_table()` | Tên bảng hàng đợi/kết quả do module này sở hữu. |
+| `hithean_ghtk_sync_install()` | Cài schema idempotent khi bắt đầu lượt, không kiểm bảng trên mọi request. |
+| `hithean_ghtk_sync_lock(bool $release = false)` | Khóa dùng chung worker/webhook; MySQL tự nhả khi kết nối chết. |
+| `hithean_ghtk_sync_ready()` | Xác nhận phụ thuộc thật; thiếu plugin/config thì từ chối tự đổi trạng thái. |
+| `hithean_ghtk_sync_identity(string $label)` | Định danh giữ nguyên khi GHTK đổi tuyến: mã shop + số cuối mã vận đơn. |
+| `hithean_ghtk_sync_label(WC_Order $order)` | Đọc vận đơn DevVN qua WC CRUD (HPOS-safe), không ghi metadata nội bộ plugin. Bản 2.4.4 không có getter mã vận đơn riêng; key đã đối chiếu template công khai/đơn thật. |
+| `hithean_ghtk_sync_eligible(WC_Order $order)` | Xác định phạm vi theo đơn thật, không theo nhãn shipper đơn lẻ. |
+| `hithean_ghtk_sync_decide(string $before, string $carrier, array $mapping, array $known, bool $returning)` | Quyết định thuần: giữ mapping duy nhất ở plugin, không suy đoán thứ tự mã trạng thái. |
+| `hithean_ghtk_sync_validate(array $data, string $label, string $partner)` | Chuẩn hóa và xác thực GET; modified rỗng được giữ là chưa biết, không bịa thời điểm. |
+| `hithean_ghtk_sync_fetch(string $label, string $partner)` | Lấy trạng thái bằng GET có timeout/TLS, dùng token và sandbox từ API cấu hình DevVN. |
+| `hithean_ghtk_sync_save_run(array $run)` | Lưu tiến độ hữu hạn của đúng một lượt chạy; mọi nơi gọi nằm trong khóa MySQL. |
+| `hithean_ghtk_sync_start(bool $dry = true)` | Bắt đầu lượt dưới khóa; không thay lượt đang chạy hoặc kích hoạt ghi khi cấu hình tắt. |
+| `hithean_ghtk_sync_scan(array &$run)` | Quét keyset ổn định trên bảng WooCommerce, rồi đọc domain qua WC CRUD theo lô. |
+| `hithean_ghtk_sync_result(int $id, string $state, string $message, array $fields = [])` | Ghi kết quả có kiểm tra lỗi; thông điệp được module tạo, không chứa phản hồi API/PII. |
+| `hithean_ghtk_sync_process(array $job, array $run)` | Xử lý một đơn qua cùng pipeline cho chạy thử/chạy tay/lịch; luôn đọc lại trước khi ghi. |
+| `hithean_ghtk_sync_tick()` | Chạy một lượt worker hữu hạn, tự phục hồi job checking khi request trước bị dừng. |
+| `hithean_ghtk_sync_schedule()` | Đảm bảo runner tồn tại cả khi site ít traffic; cron VPS là bộ đánh thức. |
+| `hithean_ghtk_sync_control(string $op)` | Áp lệnh vận hành dưới khóa, không chạy API nặng trong request giao diện. |
+| `hithean_ghtk_sync_settings_section()` | Hiển thị cài đặt/tiến độ trên ERP frontend; form có nonce và chỉ dành cho admin. |
+| `hithean_ghtk_sync_webhook_guard($order)` | Chặn webhook đến muộn kéo lùi đơn đã chốt hoặc ghi đè luồng nhân sự/hoàn. |
 
 ### `integrations/ivar-recruitment.php`
 
