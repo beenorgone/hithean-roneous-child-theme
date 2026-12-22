@@ -904,8 +904,8 @@ function thean_ous_next_actions(WC_Order $order, string $step, bool $proof = fal
         // Chờ giao VC / Đang giao: ⚠️ Báo sự cố (bắt buộc ghi chú); tab Sự cố giao hàng: ✅ Xử lý xong / cập nhật (order-flow-notes.php).
         $buttons = array_merge($buttons, thean_delivery_issue_buttons($order, $step));
     }
-    if ($step === 'delivery' && (string) $order->get_meta('_ghtk_ordercode') === '') {
-        // Phương án A: mở trang sửa đơn, bảng điều phối mở + cuộn tới khung GHTK của plugin (#step-ghtk).
+    if ($step === 'delivery' && (string) $order->get_meta('_ghtk_ordercode') === ''
+        && (!function_exists('thean_ghtk_order_button') || thean_ghtk_order_button($order) === '')) {
         $buttons[] = thean_ous_button('kho', '🚚 Đăng GHTK ↗', $order->get_edit_order_url() . '#step-ghtk', '', true);
     }
     if (!$buttons || in_array($step, ['delivery', 'shipping', 'issue'], true)) {
@@ -947,6 +947,7 @@ function thean_ous_render_actions(WC_Order $order, bool $compact): string
     if ($compact) {
         $buttons['view'][] = '<button type="button" class="thean-ous-btn thean-ous-btn--primary" data-thean-ous-preview="' . esc_attr($id) . '"><span class="thean-ous-btn__icon" aria-hidden="true">👁</span> Xem nhanh &amp; Thao tác</button>';
     }
+    if (function_exists('thean_ghtk_order_button')) $buttons['view'][] = thean_ghtk_order_button($order);
     $buttons['view'][] = thean_ous_button('view', 'Chi tiết', $order->get_edit_order_url(), '', true, '📄');
     $invoice = thean_ous_invoice_url($order);
     if ($invoice !== '') {

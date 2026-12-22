@@ -66,8 +66,9 @@ Port từ theanmarket. Thanh tìm sticky ở danh sách đơn admin, **thay ô t
   `_thean_export_proof_skip`, task `export_proof_skip` (`thean_ow_skip_export_proof()`) — **chỉ Administrator** (`thean_can_skip_export_proof()`).
 - "🔁 Đổi trạng thái" tùy ý (từng đơn + hàng loạt): chỉ người được chỉ định ở Cài đặt ERP → Xử lý đơn → "Quyền đổi trạng thái tùy ý"
   (option `thean_status_change_users`; trống = mọi Administrator) — `thean_can_change_any_status()`, server kiểm tra lại.
-- GHTK (phương án A): bước Chờ giao có "🚚 Đăng GHTK" (board → trang sửa đơn `#step-ghtk`; bảng điều phối: nút trong box Giao hàng)
-  → order-workspace.js mở + cuộn tới khung GHTK của plugin devvn-woo-ghtk (tìm postbox theo tiêu đề, không phụ thuộc mã plugin).
+- GHTK: nút **🚚 GHTK** ở dòng đơn / xem nhanh / bảng điều phối mở popup với **Đăng đơn lên GHTK** và **Cập nhật trạng thái**.
+  Iframe cùng origin tải lười trang sửa đơn và gọi nút gốc DevVN; đăng đơn vẫn cần kiểm tra/xác nhận form của plugin. Có liên kết mở trang sửa đơn nếu phiên đăng nhập, quyền hoặc plugin không sẵn sàng. Khi đóng sau request, phát sự kiện làm mới đúng đơn. Không đổi lịch đồng bộ hoặc mapping.
+  Adapter `orders/order-ghtk-popup.php` nạp qua general loader, assets chỉ nạp trên portal/màn đơn và khi có DevVN + quyền quản lý. Giữ fallback `#step-ghtk` khi không có adapter.
 - Đơn đặt trước: trạng thái `pre-order` (đăng ký ở order-status.php, cùng slug theanmarket) có tab "Đặt trước". Nút
   "Chuyển sang đặt trước" (popup ghi chú bắt buộc — `assets/order-flow-popup.js`, dùng chung) ở bảng điều phối, cột Thao tác, ô tìm,
   board → task `order_flow` flow `preorder` (ghi `_thean_preorder_note`). "Tiếp tục" từ Đặt trước → gắn `_thean_preorder_confirm`,

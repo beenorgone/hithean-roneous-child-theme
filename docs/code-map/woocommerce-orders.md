@@ -4,7 +4,7 @@
 
 > Đơn hàng: trạng thái, số đơn, khóa đơn cũ, bước vận hành + board "Cần xử lý", bảng điều phối, tìm đơn, /quan-ly-don, HPOS, VAT, xuất kho + Lark.
 
-50 file · ~15.400 dòng · 629 hàm (69% có docblock)
+51 file · ~15.400 dòng · 631 hàm (69% có docblock)
 
 [← Mục lục bản đồ code](README.md)
 
@@ -73,7 +73,7 @@ Module khác móc vào đây để thêm hành vi — đổi tên là gãy im l�
 
 ## Hook khu này lắng nghe
 
-`acp/column/value` · `acp/storage_model/meta` · `add_meta_boxes` · `added_post_meta` · `admin_body_class` ×2 · `admin_enqueue_scripts` ×4 · `admin_footer` ×10 · `admin_head` ×2 · `admin_init` ×4 · `admin_menu` · `admin_notices` · `admin_print_footer_scripts` · `child_theme_lark_settings_fields` · `child_theme_lark_settings_save` · `cron_schedules` · `current_screen` · `deleted_post_meta` ×2 · `devvn_ghtk_create_order_products` ×2 · `disable_months_dropdown` · `edit_form_top` · `eim_is_internal_order` · `get_post_metadata` · `hithean_export_ai_check_async` · `hithean_export_ai_check_completed` · `hithean_export_lark_alert_async` · `hithean_export_lark_batch_async` · `hithean_export_lark_notify_async` · `hithean_export_lark_remind_async` · `hithean_warehouse_export_confirmed` · `init` ×7 · `manage_posts_extra_tablenav` · `mkh_order_is_internal` · `order_edit_form_top` · `post_class` · `posts_pre_query` · `quick_log_cleanup_pending` · `redirect_post_location` · `request` · `rwmb_field_meta` · `rwmb_meta_boxes` · `rwmb_warehouse_export_images_value` · `save_post_shop_order` · `shutdown` ×4 · `stl_job_done` · `stl_job_failed` · `template_redirect` ×3 · `thean_expiry_digest` · `thean_expiry_order_check` · `thean_image_archive_tick` · `thean_ops_step_backfill` · `thean_ops_step_sweep` · `thean_order_issues_changed` · `thean_order_issues_scan` · `theme_ai_feature_registry` ×2 · `updated_post_meta` · `wc_order_statuses` · `woocommerce_admin_order_actions` ×4 · `woocommerce_admin_order_actions_end` · `woocommerce_admin_order_actions_start` · `woocommerce_after_order_object_save` ×4 · `woocommerce_before_delete_order` · `woocommerce_before_delete_order_item` · `woocommerce_before_order_itemmeta` · `woocommerce_before_order_object_save` ×4 · `woocommerce_cart_calculate_fees` · `woocommerce_checkout_create_order_fee_item` · `woocommerce_hpos_pre_query` · `woocommerce_new_order` · `woocommerce_order_list_table_extra_tablenav` · `woocommerce_order_list_table_prepare_items_query_args` · `woocommerce_order_number` · `woocommerce_order_status_changed` ×4 · `woocommerce_order_status_failed` · `woocommerce_order_status_on-hold` · `woocommerce_order_status_packaging` · `woocommerce_order_status_processing` · `woocommerce_order_status_received-payment` · `woocommerce_order_status_shipping` · `woocommerce_order_statuses_that_restore_stock` · `woocommerce_process_shop_order_meta` · `woocommerce_thankyou` · `woocommerce_trash_order` · `woocommerce_update_order` · `wp_enqueue_scripts` · `wp_footer` ×4 · `wp_get_attachment_url` · `⟨$hook⟩` · `⟨$thean_hpc_hook⟩` · `⟨$thean_lms_hook⟩` · `⟨$thean_ops_hook⟩` ×2 · `⟨'wp_ajax_' . $action⟩`
+`acp/column/value` · `acp/storage_model/meta` · `add_meta_boxes` · `added_post_meta` · `admin_body_class` ×2 · `admin_enqueue_scripts` ×5 · `admin_footer` ×10 · `admin_head` ×2 · `admin_init` ×4 · `admin_menu` · `admin_notices` · `admin_print_footer_scripts` · `child_theme_lark_settings_fields` · `child_theme_lark_settings_save` · `cron_schedules` · `current_screen` · `deleted_post_meta` ×2 · `devvn_ghtk_create_order_products` ×2 · `disable_months_dropdown` · `edit_form_top` · `eim_is_internal_order` · `get_post_metadata` · `hithean_export_ai_check_async` · `hithean_export_ai_check_completed` · `hithean_export_lark_alert_async` · `hithean_export_lark_batch_async` · `hithean_export_lark_notify_async` · `hithean_export_lark_remind_async` · `hithean_warehouse_export_confirmed` · `init` ×7 · `manage_posts_extra_tablenav` · `mkh_order_is_internal` · `order_edit_form_top` · `post_class` · `posts_pre_query` · `quick_log_cleanup_pending` · `redirect_post_location` · `request` · `rwmb_field_meta` · `rwmb_meta_boxes` · `rwmb_warehouse_export_images_value` · `save_post_shop_order` · `shutdown` ×4 · `stl_job_done` · `stl_job_failed` · `template_redirect` ×3 · `thean_expiry_digest` · `thean_expiry_order_check` · `thean_image_archive_tick` · `thean_ops_step_backfill` · `thean_ops_step_sweep` · `thean_order_issues_changed` · `thean_order_issues_scan` · `theme_ai_feature_registry` ×2 · `updated_post_meta` · `wc_order_statuses` · `woocommerce_admin_order_actions` ×4 · `woocommerce_admin_order_actions_end` · `woocommerce_admin_order_actions_start` · `woocommerce_after_order_object_save` ×4 · `woocommerce_before_delete_order` · `woocommerce_before_delete_order_item` · `woocommerce_before_order_itemmeta` · `woocommerce_before_order_object_save` ×4 · `woocommerce_cart_calculate_fees` · `woocommerce_checkout_create_order_fee_item` · `woocommerce_hpos_pre_query` · `woocommerce_new_order` · `woocommerce_order_list_table_extra_tablenav` · `woocommerce_order_list_table_prepare_items_query_args` · `woocommerce_order_number` · `woocommerce_order_status_changed` ×4 · `woocommerce_order_status_failed` · `woocommerce_order_status_on-hold` · `woocommerce_order_status_packaging` · `woocommerce_order_status_processing` · `woocommerce_order_status_received-payment` · `woocommerce_order_status_shipping` · `woocommerce_order_statuses_that_restore_stock` · `woocommerce_process_shop_order_meta` · `woocommerce_thankyou` · `woocommerce_trash_order` · `woocommerce_update_order` · `wp_enqueue_scripts` ×2 · `wp_footer` ×4 · `wp_get_attachment_url` · `⟨$hook⟩` · `⟨$thean_hpc_hook⟩` · `⟨$thean_lms_hook⟩` · `⟨$thean_ops_hook⟩` ×2 · `⟨'wp_ajax_' . $action⟩`
 
 ## File
 
@@ -286,6 +286,15 @@ Hàng cận date / thiếu HSD trong đơn — GIỐNG HỆT theanmarket ↔ hit
 | `thean_order_add_flow_note(WC_Order $order, string $note, string $type, string $dedupe = '', bool $night = false)` | Thêm ghi chú đơn: $type private (nội bộ) \| customer (gửi email cho khách) \| sms (SMS tới SĐT người đặt qua Messaging Hub; $dedupe chống bấm 2 lần; $night = tick "cho gửi ban đêm… |
 | `thean_order_note_button(WC_Order $order)` | Nút 📝 Ghi chú (popup kind note). |
 | `thean_delivery_issue_buttons(WC_Order $order, string $step)` | Nút Báo sự cố / Xử lý xong sự cố theo bước board. |
+
+### `woocommerce/orders/order-ghtk-popup.php`
+
+Popup GHTK dùng giao diện và endpoint gốc DevVN, không sao chép luồng tạo vận đơn.
+
+| Hàm | Mô tả |
+|---|---|
+| `thean_ghtk_order_button(WC_Order $order)` | Trả nút mở GHTK cho người có quyền sửa đơn; plugin vắng thì không hiện. |
+| `thean_ghtk_order_assets()` | Nạp nhẹ giao diện trên portal và màn đơn WooCommerce, iframe chỉ tải khi chọn thao tác. |
 
 ### `woocommerce/orders/order-hpos-compat.php`
 
@@ -783,7 +792,7 @@ Popup thao tác nhanh ở danh sách đơn admin (cột Thao tác, ô tìm đơn
 | `thean_ow_box_payment(WC_Order $order, $order_no, array $payment, bool $locked, bool $open)` | — |
 | `thean_ow_box_picking(WC_Order $order)` | — |
 | `thean_ow_box_export(WC_Order $order, array $images, int $confirmed_by, array $ai)` | — |
-| `thean_ow_ghtk_button(WC_Order $order)` | Nút "Đăng đơn GHTK" (bước Giao hàng): mở + cuộn tới khung GHTK của plugin devvn-woo-ghtk trên trang sửa đơn (order-workspace.js tìm khung theo tiêu đề — không phụ thuộc mã nguồn… |
+| `thean_ow_ghtk_button(WC_Order $order)` | Nút "Đăng đơn GHTK" (bước Giao hàng): mở + cuộn tới khung GHTK của plugin devvn-woo-ghtk trên trang sửa đơn Ưu tiên popup GHTK dùng form gốc; khi không có adapter, giữ đường mở… |
 | `thean_ow_box_delivery(WC_Order $order, array $shippers, array $handling, string $ship_code, string $export_date…)` | — |
 | `thean_ow_box_return(WC_Order $order, string $return_status, string $return_code, string $compensate, string $…)` | — |
 | `thean_ow_box_hdsd(WC_Order $order)` | — |

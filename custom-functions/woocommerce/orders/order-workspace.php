@@ -1153,11 +1153,14 @@ function thean_ow_box_export(WC_Order $order, array $images, int $confirmed_by, 
 
 /**
  * Nút "Đăng đơn GHTK" (bước Giao hàng): mở + cuộn tới khung GHTK của plugin devvn-woo-ghtk trên trang sửa đơn
- * (order-workspace.js tìm khung theo tiêu đề — không phụ thuộc mã nguồn plugin). Đã đăng → hiện mã GHTK.
+ * Ưu tiên popup GHTK dùng form gốc; khi không có adapter, giữ đường mở khung tại trang sửa đơn.
  */
 function thean_ow_ghtk_button(WC_Order $order): string
 {
     $code = (string) $order->get_meta('_ghtk_ordercode');
+    if (function_exists('thean_ghtk_order_button') && ($button = thean_ghtk_order_button($order)) !== '') {
+        return $code !== '' ? thean_ow_row('GHTK', '<code>' . esc_html($code) . '</code> ' . $button) : '<p>' . $button . '</p>';
+    }
     if ($code !== '') {
         return thean_ow_row('GHTK', '<code>' . esc_html($code) . '</code> <button type="button" class="button button-small" data-thean-ghtk>Xem khung GHTK</button>');
     }

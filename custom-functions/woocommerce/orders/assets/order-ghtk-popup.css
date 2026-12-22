@@ -1,0 +1,13 @@
+dialog.thean-ghtk-dialog{box-sizing:border-box;width:min(960px,calc(100vw - 24px));max-height:calc(100dvh - 24px);padding:0;border:1px solid #d6dfeb;border-radius:16px;background:#fff;color:#1e293b;box-shadow:0 18px 60px #001f3f40;font:14px/1.5 system-ui,sans-serif;overflow:auto;text-align:left}
+.thean-ghtk-dialog::backdrop{background:#001f3f80}
+.thean-ghtk-dialog header,.thean-ghtk-dialog footer{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;background:#f5f8fc}
+.thean-ghtk-dialog h2{margin:0;font-size:18px;color:#001f3f}
+.thean-ghtk-body{padding:16px}
+.thean-ghtk-choices{display:flex;gap:10px;flex-wrap:wrap}
+.thean-ghtk-dialog button{appearance:none;border:1px solid #b7cae4;border-radius:10px;padding:10px 14px;background:#eaf2ff;color:#0047ba;font:inherit;font-weight:600;cursor:pointer}
+.thean-ghtk-dialog button:hover{background:#dceaff}
+.thean-ghtk-dialog button:focus-visible,.thean-ghtk-dialog a:focus-visible{outline:3px solid #0047ba;outline-offset:3px}
+.thean-ghtk-dialog button:disabled{opacity:.55;cursor:wait}
+.thean-ghtk-dialog iframe{width:100%;height: min(65dvh,640px);border:1px solid #d6dfeb;border-radius:10px;background:white}
+.thean-ghtk-dialog iframe[hidden]{display:none}
+.thean-ghtk-dialog footer{flex-wrap:wrap;font-size:12px}

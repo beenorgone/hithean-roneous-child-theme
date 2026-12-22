@@ -69,6 +69,7 @@ if (!defined('THEAN_EXPIRY_GUARD_DEFAULT')) {
 }
 
 $general_includes = [
+    'custom-functions/woocommerce/orders/order-ghtk-popup.php',
     'custom-functions/core/admin-chrome/admin-chrome.php', // compact backend navigation toggle; no frontend assets
     'custom-functions/core/backend-optimize.php',
     'custom-functions/core/functional.php',
