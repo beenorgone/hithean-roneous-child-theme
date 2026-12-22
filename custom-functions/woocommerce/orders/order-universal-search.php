@@ -891,7 +891,7 @@ function thean_ous_next_actions(WC_Order $order, string $step, bool $proof = fal
             }
             [$group, $label, $icon] = thean_ous_action_meta($slug);
             $label = $label !== '' ? $label : wp_strip_all_tags((string) ($action['name'] ?? $key));
-            $buttons[] = thean_ous_button($group, $label, (string) $action['url'], 'wc-action-button wc-action-button-' . $slug, !empty($action['target']), $icon);
+            $buttons[] = thean_ous_button($group, $label, (string) $action['url'], 'wc-action-button wc-action-button-' . $slug, true, $icon);
         }
     }
     if ($step === 'preorder') {

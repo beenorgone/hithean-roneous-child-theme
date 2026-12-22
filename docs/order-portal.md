@@ -128,3 +128,5 @@ bootstrap. Record actual server timings before claiming a production speedup.
 ## Sự cố đơn hàng
 
 Nhãn, popup xử lý, bộ lọc và quy tắc chặn dùng hệ thống [Sự cố đơn hàng](order-incidents.md). Dữ liệu dùng meta đơn hiện có, không thêm bảng.
+
+Các liên kết trong cột **Thao tác tiếp theo** mở tab mới (`target="_blank"`, `rel="noopener"`) để giữ trang quản lý đơn hiện tại. Các thao tác có handler popup vẫn được xử lý ngay trong trang.
