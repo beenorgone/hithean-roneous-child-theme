@@ -224,6 +224,7 @@ add_action('template_redirect', function (): void {
         if (function_exists($font_fn)) { $font_fn(); break; }
     }
     thean_ous_enqueue_assets();
+    thean_ghtk_order_assets(); // Portal tự in assets, không chạy wp_head/wp_enqueue_scripts.
     thean_export_review_enqueue();
     if (function_exists('thean_spx_embed_enqueue')) thean_spx_embed_enqueue();
     $asset = '/custom-functions/woocommerce/orders/assets/order-portal.css';

@@ -68,7 +68,7 @@ Port từ theanmarket. Thanh tìm sticky ở danh sách đơn admin, **thay ô t
   (option `thean_status_change_users`; trống = mọi Administrator) — `thean_can_change_any_status()`, server kiểm tra lại.
 - GHTK: nút **🚚 GHTK** ở dòng đơn / xem nhanh / bảng điều phối mở popup với **Đăng đơn lên GHTK** và **Cập nhật trạng thái**.
   Iframe cùng origin tải lười trang sửa đơn và gọi nút gốc DevVN; đăng đơn vẫn cần kiểm tra/xác nhận form của plugin. Có liên kết mở trang sửa đơn nếu phiên đăng nhập, quyền hoặc plugin không sẵn sàng. Khi đóng sau request, phát sự kiện làm mới đúng đơn. Không đổi lịch đồng bộ hoặc mapping.
-  Adapter `orders/order-ghtk-popup.php` nạp qua general loader, assets chỉ nạp trên portal/màn đơn và khi có DevVN + quyền quản lý. Giữ fallback `#step-ghtk` khi không có adapter.
+  Adapter `orders/order-ghtk-popup.php` nạp qua general loader, assets chỉ nạp trên portal/màn đơn và khi có DevVN + quyền quản lý. Portal gọi enqueue trực tiếp trước khi in assets vì trang độc lập không chạy `wp_head`/`wp_enqueue_scripts`. Giữ fallback `#step-ghtk` khi không có adapter.
 - Đơn đặt trước: trạng thái `pre-order` (đăng ký ở order-status.php, cùng slug theanmarket) có tab "Đặt trước". Nút
   "Chuyển sang đặt trước" (popup ghi chú bắt buộc — `assets/order-flow-popup.js`, dùng chung) ở bảng điều phối, cột Thao tác, ô tìm,
   board → task `order_flow` flow `preorder` (ghi `_thean_preorder_note`). "Tiếp tục" từ Đặt trước → gắn `_thean_preorder_confirm`,
