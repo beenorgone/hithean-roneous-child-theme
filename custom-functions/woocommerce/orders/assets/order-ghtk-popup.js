@@ -48,9 +48,10 @@
             clearTimeout(timer);
             try {
                 const doc = frame.contentDocument;
-                const selector = op === 'create' ? '.ghtk_creat_order_ajax' : '.check_status_ghtk';
+                // DevVN 2.4.4: nút này chỉ mở form (ghtk_creat_order_ajax là tên AJAX, không phải class); .dang_order_ghtk trong form mới gửi đơn.
+                const selector = op === 'create' ? '.devvn_ghtk_popup_button' : '.check_status_ghtk';
                 const action = doc.querySelector(selector);
-                const anyAction = action || doc.querySelector('.ghtk_creat_order_ajax, .check_status_ghtk');
+                const anyAction = action || doc.querySelector('.devvn_ghtk_action_box, .devvn_ghtk_popup_button, .check_status_ghtk');
                 const box = anyAction && (anyAction.closest('.devvn_ghtk_action_box') || anyAction.closest('.postbox') || anyAction.parentElement);
                 if (!box) { fail('Không tìm thấy khung GHTK. Kiểm tra đăng nhập, quyền sửa đơn và plugin.'); return; }
                 for (let ancestor = box; ancestor && ancestor !== doc.body; ancestor = ancestor.parentElement) {
@@ -62,8 +63,9 @@
                 box.hidden = false;
                 box.style.display = 'block';
                 box.classList.add('thean-ghtk-native');
+                // Không đặt z-index cho .mfp-*: CSS plugin đặt cả nền và form 9999999 !important; hạ riêng form thì nền tối che form.
                 const style = doc.createElement('style');
-                style.textContent = 'body{margin:0!important;min-width:0!important}body *{visibility:hidden!important}.thean-ghtk-native,.thean-ghtk-native *,.mfp-wrap,.mfp-wrap *,.mfp-bg,dialog[open],dialog[open] *{visibility:visible!important}.thean-ghtk-native{position:fixed!important;inset:12px!important;width:auto!important;height:auto!important;overflow:auto!important;margin:0!important;background:white;z-index:100}.mfp-wrap{z-index:10000!important}.mfp-bg{z-index:9999!important}';
+                style.textContent = 'body{margin:0!important;min-width:0!important}body *{visibility:hidden!important}.thean-ghtk-native,.thean-ghtk-native *,.mfp-wrap,.mfp-wrap *,.mfp-bg,.ui-datepicker,.ui-datepicker *,dialog[open],dialog[open] *{visibility:visible!important}.thean-ghtk-native{position:fixed!important;inset:12px!important;width:auto!important;height:auto!important;overflow:auto!important;margin:0!important;background:white;z-index:100}.ui-datepicker{z-index:10000000!important}';
                 doc.head.append(style);
                 frame.hidden = false;
                 setBusy(0);

@@ -35,4 +35,14 @@ d.querySelector('button').click();d.querySelector('[data-op="status"]').click();
 Object.defineProperty(frame,'contentDocument',{configurable:true,get:()=>d.implementation.createHTMLDocument('Login')});
 frame.onload();assert(dialog.querySelector('[role="status"]').textContent.includes('Kiểm tra đăng nhập'));
 d.querySelector('[data-close]').click();
+// Đơn chưa đăng (markup thật DevVN 2.4.4): chỉ có nút mở form, không có nút trạng thái → vẫn phải nhận ra khung.
+const fresh=d.implementation.createHTMLDocument('Fresh');let opened=0;
+fresh.body.innerHTML='<div id="ghtk-metabox-id" class="postbox"><div class="inside"><div class="devvn_ghtk_action_box" id="devvn_ghtk_action_box_42"><p><a href="#" class="button button-primary devvn_ghtk_popup_button" data-orderid="42">Đăng đơn hàng lên GHTK</a></p></div></div></div>';
+fresh.querySelector('a').addEventListener('click',()=>opened++);
+Object.defineProperty(frame,'contentDocument',{configurable:true,get:()=>fresh});
+d.querySelector('button').click();d.querySelector('[data-op="create"]').click();frame.contentWindow.jQuery=()=>({on:()=>{}});frame.onload();
+assert.equal(opened,1);assert(!frame.hidden);assert(fresh.querySelector('style').textContent.includes('.ui-datepicker *'),'pick-date calendar must stay visible');assert(!/\.mfp-(wrap|bg)\{z-index/.test(fresh.querySelector('style').textContent),'plugin owns form/backdrop stacking');
+d.querySelector('[data-op="status"]').click();frame.contentWindow.jQuery=()=>({on:()=>{}});frame.onload();
+assert.equal(opened,1);assert(dialog.querySelector('[role="status"]').textContent.includes('Chưa có nút cập nhật'));
+d.querySelector('[data-close]').click();
 dom.window.close();console.log('PASS GHTK popup: lazy load, native action, busy guard, refresh, unavailable action and login error.');

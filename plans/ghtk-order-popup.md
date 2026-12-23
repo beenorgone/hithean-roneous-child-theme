@@ -3,7 +3,7 @@
 ## Phạm vi và phương án
 
 - Xác minh DevVN 2.4.4 trên VPS1 bằng Reflection và render action box chỉ đọc.
-- Nút trạng thái thực tế `.check_status_ghtk` mang nonce, label và ID từng đơn. Luồng đăng dùng `.ghtk_creat_order_ajax` mở form riêng của plugin.
+- Nút trạng thái thực tế `.check_status_ghtk` mang nonce, label và ID từng đơn. Luồng đăng dùng nút `.devvn_ghtk_popup_button` mở form riêng của plugin (`ghtk_creat_order_ajax` là tên AJAX, không phải class).
 - Thêm nút GHTK trong renderer dòng đơn, xem nhanh và bảng điều phối. Popup Material chọn đăng hoặc cập nhật; iframe cùng origin tải lười trang sửa đơn, dùng handler/plugin/form gốc.
 - Không tạo endpoint, không gửi đơn thật khi phát triển. Không tự bật lịch đồng bộ.
 - Báo lỗi đăng nhập/plugin, trạng thái không có nút, timeout; giữ liên kết trang sửa đơn. Chặn đóng khi AJAX trong iframe còn chạy. Làm mới đơn khi đóng sau request.
