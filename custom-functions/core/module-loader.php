@@ -73,6 +73,7 @@ $general_includes = [
     'custom-functions/core/admin-chrome/admin-chrome.php', // compact backend navigation toggle; no frontend assets
     'custom-functions/core/backend-optimize.php',
     'custom-functions/core/functional.php',
+    'custom-functions/core/metabox-html-sanitize.php', // field HTML của Meta Box: unslash trước kses
     'custom-functions/core/theme-code-cache.php',
     'custom-functions/woocommerce/orders/payment-hub-link.php', // link sang công cụ xác nhận TT ở hub cho mọi form xác nhận
     // 'custom-functions/core/cpt-revisions.php',

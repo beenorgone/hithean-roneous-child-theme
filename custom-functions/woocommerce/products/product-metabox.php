@@ -110,7 +110,7 @@ function hithean_product_proof_embed_sanitize($value, $field)
     $kind = ($field['id'] ?? '') === 'product_info_kiem_nghiem' ? 'qc' : 'legal';
     $script = hithean_pcn_proof_embed_snippet(wp_unslash((string) $value), $kind);
 
-    return $script !== '' ? $script : wp_kses_post($value);
+    return $script !== '' ? $script : hithean_metabox_kses_slashed($value);
 }
 
 // Nội dung mặc định hiện dưới tiêu đề "Chọn kênh mua hàng" khi admin để trống field mô tả.

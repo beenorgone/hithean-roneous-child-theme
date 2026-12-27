@@ -4,7 +4,7 @@
 
 > Hạ tầng theme: module loader (what-loads-when), nạp theo màn admin, template router, enqueue, guard upload/file/CSP, AI settings/providers, địa chỉ VN, thông tin công ty, admin chrome.
 
-23 file · ~5.100 dòng · 159 hàm (44% có docblock)
+24 file · ~5.100 dòng · 161 hàm (45% có docblock)
 
 [← Mục lục bản đồ code](README.md)
 
@@ -45,7 +45,7 @@ Module khác móc vào đây để thêm hành vi — đổi tên là gãy im l�
 
 ## Hook khu này lắng nghe
 
-`_wp_post_revision_fields` · `admin_enqueue_scripts` ×2 · `admin_init` ×6 · `admin_menu` · `admin_notices` · `admin_url` · `after_setup_theme` ×2 · `after_switch_theme` · `default_option_mkh_sms_settings` · `edit_user_profile_update` · `erp_frontend_settings_context` · `erp_frontend_settings_pages` · `get_user_option_admin_color` · `hithean_top_bar_after` · `init` ×7 · `nocache_headers` · `option_mkh_sms_settings` · `personal_options_update` · `postmeta_form_keys` · `register_post_type_args` · `save_post` · `send_headers` · `template_include` · `template_redirect` ×2 · `user_register` · `woocommerce_email` · `woocommerce_email_order_details` · `woocommerce_email_styles` · `wp` ×2 · `wp_enqueue_scripts` ×4 · `wp_footer` · `wp_handle_upload_prefilter` · `wp_login` · `wp_restore_post_revision` · `wp_save_post_revision_check_for_changes` · `⟨'_wp_post_revision_field_' . $field⟩` · `⟨'_wp_post_revision_field_' . $key⟩`
+`_wp_post_revision_fields` · `admin_enqueue_scripts` ×2 · `admin_init` ×6 · `admin_menu` · `admin_notices` · `admin_url` · `after_setup_theme` ×2 · `after_switch_theme` · `default_option_mkh_sms_settings` · `edit_user_profile_update` · `erp_frontend_settings_context` · `erp_frontend_settings_pages` · `get_user_option_admin_color` · `hithean_top_bar_after` · `init` ×7 · `nocache_headers` · `option_mkh_sms_settings` · `personal_options_update` · `postmeta_form_keys` · `register_post_type_args` · `rwmb_normalize_textarea_field` · `rwmb_normalize_wysiwyg_field` · `save_post` · `send_headers` · `template_include` · `template_redirect` ×2 · `user_register` · `woocommerce_email` · `woocommerce_email_order_details` · `woocommerce_email_styles` · `wp` ×2 · `wp_enqueue_scripts` ×4 · `wp_footer` · `wp_handle_upload_prefilter` · `wp_login` · `wp_restore_post_revision` · `wp_save_post_revision_check_for_changes` · `⟨'_wp_post_revision_field_' . $field⟩` · `⟨'_wp_post_revision_field_' . $key⟩`
 
 ## File
 
@@ -221,6 +221,13 @@ Lark — kết nối dùng chung cho mọi thông báo của site (GIỐNG HỆT
 | `child_theme_lark_last(string $key)` | — |
 | `child_theme_lark_migrate()` | Chuyển webhook riêng của từng tính năng (trước khi có kênh) sang kênh, 1 lần. Không đè kênh đã có. kho ← *_export_lark_settings (enabled + webhook_url); shopee_ai ← spx_ai_alert… |
 | `child_theme_lark_settings_tab(string $page_url)` | Tab Cài đặt ERP → Lark: kênh của mọi tính năng + ô riêng của tính năng (hook) + gửi thử + nhật ký. |
+
+### `core/metabox-html-sanitize.php`
+
+| Hàm | Mô tả |
+|---|---|
+| `hithean_metabox_kses_slashed($value)` | Lọc HTML cho field Meta Box (wysiwyg / textarea) đúng quy ước slash. |
+| `hithean_metabox_html_field($field)` | Chỉ thay bộ lọc mặc định của Meta Box; field tự khai sanitize_callback (kể cả 'none') giữ nguyên. |
 
 ### `core/module-loader.php`
 
