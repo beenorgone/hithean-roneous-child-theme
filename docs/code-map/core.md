@@ -4,7 +4,7 @@
 
 > Hạ tầng theme: module loader (what-loads-when), nạp theo màn admin, template router, enqueue, guard upload/file/CSP, AI settings/providers, địa chỉ VN, thông tin công ty, admin chrome.
 
-24 file · ~5.100 dòng · 161 hàm (45% có docblock)
+23 file · ~4.800 dòng · 153 hàm (45% có docblock)
 
 [← Mục lục bản đồ code](README.md)
 
@@ -31,8 +31,6 @@ Module khác móc vào đây để thêm hành vi — đổi tên là gãy im l�
 | `hithean_sfm_enabled` | module-loader.php |
 | `hithean_social_display_page_slugs` | module-loader.php |
 | `litespeed_purge_all` | theme-code-cache.php |
-| `mfg_revision_meta_keys` | cpt-revisions.php |
-| `mfg_revision_taxonomies` | cpt-revisions.php |
 | `theme_ai_fallback_chain` | ai-providers.php |
 | `theme_ai_feature_registry` | ai-settings.php |
 | `theme_ai_limit_cooldown` | ai-providers.php |
@@ -45,7 +43,7 @@ Module khác móc vào đây để thêm hành vi — đổi tên là gãy im l�
 
 ## Hook khu này lắng nghe
 
-`_wp_post_revision_fields` · `admin_enqueue_scripts` ×2 · `admin_init` ×6 · `admin_menu` · `admin_notices` · `admin_url` · `after_setup_theme` ×2 · `after_switch_theme` · `default_option_mkh_sms_settings` · `edit_user_profile_update` · `erp_frontend_settings_context` · `erp_frontend_settings_pages` · `get_user_option_admin_color` · `hithean_top_bar_after` · `init` ×7 · `nocache_headers` · `option_mkh_sms_settings` · `personal_options_update` · `postmeta_form_keys` · `register_post_type_args` · `rwmb_normalize_textarea_field` · `rwmb_normalize_wysiwyg_field` · `save_post` · `send_headers` · `template_include` · `template_redirect` ×2 · `user_register` · `woocommerce_email` · `woocommerce_email_order_details` · `woocommerce_email_styles` · `wp` ×2 · `wp_enqueue_scripts` ×4 · `wp_footer` · `wp_handle_upload_prefilter` · `wp_login` · `wp_restore_post_revision` · `wp_save_post_revision_check_for_changes` · `⟨'_wp_post_revision_field_' . $field⟩` · `⟨'_wp_post_revision_field_' . $key⟩`
+`admin_enqueue_scripts` ×2 · `admin_init` ×6 · `admin_menu` · `admin_notices` · `admin_url` · `after_setup_theme` ×2 · `after_switch_theme` · `default_option_mkh_sms_settings` · `edit_user_profile_update` · `erp_frontend_settings_context` · `erp_frontend_settings_pages` · `get_user_option_admin_color` · `hithean_top_bar_after` · `init` ×6 · `nocache_headers` · `option_mkh_sms_settings` · `personal_options_update` · `postmeta_form_keys` · `rwmb_normalize_textarea_field` · `rwmb_normalize_wysiwyg_field` · `send_headers` · `template_include` · `template_redirect` ×2 · `user_register` · `woocommerce_email` · `woocommerce_email_order_details` · `woocommerce_email_styles` · `wp` ×2 · `wp_enqueue_scripts` ×4 · `wp_footer` · `wp_handle_upload_prefilter` · `wp_login`
 
 ## File
 
@@ -132,19 +130,6 @@ Browser-local navigation toggle for standard WordPress backend screens.
 | `hithean_company_info_export_url()` | — |
 | `hithean_company_info_handle_import()` | Xử lý import JSON (upload file hoặc dán trực tiếp) — chấp nhận và ghi đè toàn bộ field đã biết, field lạ/JSON hỏng bị bỏ qua (sanitize callback lọc). Trả về mảng settings đã lưu… |
 | `hithean_company_info_render_settings_tab()` | — |
-
-### `core/cpt-revisions.php`
-
-| Hàm | Mô tả |
-|---|---|
-| `hithean_revision_meta_keys()` | Meta keys cần snapshot vào post revisions. |
-| `hithean_revision_taxonomies()` | Product taxonomies cần snapshot cùng revision. |
-| `hithean_revision_term_meta_key(string $taxonomy)` | — |
-| `hithean_revision_get_meta_value(int $post_id, string $key)` | — |
-| `hithean_revision_get_term_value(int $post_id, string $taxonomy)` | — |
-| `hithean_revision_copy_meta_to_revision(int $post_id, int $revision_id)` | — |
-| `hithean_save_post_meta_revision(int $post_id)` | — |
-| `enable_revisions_for_all_custom_post_types_with_meta()` | Kích hoạt revisions và theo dõi meta cho mọi CPT (bao gồm không public). |
 
 ### `core/email-overrides.php`
 
