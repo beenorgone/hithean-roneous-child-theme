@@ -149,10 +149,27 @@ foreach (['added_post_meta', 'updated_post_meta', 'deleted_post_meta'] as $thean
 }
 unset($thean_hpc_hook);
 
+/**
+ * Chắc chắn không phải đơn? Nhớ theo ID trong một request: một trang khách đọc meta của menu, sản phẩm, ảnh hàng chục
+ * nghìn lần, bộ lọc dưới phải thoát ngay ở những lần đó. ID chưa có post → không nhớ (có thể được tạo sau).
+ */
+function thean_hpos_is_not_order(int $id): bool
+{
+    static $known = [];
+    if (isset($known[$id])) {
+        return true;
+    }
+    $type = get_post_type($id);
+    if (!$type || in_array($type, ['shop_order', 'shop_order_placehold'], true)) {
+        return false;
+    }
+    return $known[$id] = true;
+}
+
 add_filter('get_post_metadata', static function ($value, $object_id, $meta_key, $single) {
     static $busy = false;
     $object_id = (int) $object_id;
-    if ($value !== null || $busy || $object_id <= 0 || !is_string($meta_key)
+    if ($value !== null || $busy || $object_id <= 0 || !is_string($meta_key) || thean_hpos_is_not_order($object_id)
         || !(thean_hpos_read_key($meta_key, thean_hpos_read_private_keys()) || (thean_hpos_direct() && thean_hpos_direct_key($meta_key)))
         || !thean_hpos_on()
         || !in_array(get_post_type($object_id), ['shop_order', 'shop_order_placehold'], true)) {

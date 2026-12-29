@@ -13,12 +13,12 @@ namespace {
     define('ABSPATH', __DIR__);
     $GLOBALS['filters'] = [];
     $GLOBALS['sync'] = 'yes';
-    function get_option($k, $d = false) { return $k === 'woocommerce_custom_orders_table_data_sync_enabled' ? $GLOBALS['sync'] : $d; }
+    function get_option($k, $d = false) { $GLOBALS['reads']['option'] = ($GLOBALS['reads']['option'] ?? 0) + 1; return $k === 'woocommerce_custom_orders_table_data_sync_enabled' ? $GLOBALS['sync'] : $d; }
     function add_filter($hook, $cb) { $GLOBALS['filters'][$hook] = $cb; }
     function add_action($hook, $cb) {}
     function apply_filters($hook, $value) { return $value; }
     function did_action($hook) { return 1; }
-    function get_post_type($id) { return $GLOBALS['types'][$id] ?? false; }
+    function get_post_type($id) { $GLOBALS['reads']['type'] = ($GLOBALS['reads']['type'] ?? 0) + 1; return $GLOBALS['types'][$id] ?? false; }
     function thean_legacy_meta_empty($v): bool { return is_array($v) ? $v === [] : trim((string) $v) === ''; }
     class WC_Order
     {
@@ -71,6 +71,19 @@ namespace {
     check(!thean_hpos_direct_key('_thean_export_ai_check_lock') && !thean_hpos_direct_key('_edit_lock') && !thean_hpos_direct_key('_wp_old_date') && thean_hpos_direct_key('_order_ghtk_full'), 'khóa / meta nội bộ WP ở lại posts, còn lại đi HPOS');
     check($f(null, 20, 'hdsd', true) === null && $w['add_post_metadata'](null, 20, 'hdsd', 'x', false) === null, 'không phải đơn → không đụng');
     check($w['update_post_metadata'](false, 10, 'ship_code', 'X', '') === false, 'filter khác đã quyết định → giữ');
+
+    // Trang khách đọc meta của menu / sản phẩm hàng chục nghìn lần → chỉ lần đầu của mỗi ID được tra loại bài viết.
+    $GLOBALS['types'][30] = 'nav_menu_item';
+    $GLOBALS['reads'] = [];
+    for ($i = 0; $i < 1000; $i++) {
+        $f(null, 30, '_menu_item_type', true);
+        $f(null, 30, 'menu_icon', true);
+    }
+    check(($GLOBALS['reads']['type'] ?? 0) === 1 && empty($GLOBALS['reads']['option']), 'không phải đơn → 2000 lần đọc chỉ tra loại 1 lần, không đọc option');
+    check($f(null, 40, 'shipper', true) === null, 'ID chưa có post → không đụng');
+    $GLOBALS['types'][40]  = 'shop_order_placehold';
+    $GLOBALS['orders'][40] = ['shipper' => ['SPX']];
+    check($f(null, 40, 'shipper', true) === ['SPX'], 'ID vừa thành đơn trong cùng request → đọc HPOS');
 
     echo $fail ? "\n$fail lỗi\n" : "\nTất cả ok\n";
     exit($fail ? 1 : 0);

@@ -4,7 +4,7 @@
 
 > Đơn hàng: trạng thái, số đơn, khóa đơn cũ, bước vận hành + board "Cần xử lý", bảng điều phối, tìm đơn, /quan-ly-don, HPOS, VAT, xuất kho + Lark.
 
-51 file · ~15.600 dòng · 637 hàm (70% có docblock)
+51 file · ~15.600 dòng · 638 hàm (70% có docblock)
 
 [← Mục lục bản đồ code](README.md)
 
@@ -313,6 +313,7 @@ HPOS: helper + đọc meta đơn từ HPOS. Dùng chung theanmarket + hithean (f
 | `thean_hpos_read_key(string $key, array $private_keys)` | Có đọc key này từ HPOS không? Hàm thuần. |
 | `thean_hpos_order_metabox_keys()` | ID các ô Meta Box gắn lên đơn. Meta Box lưu bằng update_post_meta → chỉ vào posts; hook dưới chép sang HPOS bằng hàm của order-legacy-meta-sync.php. Thiếu bước này: filter đọc t… |
 | `thean_hpos_mirror_metabox_meta(int $post_id, string $key)` | Ghi post meta một ô Meta Box của đơn → chép nguyên tập giá trị sang HPOS. |
+| `thean_hpos_is_not_order(int $id)` | Chắc chắn không phải đơn? Nhớ theo ID trong một request: một trang khách đọc meta của menu, sản phẩm, ảnh hàng chục nghìn lần, bộ lọc dưới phải thoát ngay ở những lần đó. ID chư… |
 | `thean_hpos_direct_key(string $key)` | Key đọc / ghi thẳng HPOS khi đồng bộ tắt: mọi key trừ khóa tạm (*_lock) và meta nội bộ của WP. Hàm thuần. |
 | `thean_hpos_core_method($order, string $key, string $op)` | Key là CỘT lõi của WC (không nằm trong wc_orders_meta) → tên hàm get_ / set_ của đơn; '' nếu là meta thường. |
 | `thean_hpos_direct_order(int $id, $key)` | Đơn bán nếu lượt ghi post meta này phải đi thẳng HPOS; null = để WP xử lý như thường. |
