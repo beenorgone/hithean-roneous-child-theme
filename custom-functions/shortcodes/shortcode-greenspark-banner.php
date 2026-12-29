@@ -4,50 +4,10 @@ if (!defined('ABSPATH')) {
     exit; // Exit if accessed directly
 }
 
-/**
- * Fetch Greenspark Widget via Secure AJAX
- */
+/** AJAX: trả HTML banner đã giữ sẵn (integrations/greenspark.php). */
 function get_greenspark_banner() {
-    // SECURITY: API key khai trong wp-config.php: define('HITHEAN_GREENSPARK_API_KEY', '...'); — không để trong code.
-    $api_key = defined('HITHEAN_GREENSPARK_API_KEY') ? (string) HITHEAN_GREENSPARK_API_KEY : '';
-    if ($api_key === '') {
-        exit;
-    }
-
-    // Greenspark API URL
-    $api_url = 'https://api.getgreenspark.com/v2/widgets/full-width-banner?lng=en';
-
-    // API request body
-    $body = json_encode([
-        //'options' => ['trees', 'monthsEarthPositive', 'plastic', 'plastic', 'carbon', 'kelp', 'straws', 'miles', 'footballPitches']
-        'options' => ['trees', 'monthsEarthPositive', 'carbon', 'footballPitches']
-    ]);
-
-    // Send request to Greenspark API
-    $response = wp_remote_post($api_url, [
-        'method'    => 'POST',
-        'headers'   => [
-            'accept'        => 'application/json',
-            'content-type'  => 'application/json',
-            'x-api-key'     => $api_key
-        ],
-        'body'    => $body,
-        'timeout' => 15,
-    ]);
-
-    // Handle errors
-    if (is_wp_error($response)) {
-        wp_die('Error connecting to Greenspark API');
-    }
-
-    // Retrieve API response body
-    $data = wp_remote_retrieve_body($response);
-
-    // SECURITY: Force correct content type
-    header('Content-Type: text/html');
-    
-    // Return raw HTML (no JSON encoding needed)
-    echo $data;
+    header('Content-Type: text/html; charset=UTF-8');
+    echo hithean_greenspark_html('full-width-banner'); // phpcs:ignore WordPress.Security.EscapeOutput -- HTML từ API của Greenspark
     exit;
 }
 
@@ -74,7 +34,6 @@ function greenspark_banner_shortcode() {
         })
         .then(response => response.text())  // Expecting raw HTML
         .then(html => {
-            console.log("Received Greenspark HTML:", html); // Debugging
             document.getElementById("greenspark-banner").innerHTML = html; // Insert HTML into div
         })
         .catch(error => console.error("Error loading Greenspark widget:", error));

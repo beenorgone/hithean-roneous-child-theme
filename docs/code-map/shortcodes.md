@@ -364,7 +364,7 @@ Shortcode: [certifications] Khối "Hệ thống sản xuất & chứng nhận" 
 
 | Hàm | Mô tả |
 |---|---|
-| `get_greenspark_banner()` | Fetch Greenspark Widget via Secure AJAX |
+| `get_greenspark_banner()` | AJAX: trả HTML banner đã giữ sẵn (integrations/greenspark.php). |
 | `greenspark_banner_shortcode()` | Register Shortcode for Greenspark Banner |
 
 ### `shortcodes/shortcode-order-export-confirm.php`

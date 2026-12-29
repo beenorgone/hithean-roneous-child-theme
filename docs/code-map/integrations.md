@@ -4,7 +4,7 @@
 
 > Adapter ngoài theme: MCP liên site (mcp-site-link), hóa đơn eim (shipper / mã vận đơn / meta xuất kho), GHTK.
 
-6 file · ~900 dòng · 29 hàm (90% có docblock)
+7 file · ~1.000 dòng · 32 hàm (91% có docblock)
 
 [← Mục lục bản đồ code](README.md)
 
@@ -16,12 +16,13 @@
 | AJAX công khai | `update_shipping_status` | ghtk-daily-sync.php |
 | REST | `ivar-recruit/v1/refresh` | ivar-recruitment.php |
 | cron | `hithean_ghtk_sync_tick` | ghtk-daily-sync.php |
+| cron | `hithean_greenspark_refresh` | greenspark.php |
 | cron | `hithean_recruit_refresh` | ivar-recruitment.php |
 | shortcode | `[ivar_tuyen_dung]` | ivar-recruitment.php |
 
 ## Hook khu này lắng nghe
 
-`cron_schedules` · `devvn_ghtk_create_order_products` · `devvn_ghtk_shipping_methob` · `eim_export_meta_map` · `eim_order_shipper_label` · `eim_order_shipper_tracking_code` · `erp_mesh_activity_hooks` · `erp_mesh_order_export_confirmed` · `hithean_ghtk_sync_tick` · `hithean_recruit_refresh` · `init` ×2 · `rest_api_init` · `thean_order_portal_bulk_tools` · `woocommerce_before_order_object_save`
+`cron_schedules` · `devvn_ghtk_create_order_products` · `devvn_ghtk_shipping_methob` · `eim_export_meta_map` · `eim_order_shipper_label` · `eim_order_shipper_tracking_code` · `erp_mesh_activity_hooks` · `erp_mesh_order_export_confirmed` · `hithean_ghtk_sync_tick` · `hithean_greenspark_refresh` · `hithean_recruit_refresh` · `init` ×2 · `rest_api_init` · `thean_order_portal_bulk_tools` · `woocommerce_before_order_object_save`
 
 ## File
 
@@ -61,6 +62,16 @@ Hithean policy for the mcp-site-link plugin. Group, peers and transport are conf
 | `hithean_ghtk_sync_can_run()` | Quyền thay trạng thái hàng loạt dùng đúng danh sách người được phép của luồng đơn. |
 | `hithean_ghtk_sync_portal_ajax()` | Endpoint điều khiển chỉ tạo lượt; kiểm tra trạng thái không thực thi job/API. |
 | `hithean_ghtk_sync_portal_button()` | Nút đồng bộ tất cả đơn GHTK đủ điều kiện trên portal, không phụ thuộc lịch ngày. |
+
+### `integrations/greenspark.php`
+
+Widget Greenspark: giữ sẵn HTML, khách không chờ API.
+
+| Hàm | Mô tả |
+|---|---|
+| `hithean_greenspark_widgets()` | Các widget đang dùng: đường dẫn API + nội dung gửi. |
+| `hithean_greenspark_fetch(string $widget, int $timeout = 15)` | Gọi API và cất kết quả. Trả HTML mới, '' nếu lỗi (bản cũ giữ nguyên). |
+| `hithean_greenspark_html(string $widget)` | HTML của widget. Chỉ lần đầu tiên (chưa có bản nào) mới gọi API ngay, chờ tối đa 4 giây. |
 
 ### `integrations/ivar-recruitment.php`
 

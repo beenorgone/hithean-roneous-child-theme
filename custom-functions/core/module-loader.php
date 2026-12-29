@@ -81,6 +81,7 @@ $general_includes = [
     'custom-functions/woocommerce/products/woocommerce-settings.php',
     'custom-functions/marketing/popup-widget.php',
     'custom-functions/shortcodes/shortcode-field-content.php',
+    'custom-functions/integrations/greenspark.php', // HTML widget Greenspark giữ sẵn, cron làm mới
     'custom-functions/shortcodes/shortcode-greenspark-banner.php',
     // product-page.php, product-linking.php → conditional (xem tpc_loader_modules)
     'custom-functions/woocommerce/products/product-nutrition-label.php',
