@@ -682,14 +682,17 @@ function thean_ops_step_open_sql(array $t): string
     $since    = gmdate('Y-m-d H:i:s', time() - THEAN_OPS_PROOF_DAYS * DAY_IN_SECONDS);
     // Đọc yêu cầu hoàn gốc: bước lưu sẵn có thể thiếu / sai nên không đủ để tìm đơn cần backfill.
     // Giữ cả bước return đã lưu để cron dọn bước cũ khi yêu cầu hoàn vừa kết thúc / bị xóa ngoài hook.
+    // Mỗi EXISTS một meta_key để dùng index (order_id, meta_key): gộp bằng OR thì MySQL đọc hết meta của từng đơn.
     $returns  = "EXISTS (SELECT 1 FROM {$t['meta']} r WHERE r.{$t['fk']} = o.{$t['id']}
-                    AND ((r.meta_key = 'return_status' AND TRIM(r.meta_value) <> ''
-                          AND TRIM(r.meta_value) <> 'Hủy yêu cầu' AND TRIM(r.meta_value) NOT LIKE 'Đã nhận%')
-                         OR (r.meta_key = '" . THEAN_OPS_STEP_META . "' AND r.meta_value = 'return')))";
+                    AND r.meta_key = 'return_status' AND TRIM(r.meta_value) <> ''
+                    AND TRIM(r.meta_value) <> 'Hủy yêu cầu' AND TRIM(r.meta_value) NOT LIKE 'Đã nhận%')
+                 OR EXISTS (SELECT 1 FROM {$t['meta']} rs WHERE rs.{$t['fk']} = o.{$t['id']}
+                    AND rs.meta_key = '" . THEAN_OPS_STEP_META . "' AND rs.meta_value = 'return')";
+    // Lọc ngày đứng trước các EXISTS: MySQL xét điều kiện theo thứ tự, đơn cũ bị loại trước khi phải đọc meta.
     return "FROM {$t['orders']} o WHERE o.{$t['type']} = 'shop_order'
              AND o.{$t['status']} NOT IN ('trash', 'auto-draft', 'wc-checkout-draft', 'draft')
-             AND (o.{$t['status']} NOT IN ({$excluded}) OR {$returns} OR (o.{$t['status']} = 'wc-completed' AND ({$cod_method} OR " . thean_ops_cod_sql($t) . ")) OR (o.{$t['status']} IN ({$proof}) AND o.{$t['date']} >= '{$since}'))
-             AND " . thean_ops_age_sql($t);
+             AND " . thean_ops_age_sql($t) . "
+             AND (o.{$t['status']} NOT IN ({$excluded}) OR {$returns} OR (o.{$t['status']} = 'wc-completed' AND ({$cod_method} OR " . thean_ops_cod_sql($t) . ")) OR (o.{$t['status']} IN ({$proof}) AND o.{$t['date']} >= '{$since}'))";
 }
 
 /** Đơn mở chưa được tính bước theo logic hiện tại (THEAN_OPS_STEP_VERSION), mới nhất trước. @return int[] */

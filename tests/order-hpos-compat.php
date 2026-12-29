@@ -12,6 +12,8 @@ namespace Automattic\WooCommerce\Utilities {
 namespace {
     define('ABSPATH', __DIR__);
     $GLOBALS['filters'] = [];
+    $GLOBALS['sync'] = 'yes';
+    function get_option($k, $d = false) { return $k === 'woocommerce_custom_orders_table_data_sync_enabled' ? $GLOBALS['sync'] : $d; }
     function add_filter($hook, $cb) { $GLOBALS['filters'][$hook] = $cb; }
     function add_action($hook, $cb) {}
     function apply_filters($hook, $value) { return $value; }
@@ -60,6 +62,15 @@ namespace {
     ]; } }
     function rwmb_get_registry($t) { return new RWMB_Reg(); }
     check(thean_hpos_order_metabox_keys() === ['handling_status', 'return_status'], 'lấy ô Meta Box của đơn, bỏ ô của SP');
+
+    // Đồng bộ TẮT: HPOS là kho duy nhất (thử với WordPress + WooCommerce thật: VPS/ops/orders-clean.sh).
+    $w = $GLOBALS['filters'];
+    check($w['add_post_metadata'](null, 10, 'ship_code', 'X', false) === null && $w['delete_post_metadata'](null, 10, 'ship_code', '', false) === null, 'đồng bộ bật → ghi post meta như cũ');
+    $GLOBALS['sync'] = 'no';
+    check(thean_hpos_direct(), 'thean_hpos_direct khi đồng bộ tắt');
+    check(!thean_hpos_direct_key('_thean_export_ai_check_lock') && !thean_hpos_direct_key('_edit_lock') && !thean_hpos_direct_key('_wp_old_date') && thean_hpos_direct_key('_order_ghtk_full'), 'khóa / meta nội bộ WP ở lại posts, còn lại đi HPOS');
+    check($f(null, 20, 'hdsd', true) === null && $w['add_post_metadata'](null, 20, 'hdsd', 'x', false) === null, 'không phải đơn → không đụng');
+    check($w['update_post_metadata'](false, 10, 'ship_code', 'X', '') === false, 'filter khác đã quyết định → giữ');
 
     echo $fail ? "\n$fail lỗi\n" : "\nTất cả ok\n";
     exit($fail ? 1 : 0);

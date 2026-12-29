@@ -56,7 +56,7 @@ if (!function_exists("hithean_order_save_solver_mark")) {
         if ($post_id <= 0) {
             $post_id = hithean_order_admin_current_post_id();
         }
-        if ($post_id <= 0 || get_post_type($post_id) !== "shop_order") {
+        if ($post_id <= 0 || !in_array(get_post_type($post_id), ["shop_order", "shop_order_placehold"], true)) {
             return;
         }
 
@@ -79,7 +79,7 @@ if (!function_exists("hithean_keep_order_edit_redirect")) {
         $post_id = is_object($post_id) && isset($post_id->ID) ? $post_id->ID : $post_id;
         $post_id = absint($post_id);
 
-        if ($post_id <= 0 || get_post_type($post_id) !== "shop_order") {
+        if ($post_id <= 0 || !in_array(get_post_type($post_id), ["shop_order", "shop_order_placehold"], true)) {
             return $location;
         }
 
@@ -137,7 +137,7 @@ if (!function_exists("hithean_order_save_error_solver")) {
 
         register_shutdown_function(function () {
             $post_id = hithean_order_admin_current_post_id();
-            if ($post_id <= 0 || get_post_type($post_id) !== "shop_order") {
+            if ($post_id <= 0 || !in_array(get_post_type($post_id), ["shop_order", "shop_order_placehold"], true)) {
                 return;
             }
 

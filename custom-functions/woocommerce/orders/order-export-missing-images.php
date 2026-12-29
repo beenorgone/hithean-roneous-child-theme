@@ -38,10 +38,12 @@ function thean_export_missing_ids(array $filters): array
         $wpdb->prepare("o.{$status} IN (" . implode(',', array_fill(0, count($statuses), '%s')) . ')', ...$statuses),
     ];
     // A nonempty image value in either store counts as existing evidence, matching legacy fallback reads.
-    $stores = [[$wpdb->postmeta, 'post_id']];
+    // Sync off: HPOS is the only store, wp_postmeta is stale or already cleaned.
+    $stores = function_exists('thean_hpos_direct') && thean_hpos_direct() ? [] : [[$wpdb->postmeta, 'post_id']];
     if ($hpos) $stores[] = [$wpdb->prefix . 'wc_orders_meta', 'order_id'];
     foreach ($stores as [$meta_table, $order_key]) {
-        $where[] = "NOT EXISTS (SELECT 1 FROM {$meta_table} m WHERE m.{$order_key} = o.{$id}"
+        // NO_SEMIJOIN: tra meta theo từng đơn (đã lọc ngày) bằng index, thay vì MySQL gom trước cả bảng meta hàng triệu dòng.
+        $where[] = "NOT EXISTS (SELECT /*+ NO_SEMIJOIN() */ 1 FROM {$meta_table} m WHERE m.{$order_key} = o.{$id}"
             . " AND m.meta_key IN ('warehouse_export_images', '_spx_date')"
             . " AND TRIM(REPLACE(REPLACE(REPLACE(COALESCE(m.meta_value, ''), CHAR(13), ''), CHAR(10), ''), CHAR(9), '')) <> '')";
     }

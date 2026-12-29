@@ -4,7 +4,7 @@
 
 > Đơn hàng: trạng thái, số đơn, khóa đơn cũ, bước vận hành + board "Cần xử lý", bảng điều phối, tìm đơn, /quan-ly-don, HPOS, VAT, xuất kho + Lark.
 
-51 file · ~15.400 dòng · 631 hàm (69% có docblock)
+51 file · ~15.600 dòng · 637 hàm (70% có docblock)
 
 [← Mục lục bản đồ code](README.md)
 
@@ -70,10 +70,11 @@ Module khác móc vào đây để thêm hành vi — đổi tên là gãy im l�
 | `woocommerce_order_tracking_form` | order-tracking.php |
 | `woocommerce_order_tracking_form_end` | order-tracking.php |
 | `woocommerce_order_tracking_form_start` | order-tracking.php |
+| `⟨$past . '_post_meta'⟩` | order-hpos-compat.php |
 
 ## Hook khu này lắng nghe
 
-`acp/column/value` · `acp/storage_model/meta` · `add_meta_boxes` · `added_post_meta` · `admin_body_class` ×2 · `admin_enqueue_scripts` ×5 · `admin_footer` ×10 · `admin_head` ×2 · `admin_init` ×4 · `admin_menu` · `admin_notices` · `admin_print_footer_scripts` · `child_theme_lark_settings_fields` · `child_theme_lark_settings_save` · `cron_schedules` · `current_screen` · `deleted_post_meta` ×2 · `devvn_ghtk_create_order_products` ×2 · `disable_months_dropdown` · `edit_form_top` · `eim_is_internal_order` · `get_post_metadata` · `hithean_export_ai_check_async` · `hithean_export_ai_check_completed` · `hithean_export_lark_alert_async` · `hithean_export_lark_batch_async` · `hithean_export_lark_notify_async` · `hithean_export_lark_remind_async` · `hithean_warehouse_export_confirmed` · `init` ×7 · `manage_posts_extra_tablenav` · `mkh_order_is_internal` · `order_edit_form_top` · `post_class` · `posts_pre_query` · `quick_log_cleanup_pending` · `redirect_post_location` · `request` · `rwmb_field_meta` · `rwmb_meta_boxes` · `rwmb_warehouse_export_images_value` · `save_post_shop_order` · `shutdown` ×4 · `stl_job_done` · `stl_job_failed` · `template_redirect` ×3 · `thean_expiry_digest` · `thean_expiry_order_check` · `thean_image_archive_tick` · `thean_ops_step_backfill` · `thean_ops_step_sweep` · `thean_order_issues_changed` · `thean_order_issues_scan` · `theme_ai_feature_registry` ×2 · `updated_post_meta` · `wc_order_statuses` · `woocommerce_admin_order_actions` ×4 · `woocommerce_admin_order_actions_end` · `woocommerce_admin_order_actions_start` · `woocommerce_after_order_object_save` ×4 · `woocommerce_before_delete_order` · `woocommerce_before_delete_order_item` · `woocommerce_before_order_itemmeta` · `woocommerce_before_order_object_save` ×4 · `woocommerce_cart_calculate_fees` · `woocommerce_checkout_create_order_fee_item` · `woocommerce_hpos_pre_query` · `woocommerce_new_order` · `woocommerce_order_list_table_extra_tablenav` · `woocommerce_order_list_table_prepare_items_query_args` · `woocommerce_order_number` · `woocommerce_order_status_changed` ×4 · `woocommerce_order_status_failed` · `woocommerce_order_status_on-hold` · `woocommerce_order_status_packaging` · `woocommerce_order_status_processing` · `woocommerce_order_status_received-payment` · `woocommerce_order_status_shipping` · `woocommerce_order_statuses_that_restore_stock` · `woocommerce_process_shop_order_meta` · `woocommerce_thankyou` · `woocommerce_trash_order` · `woocommerce_update_order` · `wp_enqueue_scripts` ×2 · `wp_footer` ×4 · `wp_get_attachment_url` · `⟨$hook⟩` · `⟨$thean_hpc_hook⟩` · `⟨$thean_lms_hook⟩` · `⟨$thean_ops_hook⟩` ×2 · `⟨'wp_ajax_' . $action⟩`
+`acp/column/value` · `acp/storage_model/meta` · `add_meta_boxes` · `add_post_metadata` · `added_post_meta` · `admin_body_class` ×2 · `admin_enqueue_scripts` ×5 · `admin_footer` ×10 · `admin_head` ×2 · `admin_init` ×4 · `admin_menu` · `admin_notices` · `admin_print_footer_scripts` · `child_theme_lark_settings_fields` · `child_theme_lark_settings_save` · `cron_schedules` · `current_screen` · `delete_post_metadata` · `deleted_post_meta` ×2 · `devvn_ghtk_create_order_products` ×2 · `disable_months_dropdown` · `edit_form_top` · `eim_is_internal_order` · `get_post_metadata` · `hithean_export_ai_check_async` · `hithean_export_ai_check_completed` · `hithean_export_lark_alert_async` · `hithean_export_lark_batch_async` · `hithean_export_lark_notify_async` · `hithean_export_lark_remind_async` · `hithean_warehouse_export_confirmed` · `init` ×7 · `manage_posts_extra_tablenav` · `mkh_order_is_internal` · `order_edit_form_top` · `post_class` · `posts_pre_query` · `quick_log_cleanup_pending` · `redirect_post_location` · `request` · `rwmb_field_meta` · `rwmb_meta_boxes` · `rwmb_warehouse_export_images_value` · `save_post_shop_order` · `shutdown` ×4 · `stl_job_done` · `stl_job_failed` · `template_redirect` ×3 · `thean_expiry_digest` · `thean_expiry_order_check` · `thean_image_archive_tick` · `thean_ops_step_backfill` · `thean_ops_step_sweep` · `thean_order_issues_changed` · `thean_order_issues_scan` · `theme_ai_feature_registry` ×2 · `update_post_metadata` · `updated_post_meta` · `wc_order_statuses` · `woocommerce_admin_order_actions` ×4 · `woocommerce_admin_order_actions_end` · `woocommerce_admin_order_actions_start` · `woocommerce_after_order_object_save` ×4 · `woocommerce_before_delete_order` · `woocommerce_before_delete_order_item` · `woocommerce_before_order_itemmeta` · `woocommerce_before_order_object_save` ×4 · `woocommerce_cart_calculate_fees` · `woocommerce_checkout_create_order_fee_item` · `woocommerce_hpos_pre_query` · `woocommerce_new_order` · `woocommerce_order_list_table_extra_tablenav` · `woocommerce_order_list_table_prepare_items_query_args` · `woocommerce_order_number` · `woocommerce_order_status_changed` ×4 · `woocommerce_order_status_failed` · `woocommerce_order_status_on-hold` · `woocommerce_order_status_packaging` · `woocommerce_order_status_processing` · `woocommerce_order_status_received-payment` · `woocommerce_order_status_shipping` · `woocommerce_order_statuses_that_restore_stock` · `woocommerce_process_shop_order_meta` ×2 · `woocommerce_thankyou` · `woocommerce_trash_order` · `woocommerce_update_order` · `wp_enqueue_scripts` ×2 · `wp_footer` ×4 · `wp_get_attachment_url` · `⟨$hook⟩` · `⟨$thean_hpc_hook⟩` · `⟨$thean_lms_hook⟩` · `⟨$thean_ops_hook⟩` ×2 · `⟨'wp_ajax_' . $action⟩`
 
 ## File
 
@@ -303,6 +304,7 @@ HPOS: helper + đọc meta đơn từ HPOS. Dùng chung theanmarket + hithean (f
 | Hàm | Mô tả |
 |---|---|
 | `thean_hpos_on()` | — |
+| `thean_hpos_direct()` | HPOS là kho duy nhất: đồng bộ sang bảng posts đã tắt (bản ở posts cũ hoặc đã dọn → không đọc, không chép ngược). |
 | `thean_is_shop_order_id(int $id)` | — |
 | `thean_order_edit_url(int $id)` | — |
 | `thean_order_list_url(array $args = [])` | — |
@@ -311,6 +313,10 @@ HPOS: helper + đọc meta đơn từ HPOS. Dùng chung theanmarket + hithean (f
 | `thean_hpos_read_key(string $key, array $private_keys)` | Có đọc key này từ HPOS không? Hàm thuần. |
 | `thean_hpos_order_metabox_keys()` | ID các ô Meta Box gắn lên đơn. Meta Box lưu bằng update_post_meta → chỉ vào posts; hook dưới chép sang HPOS bằng hàm của order-legacy-meta-sync.php. Thiếu bước này: filter đọc t… |
 | `thean_hpos_mirror_metabox_meta(int $post_id, string $key)` | Ghi post meta một ô Meta Box của đơn → chép nguyên tập giá trị sang HPOS. |
+| `thean_hpos_direct_key(string $key)` | Key đọc / ghi thẳng HPOS khi đồng bộ tắt: mọi key trừ khóa tạm (*_lock) và meta nội bộ của WP. Hàm thuần. |
+| `thean_hpos_core_method($order, string $key, string $op)` | Key là CỘT lõi của WC (không nằm trong wc_orders_meta) → tên hàm get_ / set_ của đơn; '' nếu là meta thường. |
+| `thean_hpos_direct_order(int $id, $key)` | Đơn bán nếu lượt ghi post meta này phải đi thẳng HPOS; null = để WP xử lý như thường. |
+| `thean_hpos_direct_write(WC_Order $order, string $op, string $key, $value, $prev = '')` | add / update / delete_post_meta trên đơn → HPOS, rồi phát lại hook *_post_meta cũ (bump danh sách xuất kho, bước board…). Trả về đúng kiểu của hàm WP tương ứng. |
 
 ### `woocommerce/orders/order-image-archive.php`
 
@@ -432,6 +438,7 @@ HPOS: giữ meta do code cũ ghi thẳng post meta (update_post_meta) khớp v�
 | `thean_legacy_meta_keys()` | Key do code cũ ghi bằng update_post_meta trên đơn (cả tên theanmarket lẫn tên "order_*" của hithean). |
 | `thean_legacy_meta_hpos()` | HPOS đang là nơi lưu chính? |
 | `thean_legacy_meta_busy(?bool $set = null)` | Cờ đang tự ghi (chặn vòng lặp: ghi HPOS → WC đồng bộ ngược ra posts → hook post meta). Đếm lồng nhau: true = vào, false = ra (luôn ghép cặp trong try/finally), không tham số = đ… |
+| `thean_legacy_meta_off()` | Đồng bộ sang posts đã tắt → HPOS là kho duy nhất, không đọc / chép từ posts nữa (order-hpos-compat.php). |
 | `thean_legacy_meta_empty($value)` | Giá trị meta coi là trống ('' / null / [] / chuỗi toàn khoảng trắng). Hàm thuần. |
 | `thean_legacy_meta_save(WC_Order $order)` | Lưu meta HPOS của đơn (không gọi save() — không đổi trạng thái / không kích hook lưu đơn). |
 | `thean_legacy_post_meta_raw(int $post_id, string $key)` | Mọi giá trị của key ở bảng posts, đọc thẳng DB (bỏ qua filter get_post_metadata của order-hpos-compat.php — filter đó trả bản HPOS). Field chọn nhiều của Meta Box (order_export_… |

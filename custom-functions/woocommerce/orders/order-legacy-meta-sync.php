@@ -74,6 +74,12 @@ add_action('woocommerce_after_order_object_save', static function () {
     thean_legacy_meta_busy(false);
 }, PHP_INT_MIN);
 
+/** Đồng bộ sang posts đã tắt → HPOS là kho duy nhất, không đọc / chép từ posts nữa (order-hpos-compat.php). */
+function thean_legacy_meta_off(): bool
+{
+    return function_exists('thean_hpos_direct') && thean_hpos_direct();
+}
+
 /** Giá trị meta coi là trống ('' / null / [] / chuỗi toàn khoảng trắng). Hàm thuần. */
 function thean_legacy_meta_empty($value): bool
 {
@@ -103,6 +109,9 @@ function thean_legacy_meta_save(WC_Order $order): void
  */
 function thean_legacy_post_meta_raw(int $post_id, string $key): array
 {
+    if (thean_legacy_meta_off()) {
+        return []; // bản ở posts là bản cũ — kéo sang HPOS sẽ làm sống lại giá trị đã xóa
+    }
     global $wpdb;
     $rows = $wpdb->get_col($wpdb->prepare("SELECT meta_value FROM {$wpdb->postmeta} WHERE post_id = %d AND meta_key = %s ORDER BY meta_id", $post_id, $key));
     return array_map('maybe_unserialize', (array) $rows);
@@ -134,7 +143,7 @@ function thean_legacy_order_meta_assign(WC_Order $order, string $key, array $val
 /** 1. Post meta của đơn vừa đổi → chép nguyên tập giá trị của key sang HPOS. */
 function thean_legacy_meta_mirror(int $post_id, string $key, $value, bool $delete): void
 {
-    if (thean_legacy_meta_busy() || $post_id <= 0 || !in_array($key, thean_legacy_meta_keys(), true) || !thean_legacy_meta_hpos()
+    if (thean_legacy_meta_busy() || thean_legacy_meta_off() || $post_id <= 0 || !in_array($key, thean_legacy_meta_keys(), true) || !thean_legacy_meta_hpos()
         || !in_array(get_post_type($post_id), ['shop_order', 'shop_order_placehold'], true)) {
         return;
     }
@@ -168,6 +177,16 @@ add_action('deleted_post_meta', static function ($meta_ids, $object_id, $meta_ke
  */
 function thean_order_meta_write(int $order_id, string $key, $value, string $op): void
 {
+    if (thean_legacy_meta_off()) { // *_post_meta đi thẳng HPOS + phát hook cũ; WP bỏ 1 lớp "\\" nên phải wp_slash
+        if ($op === 'delete') {
+            delete_post_meta($order_id, $key);
+        } elseif ($op === 'add') {
+            add_post_meta($order_id, $key, wp_slash($value));
+        } else {
+            update_post_meta($order_id, $key, wp_slash($value));
+        }
+        return;
+    }
     $order = $order_id > 0 && function_exists('wc_get_order') ? wc_get_order($order_id) : null;
     thean_legacy_meta_busy(true); // mirror (thean_legacy_meta_mirror) bỏ qua — đã tự ghi HPOS dưới
     try {
@@ -216,7 +235,7 @@ function thean_order_meta_delete(int $order_id, string $key): void
 /** 2. HPOS trống nhưng posts có → kéo sang HPOS (cập nhật luôn $order). Trả true nếu có đổi. */
 function thean_legacy_meta_reconcile(WC_Order $order): bool
 {
-    if (!thean_legacy_meta_hpos() || $order->get_id() <= 0) {
+    if (!thean_legacy_meta_hpos() || thean_legacy_meta_off() || $order->get_id() <= 0) {
         return false;
     }
     $changed = false;
@@ -238,11 +257,13 @@ function thean_legacy_meta_reconcile(WC_Order $order): bool
 /** Ghi meta vào cả posts lẫn HPOS (và $order đang cầm). */
 function thean_legacy_meta_put(WC_Order $order, string $key, $value): void
 {
-    thean_legacy_meta_busy(true);
-    try {
-        update_post_meta($order->get_id(), $key, $value);
-    } finally {
-        thean_legacy_meta_busy(false);
+    if (!thean_legacy_meta_off()) {
+        thean_legacy_meta_busy(true);
+        try {
+            update_post_meta($order->get_id(), $key, $value);
+        } finally {
+            thean_legacy_meta_busy(false);
+        }
     }
     $order->update_meta_data($key, $value);
     thean_legacy_meta_save($order);
@@ -341,7 +362,7 @@ const THEAN_LEGACY_META_BACKFILL = '1';
 function thean_legacy_meta_backfill_ids(int $limit = 100): array
 {
     global $wpdb;
-    if (!thean_legacy_meta_hpos() || !class_exists('\Automattic\WooCommerce\Internal\DataStores\Orders\OrdersTableDataStore')) {
+    if (!thean_legacy_meta_hpos() || thean_legacy_meta_off() || !class_exists('\Automattic\WooCommerce\Internal\DataStores\Orders\OrdersTableDataStore')) {
         return [];
     }
     $orders = \Automattic\WooCommerce\Internal\DataStores\Orders\OrdersTableDataStore::get_orders_table_name();

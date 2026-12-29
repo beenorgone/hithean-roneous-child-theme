@@ -1201,7 +1201,8 @@ function oppc_record_confirmation_audit(WC_Order $order, string $type, float $am
         'note' => $note,
     ];
 
-    update_post_meta($order->get_id(), '_order_payment_confirmation_audit', wp_json_encode($audit, JSON_UNESCAPED_UNICODE));
+    // Qua thean_order_meta_set: update_post_meta bỏ dấu "\\" → JSON có dấu ngoặc kép bị hỏng.
+    thean_order_meta_set($order->get_id(), '_order_payment_confirmation_audit', wp_json_encode($audit, JSON_UNESCAPED_UNICODE));
 
     $note_parts = [
         sprintf('Thanh toán đã được xác nhận bởi %s lúc %s.', $display_name, $confirmed_at),
