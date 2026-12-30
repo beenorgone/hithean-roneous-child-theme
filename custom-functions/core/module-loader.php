@@ -164,6 +164,7 @@ $general_includes = [
     'custom-functions/integrations/ghtk-daily-sync.php', // GHTK: cron + khóa webhook + cài đặt ERP, mặc định tắt
     // Cross-site MCP nằm ở plugin mcp-site-link; theme chỉ thêm policy.
     'custom-functions/integrations/erp-mesh-adapter.php',
+    'custom-functions/integrations/app-shell-adapter.php', // màu + font của site cho màn đăng nhập App Shell
     'custom-functions/integrations/ops-notify-adapter.php', // cách gửi lark cho plugin Ops Notify (tin vận hành định tuyến theo chủ đề)
     // Đơn vị vận chuyển + mã vận đơn + map meta xuất kho cho hóa đơn eim (REST pull → phải luôn nạp).
     'custom-functions/integrations/eim-order-shipper.php',

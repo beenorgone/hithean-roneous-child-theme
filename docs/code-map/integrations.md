@@ -4,7 +4,7 @@
 
 > Adapter ngoài theme: MCP liên site (mcp-site-link), hóa đơn eim (shipper / mã vận đơn / meta xuất kho), GHTK.
 
-7 file · ~1.000 dòng · 32 hàm (91% có docblock)
+8 file · ~1.000 dòng · 32 hàm (91% có docblock)
 
 [← Mục lục bản đồ code](README.md)
 
@@ -22,9 +22,13 @@
 
 ## Hook khu này lắng nghe
 
-`cron_schedules` · `devvn_ghtk_create_order_products` · `devvn_ghtk_shipping_methob` · `eim_export_meta_map` · `eim_order_shipper_label` · `eim_order_shipper_tracking_code` · `erp_mesh_activity_hooks` · `erp_mesh_order_export_confirmed` · `hithean_ghtk_sync_tick` · `hithean_greenspark_refresh` · `hithean_recruit_refresh` · `init` ×2 · `rest_api_init` · `thean_order_portal_bulk_tools` · `woocommerce_before_order_object_save`
+`app_shell_login_tokens` · `cron_schedules` · `devvn_ghtk_create_order_products` · `devvn_ghtk_shipping_methob` · `eim_export_meta_map` · `eim_order_shipper_label` · `eim_order_shipper_tracking_code` · `erp_mesh_activity_hooks` · `erp_mesh_order_export_confirmed` · `hithean_ghtk_sync_tick` · `hithean_greenspark_refresh` · `hithean_recruit_refresh` · `init` ×2 · `login_enqueue_scripts` · `rest_api_init` · `thean_order_portal_bulk_tools` · `woocommerce_before_order_object_save`
 
 ## File
+
+### `integrations/app-shell-adapter.php`
+
+Phong cách của site cho plugin App Shell: màn đăng nhập /dang-nhap/ giống trang nhân viên /quan-ly-don/. Màu: docs/theme-modules.md mục Màu; nền, font, bo góc: woocommerce/order…
 
 ### `integrations/eim-order-shipper.php`
 
